@@ -616,6 +616,26 @@ func TestDecodeRerankResultsRejectsInvalidIndicesAndMissingScoreKeys(t *testing.
 	require.Error(t, err)
 }
 
+func TestDecodeRerankResultsRejectsNonNumericScores(t *testing.T) {
+	t.Parallel()
+	ep := mustEndpoint(t, "qianfan.rerank.create")
+	for item, raw := range map[string]string{
+		`{"index":0}`:                         "",
+		`{"index":0,"relevance_score":null}`:  "null",
+		`{"index":0,"relevance_score":"0.5"}`: `"0.5"`,
+		`{"index":0,"relevance_score":true}`:  "true",
+	} {
+		_, err := ep.DecodeResponse([]byte(`{"id":"r1","results":[` + item + `]}`))
+		require.ErrorContains(t, err, "results[0].relevance_score ("+raw+") is not a number", item)
+	}
+	cohere := mustEndpoint(t, "cohere.rerank.create")
+	for _, span := range []string{`{"start":0,"end":1}`, `{"start":0,"end":1,"score":"0.5"}`} {
+		_, err := cohere.DecodeResponse([]byte(`{"id":"r1","results":[{"index":0,"relevance_score":0.9,"relevant_spans":[` + span + `]}],"meta":{}}`))
+		require.ErrorContains(t, err, "the relevant span 0 of document 0", span)
+		require.ErrorContains(t, err, "is not a number", span)
+	}
+}
+
 func TestSortHitsPlacesNaNAfterFiniteScoresDeterministically(t *testing.T) {
 	t.Parallel()
 	hits := []canonical.RerankHit{

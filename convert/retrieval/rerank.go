@@ -5,6 +5,7 @@ package retrieval
 
 import (
 	"fmt"
+	"math"
 	"slices"
 
 	"github.com/tidwall/gjson"
@@ -128,6 +129,9 @@ func decodeRerankResults(results gjson.Result, scoreKeys ...string) (*RerankResu
 		if index.Type != gjson.Number {
 			return nil, fmt.Errorf("results[%d].index is missing", i)
 		}
+		if math.IsNaN(index.Num) || math.IsInf(index.Num, 0) || index.Num < 0 || index.Num != math.Trunc(index.Num) || index.Num > float64(math.MaxInt32) {
+			return nil, fmt.Errorf("results[%d].index (%s) must be a non-negative integer", i, index.Raw)
+		}
 		scoreKey := scoreKeys[0]
 		for _, k := range scoreKeys {
 			if item.Get(k).Exists() {
@@ -139,7 +143,7 @@ func decodeRerankResults(results gjson.Result, scoreKeys ...string) (*RerankResu
 		if err != nil {
 			return nil, err
 		}
-		hit := RerankHit{Index: int(index.Int()), Score: score}
+		hit := RerankHit{Index: int(index.Num), Score: score}
 		if doc := item.Get("document"); doc.Exists() && doc.Type != gjson.Null {
 			docItem, err := rerankItem(doc)
 			if err != nil {

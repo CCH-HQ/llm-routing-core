@@ -229,7 +229,7 @@ func decodeOllamaEmbedResponse(body []byte, full bool) (*Response, error) {
 func encodeOllamaEmbedResponse(resp *Response) ([]byte, error) {
 	rows := make([][]float32, 0, len(resp.Embedding.Vectors))
 	for _, v := range resp.Embedding.Vectors {
-		if len(v.Float) == 0 {
+		if v.Float == nil {
 			return nil, fmt.Errorf("vector %d has no float values for Ollama /api/embed", v.Index)
 		}
 		f32 := make([]float32, len(v.Float))

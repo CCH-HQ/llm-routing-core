@@ -122,10 +122,7 @@ func (streamEncoder) Segment(span audioformat.Span) ([]structure.Frame, error) {
 
 // Done handles done.
 func (e streamEncoder) Done(t audioformat.Transcript) ([]structure.Frame, error) {
-	out, err := clientTranscript(e.model, t)
-	if err != nil {
-		return nil, err
-	}
+	out := clientTranscript(e.model, t)
 	done := streamDone{Model: out.Model, Text: out.Text, Language: out.Language, Segments: out.Segments, Usage: out.Usage, Type: eventDone}
 	if done.Language != nil && !languageCode(*done.Language) {
 		done.Language = nil

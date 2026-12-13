@@ -80,10 +80,11 @@ func (streamEncoder) Audio(chunk []byte) ([]structure.Frame, error) {
 func (streamEncoder) Done(usage json.RawMessage) ([]structure.Frame, error) {
 	input, output, total, _ := audioformat.TokenUsage(usage)
 	out := doneUsage{PromptTokens: input, CompletionTokens: output, TotalTokens: total}
-	if gjson.GetBytes(usage, "prompt_tokens").Exists() {
-		if err := json.Unmarshal(usage, &out); err != nil {
-			return nil, fmt.Errorf("speech usage: %w", err)
-		}
+	// Usage already in Mistral's shape is copied whole. Usage with a field of
+	// the wrong type keeps the token counts read above instead of failing the
+	// stream after the audio has been sent.
+	if native := out; gjson.GetBytes(usage, "prompt_tokens").Exists() && json.Unmarshal(usage, &native) == nil {
+		out = native
 	}
 	return audioformat.JSONFrame(eventAudioDone, audioDone{Type: eventAudioDone, Usage: out})
 }

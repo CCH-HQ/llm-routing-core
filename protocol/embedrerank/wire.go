@@ -162,6 +162,9 @@ func finiteFloat32(v float32) bool {
 }
 
 func finiteNumber(v gjson.Result, what string) (float64, error) {
+	if v.Type != gjson.Number {
+		return 0, fmt.Errorf("%s (%s) is not a number", what, v.Raw)
+	}
 	f := v.Float()
 	if math.IsNaN(f) || math.IsInf(f, 0) {
 		return 0, fmt.Errorf("%s (%s) is not a finite number", what, v.Raw)

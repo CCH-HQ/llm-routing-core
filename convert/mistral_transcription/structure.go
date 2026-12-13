@@ -218,14 +218,10 @@ type mistralTranscript struct {
 
 // EncodeResponse encodes response into wire format.
 func EncodeResponse(x *structure.Exchange) error {
-	out, err := clientTranscript(x.Call.Model, audioformat.ReadTranscript(x.Canonical))
-	if err != nil {
-		return err
-	}
-	return audioformat.SetJSON(x.Wire, out)
+	return audioformat.SetJSON(x.Wire, clientTranscript(x.Call.Model, audioformat.ReadTranscript(x.Canonical)))
 }
 
-func clientTranscript(model string, t audioformat.Transcript) (mistralTranscript, error) {
+func clientTranscript(model string, t audioformat.Transcript) mistralTranscript {
 	out := mistralTranscript{Model: model, Text: t.Text, Segments: []mistralSegment{}}
 	if t.Language != "" {
 		out.Language = structure.Ptr(t.Language)
@@ -237,14 +233,26 @@ func clientTranscript(model string, t audioformat.Transcript) (mistralTranscript
 		}
 		out.Segments = append(out.Segments, seg)
 	}
-	if u := gjson.ParseBytes(t.Usage); u.IsObject() && u.Get("prompt_tokens").Exists() {
-		if err := json.Unmarshal(t.Usage, &out.Usage); err != nil {
-			return mistralTranscript{}, fmt.Errorf("usage: %w", err)
+	out.Usage = clientUsage(t)
+	return out
+}
+
+// clientUsage copies usage that is already in Mistral's shape. Mistral usage
+// with a field of the wrong type keeps the token counts that read as numbers,
+// and any usage that is not Mistral's reports the audio duration instead.
+func clientUsage(t audioformat.Transcript) mistralUsage {
+	var u mistralUsage
+	if doc := gjson.ParseBytes(t.Usage); doc.IsObject() && doc.Get("prompt_tokens").Exists() {
+		if json.Unmarshal(t.Usage, &u) == nil {
+			return u
 		}
-	} else if d := t.DurationOrEnd(); d > 0 {
-		out.Usage.PromptAudioSeconds = structure.Ptr(audioformat.CeilSeconds(d))
+		u = mistralUsage{}
+		u.PromptTokens, u.CompletionTokens, u.TotalTokens, _ = audioformat.TokenUsage(t.Usage)
 	}
-	return out, nil
+	if d := t.DurationOrEnd(); d > 0 {
+		u.PromptAudioSeconds = structure.Ptr(audioformat.CeilSeconds(d))
+	}
+	return u
 }
 
 // Register handles register.

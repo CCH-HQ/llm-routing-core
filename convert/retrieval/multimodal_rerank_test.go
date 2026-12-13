@@ -93,3 +93,13 @@ func TestNullUnionFieldsAndNonNumericScoresInRetrievalDecoders(t *testing.T) {
 	_, err = decodeRerankResults(gjson.Parse(`[{"index":0,"relevance_score":"high"}]`), "relevance_score")
 	require.Error(t, err)
 }
+
+func TestDecodeRerankResultsRejectsInvalidIndices(t *testing.T) {
+	for _, badIndex := range []string{`-1`, `1.5`, `2147483648`, `1e309`} {
+		_, err := decodeRerankResults(gjson.Parse(`[{"index":`+badIndex+`,"relevance_score":0.9}]`), "relevance_score")
+		require.ErrorContains(t, err, "results[0].index ("+badIndex+") must be a non-negative integer", badIndex)
+	}
+	result, err := decodeRerankResults(gjson.Parse(`[{"index":2147483647,"relevance_score":0.9}]`), "relevance_score")
+	require.NoError(t, err)
+	require.Equal(t, 2147483647, result.Results[0].Index)
+}
