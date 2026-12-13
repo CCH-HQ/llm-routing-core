@@ -1,0 +1,1 @@
+{"id": "modr-1", "model": "omni-moderation-latest", "results": [{"flagged": true, "categories": {"harassment": true, "violence": false}, "category_scores": {"harassment": 0.91, "violence": 0.01}}]}

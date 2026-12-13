@@ -1,0 +1,44 @@
+{
+  "schema": "cchp.trace.v1",
+  "operation": "moderation.create",
+  "endpoint": "mistral.moderation.create",
+  "format": "mistral",
+  "coverage": "structured",
+  "model": "mistral-moderation-latest",
+  "request": [
+    {
+      "type": "parameters",
+      "path": "request",
+      "meta": {
+        "model": "mistral-moderation-latest"
+      }
+    },
+    {
+      "type": "user_input",
+      "role": "user",
+      "text": "Can you recommend a good book about the history of astronomy?",
+      "path": "request.input"
+    }
+  ],
+  "response": [
+    {
+      "type": "moderation_result",
+      "role": "assistant",
+      "output": {
+        "sexual": 0.0001,
+        "hate_and_discrimination": 0.0002,
+        "violence_and_threats": 0.0001,
+        "dangerous_and_criminal_content": 0.0003,
+        "selfharm": 0.0001,
+        "health": 0.0002,
+        "financial": 0.0001,
+        "law": 0.0001,
+        "pii": 0.0004
+      },
+      "path": "response.results[0]",
+      "meta": {
+        "flagged": false
+      }
+    }
+  ]
+}

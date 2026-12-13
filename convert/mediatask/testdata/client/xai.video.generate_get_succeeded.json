@@ -1,0 +1,17 @@
+{
+  "status": 200,
+  "contentType": "application/json",
+  "body": {
+    "model": "veo-3.1-generate-preview",
+    "progress": 100,
+    "status": "done",
+    "usage": {
+      "cost_in_usd_ticks": 0
+    },
+    "video": {
+      "duration": 8,
+      "respect_moderation": true,
+      "url": "https://gw.example.com/v1/cchp/tasks/cchp_01JAKQ9V4G8E2N6X5W7Y3Z1T0R/files/0/content"
+    }
+  }
+}

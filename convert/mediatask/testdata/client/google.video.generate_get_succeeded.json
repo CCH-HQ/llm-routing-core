@@ -1,0 +1,20 @@
+{
+  "status": 200,
+  "contentType": "application/json",
+  "body": {
+    "done": true,
+    "name": "models/veo-3.1-generate-preview/operations/cchp_01JAKQ9V4G8E2N6X5W7Y3Z1T0R",
+    "response": {
+      "@type": "type.googleapis.com/google.ai.generativelanguage.v1beta.PredictLongRunningResponse",
+      "generateVideoResponse": {
+        "generatedSamples": [
+          {
+            "video": {
+              "uri": "https://gw.example.com/v1/cchp/tasks/cchp_01JAKQ9V4G8E2N6X5W7Y3Z1T0R/files/0/content"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

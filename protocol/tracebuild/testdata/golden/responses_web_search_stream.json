@@ -1,0 +1,170 @@
+{
+  "schema": "cchp.trace.v1",
+  "operation": "conversation.responses.create",
+  "endpoint": "openai.conversation.responses.create",
+  "format": "openairesponses",
+  "coverage": "full",
+  "model": "gpt-5",
+  "stopReason": "end_turn",
+  "usage": {
+    "inputTokens": 320,
+    "outputTokens": 45,
+    "totalTokens": 365,
+    "reasoningTokens": 12
+  },
+  "request": [
+    {
+      "type": "parameters",
+      "path": "request",
+      "meta": {
+        "model": "gpt-5",
+        "reasoning": {
+          "effort": "low",
+          "summary": "auto"
+        },
+        "stream": true
+      }
+    },
+    {
+      "type": "system",
+      "role": "system",
+      "text": "Answer with sources.",
+      "path": "request.instructions"
+    },
+    {
+      "type": "tool_definition",
+      "name": "web_search",
+      "input": {
+        "type": "web_search"
+      },
+      "path": "request.tools[0]",
+      "meta": {
+        "toolType": "web_search"
+      }
+    },
+    {
+      "type": "tool_definition",
+      "text": "Look up an order.",
+      "name": "lookup_order",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        }
+      },
+      "path": "request.tools[1]"
+    },
+    {
+      "type": "user_input",
+      "role": "user",
+      "text": "Latest news about the Louvre?",
+      "path": "request.input[0].content[0]"
+    },
+    {
+      "type": "image",
+      "role": "user",
+      "path": "request.input[0].content[1]",
+      "meta": {
+        "source": "url",
+        "url": "https://example.org/louvre.jpg"
+      }
+    },
+    {
+      "type": "file",
+      "role": "user",
+      "name": "notes.pdf",
+      "id": "file-123",
+      "path": "request.input[0].content[2]"
+    },
+    {
+      "type": "tool_call",
+      "role": "assistant",
+      "name": "lookup_order",
+      "id": "call_1",
+      "input": {
+        "id": "A1"
+      },
+      "path": "request.input[1]"
+    },
+    {
+      "type": "tool_result",
+      "role": "tool",
+      "text": "shipped",
+      "id": "call_1",
+      "output": "shipped",
+      "path": "request.input[2]"
+    },
+    {
+      "type": "thinking",
+      "role": "assistant",
+      "id": "rs_prev",
+      "redacted": true,
+      "encrypted": true,
+      "path": "request.input[3]"
+    }
+  ],
+  "response": [
+    {
+      "type": "thinking",
+      "role": "assistant",
+      "text": "Searching for Louvre news.",
+      "id": "rs_1",
+      "encrypted": true,
+      "path": "merged.output[0].summary[0]",
+      "meta": {
+        "summary": true
+      }
+    },
+    {
+      "type": "web_search_call",
+      "role": "assistant",
+      "id": "ws_1",
+      "input": {
+        "query": "Louvre news",
+        "sources": [
+          {
+            "type": "url",
+            "url": "https://example.org/louvre"
+          }
+        ],
+        "type": "search"
+      },
+      "query": "Louvre news",
+      "path": "merged.output[1]",
+      "meta": {
+        "action": "search",
+        "status": "completed"
+      }
+    },
+    {
+      "type": "web_search_result",
+      "role": "assistant",
+      "id": "ws_1",
+      "sources": [
+        {
+          "url": "https://example.org/louvre"
+        }
+      ],
+      "path": "merged.output[1].action.sources"
+    },
+    {
+      "type": "assistant_text",
+      "role": "assistant",
+      "text": "The Louvre reopened a wing.",
+      "path": "merged.output[2].content[0]"
+    },
+    {
+      "type": "citation",
+      "role": "assistant",
+      "sources": [
+        {
+          "url": "https://example.org/louvre",
+          "title": "Louvre news"
+        }
+      ],
+      "path": "merged.output[2].content[0].annotations"
+    }
+  ]
+}

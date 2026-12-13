@@ -1,0 +1,57 @@
+{
+  "schema": "cchp.trace.v1",
+  "operation": "video.generate",
+  "endpoint": "google.video.generate~interactions",
+  "format": "google_interactions",
+  "coverage": "structured",
+  "model": "gemini-omni-1.1-flash",
+  "request": [
+    {
+      "type": "parameters",
+      "path": "request",
+      "meta": {
+        "background": true,
+        "model": "gemini-omni-1.1-flash",
+        "response_format": {
+          "aspect_ratio": "16:9",
+          "duration": "6s",
+          "resolution": "720p",
+          "type": "video"
+        },
+        "response_modalities": [
+          "video"
+        ],
+        "store": true
+      }
+    },
+    {
+      "type": "user_input",
+      "role": "user",
+      "text": "A paper boat drifting down a rainy street, slow dolly shot.",
+      "path": "request.input[0].content[0]"
+    },
+    {
+      "type": "image",
+      "role": "user",
+      "mediaType": "image/jpeg",
+      "path": "request.input[0].content[1]",
+      "meta": {
+        "source": "url",
+        "url": "https://example.com/street.jpg"
+      }
+    }
+  ],
+  "response": [
+    {
+      "type": "task_status",
+      "role": "assistant",
+      "name": "queued",
+      "id": "v1_ChdvbW5pLXZpZGVvLWdvbGRlbi0x",
+      "path": "response.status",
+      "meta": {
+        "state": "queued",
+        "upstreamStatus": "in_progress"
+      }
+    }
+  ]
+}

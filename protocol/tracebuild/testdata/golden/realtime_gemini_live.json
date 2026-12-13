@@ -1,0 +1,599 @@
+{
+  "schema": "cchp.trace.v1",
+  "operation": "realtime.connect",
+  "endpoint": "google.realtime.connect",
+  "format": "google_gemini_live",
+  "coverage": "timeline",
+  "model": "gemini-live-2.5-flash",
+  "stopReason": "completed",
+  "usage": {
+    "inputTokens": 86,
+    "outputTokens": 25,
+    "totalTokens": 111
+  },
+  "request": [
+    {
+      "type": "system",
+      "role": "system",
+      "text": "You are a concise assistant.",
+      "path": "frames[0]"
+    },
+    {
+      "type": "tool_definition",
+      "text": "Current time in a city",
+      "name": "get_time",
+      "input": {
+        "properties": {
+          "city": {
+            "type": "STRING"
+          }
+        },
+        "type": "OBJECT"
+      },
+      "path": "frames[0]"
+    },
+    {
+      "type": "user_input",
+      "role": "user",
+      "text": "What time is it in Paris?",
+      "path": "frames[3]",
+      "meta": {
+        "source": "input_transcript"
+      }
+    },
+    {
+      "type": "tool_result",
+      "role": "tool",
+      "name": "get_time",
+      "id": "fc1",
+      "output": {
+        "time": "10:00"
+      },
+      "path": "frames[6]"
+    }
+  ],
+  "response": [
+    {
+      "type": "tool_call",
+      "role": "assistant",
+      "name": "get_time",
+      "id": "fc1",
+      "input": {
+        "city": "Paris"
+      },
+      "path": "frames[5]"
+    },
+    {
+      "type": "assistant_text",
+      "role": "assistant",
+      "text": "It is 10:00 in Paris.",
+      "path": "frames[8]",
+      "meta": {
+        "source": "output_transcript"
+      }
+    }
+  ],
+  "events": [
+    {
+      "index": 0,
+      "at": "2026-10-05T08:00:00Z",
+      "direction": "client",
+      "type": "session_update",
+      "text": "gemini-live-2.5-flash",
+      "size": 400,
+      "path": "frames[0]",
+      "data": {
+        "event": {
+          "Config": {
+            "InputAudioFormat": {
+              "Channels": 1,
+              "Encoding": "pcm16",
+              "SampleRate": 16000
+            },
+            "Instructions": "You are a concise assistant.",
+            "Model": "gemini-live-2.5-flash",
+            "OutputAudioFormat": {
+              "Channels": 1,
+              "Encoding": "pcm16",
+              "SampleRate": 24000
+            },
+            "OutputModalities": [
+              "audio"
+            ],
+            "OutputTranscription": true,
+            "SessionKind": "conversation",
+            "Tools": [
+              {
+                "Description": "Current time in a city",
+                "Name": "get_time",
+                "Parameters": {
+                  "properties": {
+                    "city": {
+                      "type": "STRING"
+                    }
+                  },
+                  "type": "OBJECT"
+                },
+                "Type": "function"
+              }
+            ]
+          },
+          "Type": "session_update"
+        },
+        "wire": {
+          "setup": {
+            "model": "models/gemini-live-2.5-flash",
+            "generationConfig": {
+              "responseModalities": [
+                "AUDIO"
+              ]
+            },
+            "systemInstruction": {
+              "parts": [
+                {
+                  "text": "You are a concise assistant."
+                }
+              ]
+            },
+            "tools": [
+              {
+                "functionDeclarations": [
+                  {
+                    "name": "get_time",
+                    "description": "Current time in a city",
+                    "parameters": {
+                      "type": "OBJECT",
+                      "properties": {
+                        "city": {
+                          "type": "STRING"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            ],
+            "inputAudioTranscription": {},
+            "outputAudioTranscription": {}
+          }
+        },
+        "wireType": "setup"
+      }
+    },
+    {
+      "index": 1,
+      "at": "2026-10-05T08:00:00.1Z",
+      "direction": "server",
+      "type": "session_ready",
+      "binary": true,
+      "size": 20,
+      "path": "frames[1]",
+      "data": {
+        "event": {
+          "Type": "session_ready"
+        },
+        "wire": {
+          "setupComplete": {}
+        },
+        "wireType": "setupComplete"
+      }
+    },
+    {
+      "index": 2,
+      "at": "2026-10-05T08:00:01Z",
+      "direction": "client",
+      "type": "input_audio_append",
+      "text": "3200 bytes pcm16 16000 Hz",
+      "size": 90,
+      "path": "frames[2]",
+      "data": {
+        "audio": [
+          {
+            "offset": 0,
+            "length": 3200,
+            "encoding": "pcm16",
+            "sampleRate": 16000,
+            "channels": 1
+          }
+        ],
+        "event": {
+          "AudioFormat": {
+            "Channels": 1,
+            "Encoding": "pcm16",
+            "SampleRate": 16000
+          },
+          "Type": "input_audio_append"
+        },
+        "wire": {
+          "realtimeInput": {
+            "audio": {
+              "mimeType": "audio/pcm;rate=16000",
+              "data": "cchp-audio:0+3200"
+            }
+          }
+        },
+        "wireType": "realtimeInput"
+      }
+    },
+    {
+      "index": 3,
+      "at": "2026-10-05T08:00:01.5Z",
+      "direction": "server",
+      "type": "input_transcript_delta",
+      "text": "What time is it ",
+      "size": 68,
+      "path": "frames[3]",
+      "data": {
+        "event": {
+          "Delta": "What time is it ",
+          "Type": "input_transcript_delta"
+        },
+        "wire": {
+          "serverContent": {
+            "inputTranscription": {
+              "text": "What time is it "
+            }
+          }
+        },
+        "wireType": "serverContent"
+      }
+    },
+    {
+      "index": 4,
+      "at": "2026-10-05T08:00:01.6Z",
+      "direction": "server",
+      "type": "input_transcript_delta",
+      "text": "in Paris?",
+      "size": 61,
+      "path": "frames[4]",
+      "data": {
+        "event": {
+          "Delta": "in Paris?",
+          "Type": "input_transcript_delta"
+        },
+        "wire": {
+          "serverContent": {
+            "inputTranscription": {
+              "text": "in Paris?"
+            }
+          }
+        },
+        "wireType": "serverContent"
+      }
+    },
+    {
+      "index": 5,
+      "at": "2026-10-05T08:00:01.8Z",
+      "direction": "server",
+      "type": "tool_call",
+      "text": "get_time",
+      "binary": true,
+      "size": 87,
+      "path": "frames[5]",
+      "data": {
+        "event": {
+          "ToolCalls": [
+            {
+              "Arguments": "{\"city\":\"Paris\"}",
+              "ID": "fc1",
+              "Name": "get_time"
+            }
+          ],
+          "Type": "tool_call"
+        },
+        "wire": {
+          "toolCall": {
+            "functionCalls": [
+              {
+                "id": "fc1",
+                "name": "get_time",
+                "args": {
+                  "city": "Paris"
+                }
+              }
+            ]
+          }
+        },
+        "wireType": "toolCall"
+      }
+    },
+    {
+      "index": 6,
+      "at": "2026-10-05T08:00:02Z",
+      "direction": "client",
+      "type": "tool_result",
+      "text": "{\"time\":\"10:00\"}",
+      "size": 99,
+      "path": "frames[6]",
+      "data": {
+        "event": {
+          "ToolResults": [
+            {
+              "CallID": "fc1",
+              "Name": "get_time",
+              "Output": "{\"time\":\"10:00\"}"
+            }
+          ],
+          "Type": "tool_result"
+        },
+        "wire": {
+          "toolResponse": {
+            "functionResponses": [
+              {
+                "id": "fc1",
+                "name": "get_time",
+                "response": {
+                  "time": "10:00"
+                }
+              }
+            ]
+          }
+        },
+        "wireType": "toolResponse"
+      }
+    },
+    {
+      "index": 7,
+      "at": "2026-10-05T08:00:02.3Z",
+      "direction": "server",
+      "type": "audio_delta",
+      "text": "4800 bytes pcm16 24000 Hz",
+      "binary": true,
+      "size": 4800,
+      "path": "frames[7]",
+      "data": {
+        "audio": [
+          {
+            "offset": 0,
+            "length": 4800,
+            "encoding": "pcm16",
+            "sampleRate": 24000,
+            "channels": 1
+          }
+        ]
+      }
+    },
+    {
+      "index": 8,
+      "at": "2026-10-05T08:00:02.4Z",
+      "direction": "server",
+      "type": "output_transcript_delta",
+      "text": "It is ",
+      "size": 59,
+      "path": "frames[8]",
+      "data": {
+        "event": {
+          "Delta": "It is ",
+          "Type": "output_transcript_delta"
+        },
+        "wire": {
+          "serverContent": {
+            "outputTranscription": {
+              "text": "It is "
+            }
+          }
+        },
+        "wireType": "serverContent"
+      }
+    },
+    {
+      "index": 9,
+      "at": "2026-10-05T08:00:02.5Z",
+      "direction": "server",
+      "type": "output_transcript_delta",
+      "text": "10:00 in Paris.",
+      "size": 68,
+      "path": "frames[9]",
+      "data": {
+        "event": {
+          "Delta": "10:00 in Paris.",
+          "Type": "output_transcript_delta"
+        },
+        "wire": {
+          "serverContent": {
+            "outputTranscription": {
+              "text": "10:00 in Paris."
+            }
+          }
+        },
+        "wireType": "serverContent"
+      }
+    },
+    {
+      "index": 10,
+      "at": "2026-10-05T08:00:02.6Z",
+      "direction": "server",
+      "type": "audio_done",
+      "size": 45,
+      "path": "frames[10]",
+      "data": {
+        "event": {
+          "Type": "audio_done"
+        },
+        "wire": {
+          "serverContent": {
+            "generationComplete": true
+          }
+        },
+        "wireType": "serverContent"
+      }
+    },
+    {
+      "index": 11,
+      "at": "2026-10-05T08:00:02.7Z",
+      "direction": "server",
+      "type": "response_done",
+      "text": "completed",
+      "size": 282,
+      "path": "frames[11]",
+      "data": {
+        "event": {
+          "Status": "completed",
+          "Type": "response_done"
+        },
+        "wire": {
+          "serverContent": {
+            "turnComplete": true
+          },
+          "usageMetadata": {
+            "promptTokenCount": 30,
+            "responseTokenCount": 9,
+            "totalTokenCount": 39,
+            "promptTokensDetails": [
+              {
+                "modality": "AUDIO",
+                "tokenCount": 20
+              },
+              {
+                "modality": "TEXT",
+                "tokenCount": 10
+              }
+            ],
+            "responseTokensDetails": [
+              {
+                "modality": "AUDIO",
+                "tokenCount": 9
+              }
+            ]
+          }
+        },
+        "wireType": "serverContent"
+      }
+    },
+    {
+      "index": 12,
+      "at": "2026-10-05T08:00:02.7Z",
+      "direction": "server",
+      "type": "usage_snapshot",
+      "size": 282,
+      "path": "frames[11]",
+      "data": {
+        "event": {
+          "HasUsage": true,
+          "Type": "usage_snapshot",
+          "Usage": {
+            "InputAudioTokens": 20,
+            "InputTokens": 30,
+            "OutputAudioTokens": 9,
+            "OutputTokens": 9,
+            "TotalTokens": 39
+          }
+        },
+        "usage": {
+          "InputAudioTokens": 20,
+          "InputTokens": 30,
+          "OutputAudioTokens": 9,
+          "OutputTokens": 9,
+          "TotalTokens": 39
+        },
+        "wireType": "serverContent"
+      }
+    },
+    {
+      "index": 13,
+      "at": "2026-10-05T08:01:02.7Z",
+      "direction": "session",
+      "type": "marker",
+      "text": "settlement_segment",
+      "size": 0,
+      "path": "frames[12]",
+      "data": {
+        "segment": 1,
+        "result": "settled"
+      }
+    },
+    {
+      "index": 14,
+      "at": "2026-10-05T08:05:00Z",
+      "direction": "session",
+      "type": "gap",
+      "text": "120 frames (48000 bytes) omitted",
+      "size": 0,
+      "path": "frames[13]",
+      "data": {
+        "skippedBytes": 48000,
+        "skippedFrames": 120
+      }
+    },
+    {
+      "index": 15,
+      "at": "2026-10-05T08:05:01Z",
+      "direction": "server",
+      "type": "usage_snapshot",
+      "size": 115,
+      "path": "frames[14]",
+      "data": {
+        "event": {
+          "HasUsage": true,
+          "Type": "usage_snapshot",
+          "Usage": {
+            "InputTokens": 86,
+            "OutputTokens": 25,
+            "TotalTokens": 111
+          }
+        },
+        "usage": {
+          "InputTokens": 56,
+          "OutputTokens": 16,
+          "TotalTokens": 72
+        },
+        "wire": {
+          "usageMetadata": {
+            "promptTokenCount": 80,
+            "responseTokenCount": 25,
+            "toolUsePromptTokenCount": 6,
+            "totalTokenCount": 111
+          }
+        },
+        "wireType": "usageMetadata"
+      }
+    },
+    {
+      "index": 16,
+      "at": "2026-10-05T08:05:02Z",
+      "direction": "server",
+      "type": "go_away",
+      "text": "50000 ms left",
+      "size": 29,
+      "path": "frames[15]",
+      "data": {
+        "event": {
+          "TimeLeftMillis": 50000,
+          "Type": "go_away"
+        },
+        "wire": {
+          "goAway": {
+            "timeLeft": "50s"
+          }
+        },
+        "wireType": "goAway"
+      }
+    },
+    {
+      "index": 17,
+      "at": "2026-10-05T08:05:02.1Z",
+      "direction": "server",
+      "type": "resumption_handle",
+      "text": "handle-2",
+      "size": 69,
+      "path": "frames[16]",
+      "data": {
+        "event": {
+          "Handle": "handle-2",
+          "Resumable": true,
+          "Type": "resumption_handle"
+        },
+        "wire": {
+          "sessionResumptionUpdate": {
+            "newHandle": "handle-2",
+            "resumable": true
+          }
+        },
+        "wireType": "sessionResumptionUpdate"
+      }
+    }
+  ],
+  "warnings": [
+    "the archive omitted 120 realtime frames (48000 bytes) between its head and its tail"
+  ]
+}

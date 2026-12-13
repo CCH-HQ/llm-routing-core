@@ -1,0 +1,29 @@
+{
+  "model": "gemini-3-flash-preview",
+  "system_instruction": "Answer briefly and cite sources.",
+  "tools": [
+    {
+      "type": "function",
+      "name": "get_weather",
+      "description": "Current weather for a city",
+      "parameters": {"type": "object", "properties": {"city": {"type": "string"}}, "required": ["city"]}
+    },
+    {"type": "google_search"}
+  ],
+  "generation_config": {"temperature": 0.2, "thinking_level": "low"},
+  "input": [
+    {
+      "type": "user_input",
+      "content": [
+        {"type": "text", "text": "What is in this picture, and how is the weather there?"},
+        {"type": "image", "mime_type": "image/png", "uri": "https://example.com/paris.png"}
+      ]
+    },
+    {"type": "thought", "summary": [{"type": "text", "text": "The picture shows Paris."}], "signature": "c2lnLTE="},
+    {"type": "function_call", "id": "call_1", "name": "get_weather", "arguments": {"city": "Paris"}, "signature": "c2lnLTI="},
+    {
+      "type": "user_input",
+      "content": [{"type": "function_result", "call_id": "call_1", "name": "get_weather", "result": "18 C, light rain"}]
+    }
+  ]
+}

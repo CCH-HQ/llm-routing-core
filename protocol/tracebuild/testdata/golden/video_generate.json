@@ -1,0 +1,39 @@
+{
+  "schema": "cchp.trace.v1",
+  "operation": "video.generate",
+  "endpoint": "openai.video.generate",
+  "format": "openaicompat",
+  "coverage": "structured",
+  "model": "sora-2",
+  "request": [
+    {
+      "type": "parameters",
+      "path": "request",
+      "meta": {
+        "model": "sora-2",
+        "seconds": "8",
+        "size": "1280x720"
+      }
+    },
+    {
+      "type": "user_input",
+      "role": "user",
+      "text": "A slow pan across a museum hall.",
+      "path": "request.prompt"
+    }
+  ],
+  "response": [
+    {
+      "type": "task_status",
+      "role": "assistant",
+      "name": "queued",
+      "id": "video_123",
+      "path": "response.status",
+      "meta": {
+        "progress": 0,
+        "state": "queued",
+        "upstreamStatus": "queued"
+      }
+    }
+  ]
+}

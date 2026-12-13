@@ -1,0 +1,38 @@
+{
+  "schema": "cchp.trace.v1",
+  "operation": "conversation.anthropic_messages.create",
+  "endpoint": "anthropic.conversation.anthropic_messages.create",
+  "format": "anthropic",
+  "coverage": "full",
+  "model": "cchp-nonexistent-model-zzz",
+  "request": [
+    {
+      "type": "parameters",
+      "path": "request",
+      "meta": {
+        "max_tokens": 512,
+        "model": "cchp-nonexistent-model-zzz",
+        "stream": false
+      }
+    },
+    {
+      "type": "user_input",
+      "role": "user",
+      "text": "Reply with the single word: pong",
+      "path": "request.messages[0].content"
+    }
+  ],
+  "response": [
+    {
+      "type": "error",
+      "text": "No available channel for model cchp-nonexistent-model-zzz under group AWS claude (distributor) (request id: 202605170608568865478578268d9d6pXj8GeLN)",
+      "name": "new_api_error",
+      "output": {
+        "code": "model_not_found",
+        "message": "No available channel for model cchp-nonexistent-model-zzz under group AWS claude (distributor) (request id: 202605170608568865478578268d9d6pXj8GeLN)",
+        "type": "new_api_error"
+      },
+      "path": "response.error"
+    }
+  ]
+}

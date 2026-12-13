@@ -1,0 +1,17 @@
+{"at":"2026-10-05T08:00:00Z","dir":"client","type":"text","text":"{\"setup\":{\"model\":\"models/gemini-live-2.5-flash\",\"generationConfig\":{\"responseModalities\":[\"AUDIO\"]},\"systemInstruction\":{\"parts\":[{\"text\":\"You are a concise assistant.\"}]},\"tools\":[{\"functionDeclarations\":[{\"name\":\"get_time\",\"description\":\"Current time in a city\",\"parameters\":{\"type\":\"OBJECT\",\"properties\":{\"city\":{\"type\":\"STRING\"}}}}]}],\"inputAudioTranscription\":{},\"outputAudioTranscription\":{}}}"}
+{"at":"2026-10-05T08:00:00.1Z","dir":"server","type":"binary","binary":"eyJzZXR1cENvbXBsZXRlIjp7fX0="}
+{"at":"2026-10-05T08:00:01Z","dir":"client","type":"text","text":"{\"realtimeInput\":{\"audio\":{\"mimeType\":\"audio/pcm;rate=16000\",\"data\":\"cchp-audio:0+3200\"}}}","audio":[{"offset":0,"length":3200,"encoding":"pcm16","sampleRate":16000,"channels":1}]}
+{"at":"2026-10-05T08:00:01.5Z","dir":"server","type":"text","text":"{\"sequence\":1,\"event_type\":\"message\",\"data\":{\"serverContent\":{\"inputTranscription\":{\"text\":\"What time is it \"}}},\"replayed\":false}"}
+{"at":"2026-10-05T08:00:01.6Z","dir":"server","type":"text","text":"{\"sequence\":2,\"event_type\":\"message\",\"data\":{\"serverContent\":{\"inputTranscription\":{\"text\":\"in Paris?\"}}},\"replayed\":false}"}
+{"at":"2026-10-05T08:00:01.8Z","dir":"server","type":"text","text":"{\"sequence\":3,\"event_type\":\"binary\",\"data\":\"eyJ0b29sQ2FsbCI6eyJmdW5jdGlvbkNhbGxzIjpbeyJpZCI6ImZjMSIsIm5hbWUiOiJnZXRfdGltZSIsImFyZ3MiOnsiY2l0eSI6IlBhcmlzIn19XX19\",\"replayed\":false}"}
+{"at":"2026-10-05T08:00:02Z","dir":"client","type":"text","text":"{\"toolResponse\":{\"functionResponses\":[{\"id\":\"fc1\",\"name\":\"get_time\",\"response\":{\"time\":\"10:00\"}}]}}"}
+{"at":"2026-10-05T08:00:02.3Z","dir":"server","type":"audio","audio":[{"offset":0,"length":4800,"encoding":"pcm16","sampleRate":24000,"channels":1}]}
+{"at":"2026-10-05T08:00:02.4Z","dir":"server","type":"text","text":"{\"serverContent\":{\"outputTranscription\":{\"text\":\"It is \"}}}"}
+{"at":"2026-10-05T08:00:02.5Z","dir":"server","type":"text","text":"{\"serverContent\":{\"outputTranscription\":{\"text\":\"10:00 in Paris.\"}}}"}
+{"at":"2026-10-05T08:00:02.6Z","dir":"server","type":"text","text":"{\"serverContent\":{\"generationComplete\":true}}"}
+{"at":"2026-10-05T08:00:02.7Z","dir":"server","type":"text","text":"{\"serverContent\":{\"turnComplete\":true},\"usageMetadata\":{\"promptTokenCount\":30,\"responseTokenCount\":9,\"totalTokenCount\":39,\"promptTokensDetails\":[{\"modality\":\"AUDIO\",\"tokenCount\":20},{\"modality\":\"TEXT\",\"tokenCount\":10}],\"responseTokensDetails\":[{\"modality\":\"AUDIO\",\"tokenCount\":9}]}}"}
+{"at":"2026-10-05T08:01:02.7Z","type":"marker","marker":"settlement_segment","attrs":{"segment":1,"result":"settled"}}
+{"at":"2026-10-05T08:05:00Z","type":"gap","skippedFrames":120,"skippedBytes":48000}
+{"at":"2026-10-05T08:05:01Z","dir":"server","type":"text","text":"{\"usageMetadata\":{\"promptTokenCount\":80,\"responseTokenCount\":25,\"toolUsePromptTokenCount\":6,\"totalTokenCount\":111}}"}
+{"at":"2026-10-05T08:05:02Z","dir":"server","type":"text","text":"{\"goAway\":{\"timeLeft\":\"50s\"}}"}
+{"at":"2026-10-05T08:05:02.1Z","dir":"server","type":"text","text":"{\"sessionResumptionUpdate\":{\"newHandle\":\"handle-2\",\"resumable\":true}}"}

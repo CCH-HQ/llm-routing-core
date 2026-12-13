@@ -1,0 +1,57 @@
+{
+  "schema": "cchp.trace.v1",
+  "operation": "conversation.responses.create",
+  "endpoint": "openai.conversation.responses.create",
+  "format": "openairesponses",
+  "coverage": "full",
+  "model": "gpt-5.4",
+  "stopReason": "end_turn",
+  "usage": {
+    "inputTokens": 366,
+    "outputTokens": 29,
+    "totalTokens": 395,
+    "reasoningTokens": 27
+  },
+  "request": [
+    {
+      "type": "parameters",
+      "path": "request",
+      "meta": {
+        "model": "gpt-5.4",
+        "stream": false
+      }
+    },
+    {
+      "type": "user_input",
+      "role": "user",
+      "text": "Reply with the single word: pong",
+      "path": "request.input"
+    }
+  ],
+  "response": [
+    {
+      "type": "thinking",
+      "role": "assistant",
+      "id": "rs_0f09bc1a6a69a4e3016a095bdc9144819bbbcf056f2cbab47c",
+      "redacted": true,
+      "encrypted": true,
+      "path": "response.output[0]"
+    },
+    {
+      "type": "assistant_text",
+      "role": "assistant",
+      "text": "pong",
+      "path": "response.output[1].content[0]",
+      "providerFields": [
+        {
+          "direction": "response",
+          "wirePath": "$.output[1].phase",
+          "mappingName": "provider.openai.item.phase",
+          "displayName": "Message phase",
+          "valueType": "string",
+          "value": "final_answer"
+        }
+      ]
+    }
+  ]
+}

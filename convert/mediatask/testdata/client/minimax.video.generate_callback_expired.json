@@ -1,0 +1,13 @@
+{
+  "standardWebhooks": false,
+  "contentType": "application/json",
+  "body": {
+    "base_resp": {
+      "status_code": 1000,
+      "status_msg": "The task expired before it finished."
+    },
+    "file_id": "",
+    "status": "failed",
+    "task_id": "cchp_01JAKQ9V4G8E2N6X5W7Y3Z1T0R"
+  }
+}

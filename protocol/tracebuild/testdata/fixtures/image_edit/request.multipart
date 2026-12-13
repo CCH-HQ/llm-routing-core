@@ -1,0 +1,14 @@
+--cchpboundary
+Content-Disposition: form-data; name="model"
+
+gpt-image-1
+--cchpboundary
+Content-Disposition: form-data; name="prompt"
+
+Add a red hat to the cat.
+--cchpboundary
+Content-Disposition: form-data; name="image"; filename="cat.png"
+Content-Type: image/png
+
+PNGBINARY
+--cchpboundary--

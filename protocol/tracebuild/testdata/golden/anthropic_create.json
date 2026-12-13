@@ -1,0 +1,63 @@
+{
+  "schema": "cchp.trace.v1",
+  "operation": "conversation.anthropic_messages.create",
+  "endpoint": "anthropic.conversation.anthropic_messages.create",
+  "format": "anthropic",
+  "coverage": "full",
+  "model": "claude-sonnet-4-6",
+  "stopReason": "end_turn",
+  "usage": {
+    "inputTokens": 15,
+    "outputTokens": 5,
+    "totalTokens": 20
+  },
+  "request": [
+    {
+      "type": "parameters",
+      "path": "request",
+      "meta": {
+        "max_tokens": 512,
+        "model": "claude-sonnet-4-6",
+        "stream": false
+      }
+    },
+    {
+      "type": "user_input",
+      "role": "user",
+      "text": "Reply with the single word: pong",
+      "path": "request.messages[0].content"
+    }
+  ],
+  "response": [
+    {
+      "type": "assistant_text",
+      "role": "assistant",
+      "text": "pong",
+      "path": "response.content[0]"
+    },
+    {
+      "type": "response_fields",
+      "role": "assistant",
+      "path": "response",
+      "meta": {
+        "id": "msg_01NRpq9MhuTjbJGjvJ93fUr4",
+        "model": "claude-sonnet-4-6",
+        "stop_details": null,
+        "stop_reason": "end_turn",
+        "stop_sequence": null,
+        "usage": {
+          "input_tokens": 15,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "output_tokens": 5,
+          "service_tier": "standard",
+          "inference_geo": "global"
+        }
+      }
+    }
+  ]
+}

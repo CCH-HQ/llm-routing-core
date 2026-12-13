@@ -1,0 +1,48 @@
+{
+  "schema": "cchp.trace.v1",
+  "operation": "image.variation",
+  "endpoint": "openai.image.variation",
+  "format": "openaicompat",
+  "coverage": "structured",
+  "request": [
+    {
+      "type": "image",
+      "name": "otter.png",
+      "mediaType": "image/png",
+      "path": "request.multipart[3]",
+      "meta": {
+        "bytes": 9,
+        "field": "image"
+      }
+    },
+    {
+      "type": "parameters",
+      "path": "request.multipart",
+      "meta": {
+        "model": "dall-e-2",
+        "n": "2",
+        "size": "512x512"
+      }
+    }
+  ],
+  "response": [
+    {
+      "type": "image",
+      "role": "assistant",
+      "path": "response.data[0]",
+      "meta": {
+        "source": "url",
+        "url": "https://oaidalleapiprodscus.blob.core.windows.net/private/1.png"
+      }
+    },
+    {
+      "type": "image",
+      "role": "assistant",
+      "path": "response.data[1]",
+      "meta": {
+        "source": "url",
+        "url": "https://oaidalleapiprodscus.blob.core.windows.net/private/2.png"
+      }
+    }
+  ]
+}

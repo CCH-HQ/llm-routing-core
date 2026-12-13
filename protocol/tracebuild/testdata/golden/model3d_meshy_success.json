@@ -1,0 +1,72 @@
+{
+  "schema": "cchp.trace.v1",
+  "operation": "model3d.get",
+  "endpoint": "meshy.model3d.get~image",
+  "format": "meshy",
+  "coverage": "structured",
+  "request": [],
+  "response": [
+    {
+      "type": "task_status",
+      "role": "assistant",
+      "name": "succeeded",
+      "path": "response.status",
+      "meta": {
+        "credits": 30,
+        "expiresAt": "2025-10-23T11:00:00Z",
+        "progress": 100,
+        "queueMillis": 4000,
+        "runMillis": 90500,
+        "state": "succeeded",
+        "totalMillis": 94500,
+        "upstreamStatus": "SUCCEEDED"
+      }
+    },
+    {
+      "type": "model3d",
+      "role": "assistant",
+      "name": "glb",
+      "mediaType": "model/gltf-binary",
+      "path": "response.model_urls.glb",
+      "meta": {
+        "format": "glb",
+        "source": "url",
+        "url": "https://assets.meshy.ai/google-oauth2|1/tasks/a43b5c6d/output/model.glb?Expires=4079990400"
+      }
+    },
+    {
+      "type": "model3d",
+      "role": "assistant",
+      "name": "fbx",
+      "mediaType": "application/octet-stream",
+      "path": "response.model_urls.fbx",
+      "meta": {
+        "format": "fbx",
+        "source": "url",
+        "url": "https://assets.meshy.ai/google-oauth2|1/tasks/a43b5c6d/output/model.fbx?Expires=4079990400"
+      }
+    },
+    {
+      "type": "model3d",
+      "role": "assistant",
+      "name": "usdz",
+      "mediaType": "model/vnd.usdz+zip",
+      "path": "response.model_urls.usdz",
+      "meta": {
+        "format": "usdz",
+        "source": "url",
+        "url": "https://assets.meshy.ai/google-oauth2|1/tasks/a43b5c6d/output/model.usdz?Expires=4079990400"
+      }
+    },
+    {
+      "type": "image",
+      "role": "assistant",
+      "path": "response.thumbnail_url",
+      "meta": {
+        "role": "thumbnail",
+        "source": "url",
+        "url": "https://assets.meshy.ai/google-oauth2|1/tasks/a43b5c6d/output/preview.png?Expires=4079990400"
+      }
+    }
+  ]
+}

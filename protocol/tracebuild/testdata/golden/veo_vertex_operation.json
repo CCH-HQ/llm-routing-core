@@ -1,0 +1,51 @@
+{
+  "schema": "cchp.trace.v1",
+  "operation": "video.get",
+  "endpoint": "google.video.get~vertex",
+  "format": "gemini",
+  "coverage": "structured",
+  "request": [
+    {
+      "type": "parameters",
+      "path": "request",
+      "meta": {
+        "operationName": "projects/p1/locations/us-central1/publishers/google/models/veo-3.1-fast-generate-001/operations/op9"
+      }
+    }
+  ],
+  "response": [
+    {
+      "type": "task_status",
+      "role": "assistant",
+      "name": "succeeded",
+      "id": "projects/p1/locations/us-central1/publishers/google/models/veo-3.1-fast-generate-001/operations/op9",
+      "path": "response.done",
+      "meta": {
+        "filtered": 1,
+        "progress": 100,
+        "state": "succeeded",
+        "upstreamStatus": "done"
+      }
+    },
+    {
+      "type": "video",
+      "role": "assistant",
+      "mediaType": "video/mp4",
+      "path": "response.response.videos[0].gcsUri",
+      "meta": {
+        "source": "url",
+        "url": "gs://bucket/out/sample_0.mp4"
+      }
+    },
+    {
+      "type": "video",
+      "role": "assistant",
+      "mediaType": "video/mp4",
+      "path": "response.response.videos[1].bytesBase64Encoded",
+      "meta": {
+        "base64Bytes": 16,
+        "source": "base64"
+      }
+    }
+  ]
+}

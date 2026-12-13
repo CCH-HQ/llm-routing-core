@@ -1,0 +1,73 @@
+{
+  "schema": "cchp.trace.v1",
+  "operation": "rerank.create",
+  "endpoint": "tei.rerank.create",
+  "format": "tei",
+  "coverage": "structured",
+  "request": [
+    {
+      "type": "parameters",
+      "path": "request",
+      "meta": {
+        "return_text": true,
+        "truncate": true
+      }
+    },
+    {
+      "type": "user_input",
+      "role": "user",
+      "text": "What is Deep Learning?",
+      "path": "request.query",
+      "meta": {
+        "field": "query"
+      }
+    },
+    {
+      "type": "user_input",
+      "role": "user",
+      "text": "Deep Learning is not...",
+      "path": "request.texts[0]",
+      "meta": {
+        "document": 0
+      }
+    },
+    {
+      "type": "user_input",
+      "role": "user",
+      "text": "Deep learning is a subset of machine learning.",
+      "path": "request.texts[1]",
+      "meta": {
+        "document": 1
+      }
+    },
+    {
+      "type": "parameters",
+      "path": "request.texts",
+      "meta": {
+        "documents": 2
+      }
+    }
+  ],
+  "response": [
+    {
+      "type": "rerank_result",
+      "role": "assistant",
+      "text": "Deep learning is a subset of machine learning.",
+      "path": "response[0]",
+      "meta": {
+        "index": 1,
+        "score": 0.9976495
+      }
+    },
+    {
+      "type": "rerank_result",
+      "role": "assistant",
+      "text": "Deep Learning is not...",
+      "path": "response[1]",
+      "meta": {
+        "index": 0,
+        "score": 0.0127
+      }
+    }
+  ]
+}

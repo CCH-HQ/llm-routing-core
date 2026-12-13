@@ -1,0 +1,80 @@
+{
+  "schema": "cchp.trace.v1",
+  "operation": "image.generate",
+  "endpoint": "ark.image.generate",
+  "format": "ark",
+  "coverage": "structured",
+  "model": "doubao-seedream-4-5-251128",
+  "usage": {
+    "inputTokens": 0,
+    "outputTokens": 32768,
+    "totalTokens": 32768
+  },
+  "request": [
+    {
+      "type": "parameters",
+      "path": "request",
+      "meta": {
+        "model": "doubao-seedream-4-5-251128",
+        "sequential_image_generation": "auto",
+        "sequential_image_generation_options": {
+          "max_images": 3
+        },
+        "size": "2K",
+        "watermark": false
+      }
+    },
+    {
+      "type": "user_input",
+      "role": "user",
+      "text": "four seasons of one tree",
+      "path": "request.prompt"
+    },
+    {
+      "type": "image",
+      "role": "user",
+      "path": "request.image[0]",
+      "meta": {
+        "source": "url",
+        "url": "https://example.com/a.png"
+      }
+    }
+  ],
+  "response": [
+    {
+      "type": "image",
+      "role": "assistant",
+      "path": "response.data[0]",
+      "meta": {
+        "size": "2048x2048",
+        "source": "url",
+        "url": "https://ark-content-generation.tos-cn-beijing.volces.com/1.jpeg"
+      }
+    },
+    {
+      "type": "image",
+      "role": "assistant",
+      "path": "response.data[1]",
+      "meta": {
+        "size": "2048x2048",
+        "source": "url",
+        "url": "https://ark-content-generation.tos-cn-beijing.volces.com/2.jpeg"
+      }
+    },
+    {
+      "type": "image",
+      "role": "assistant",
+      "path": "response.data[2]",
+      "meta": {
+        "error": "OutputImageSensitiveContentDetected"
+      }
+    },
+    {
+      "type": "parameters",
+      "path": "response.usage",
+      "meta": {
+        "generated_images": 2
+      }
+    }
+  ]
+}

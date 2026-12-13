@@ -1,0 +1,1 @@
+{"image_url": "https://assets.example.com/chair.png", "ai_model": "meshy-6", "topology": "quad", "target_polycount": 30000, "should_texture": true, "enable_pbr": true, "texture_prompt": "weathered oak"}

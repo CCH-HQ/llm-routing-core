@@ -1,0 +1,19 @@
+{
+  "id": "a43b5c6d-7e8f-901a-234b-567c890d1e2f",
+  "type": "image-to-3d",
+  "model_urls": {
+    "glb": "https://assets.meshy.ai/google-oauth2|1/tasks/a43b5c6d/output/model.glb?Expires=4079990400",
+    "fbx": "https://assets.meshy.ai/google-oauth2|1/tasks/a43b5c6d/output/model.fbx?Expires=4079990400",
+    "usdz": "https://assets.meshy.ai/google-oauth2|1/tasks/a43b5c6d/output/model.usdz?Expires=4079990400"
+  },
+  "thumbnail_url": "https://assets.meshy.ai/google-oauth2|1/tasks/a43b5c6d/output/preview.png?Expires=4079990400",
+  "texture_prompt": "weathered oak",
+  "progress": 100,
+  "started_at": 1760958004000,
+  "created_at": 1760958000000,
+  "expires_at": 1761217200000,
+  "finished_at": 1760958094500,
+  "status": "SUCCEEDED",
+  "task_error": {"message": ""},
+  "consumed_credits": 30
+}

@@ -1,0 +1,135 @@
+{
+  "schema": "cchp.trace.v1",
+  "operation": "conversation.chat_completions.create",
+  "endpoint": "openai.conversation.chat_completions.create",
+  "format": "openaicompat",
+  "coverage": "full",
+  "model": "gpt-4o-2024-08-06",
+  "stopReason": "end_turn",
+  "usage": {
+    "inputTokens": 210,
+    "outputTokens": 12,
+    "totalTokens": 222,
+    "cacheReadTokens": 64
+  },
+  "request": [
+    {
+      "type": "parameters",
+      "path": "request",
+      "meta": {
+        "model": "gpt-4o",
+        "temperature": 0.3,
+        "web_search_options": {
+          "search_context_size": "low"
+        }
+      }
+    },
+    {
+      "type": "tool_definition",
+      "name": "web_search",
+      "input": {
+        "search_context_size": "low"
+      },
+      "path": "request.web_search_options",
+      "meta": {
+        "toolType": "web_search_options"
+      }
+    },
+    {
+      "type": "system",
+      "role": "developer",
+      "text": "Follow the policy.",
+      "path": "request.messages[0].content"
+    },
+    {
+      "type": "user_input",
+      "role": "user",
+      "text": "Describe this and transcribe the audio.",
+      "path": "request.messages[1].content[0]"
+    },
+    {
+      "type": "image",
+      "role": "user",
+      "mediaType": "image/png",
+      "path": "request.messages[1].content[1]",
+      "meta": {
+        "base64Bytes": 12,
+        "mediaType": "image/png",
+        "source": "data_url"
+      }
+    },
+    {
+      "type": "audio",
+      "role": "user",
+      "mediaType": "audio/wav",
+      "path": "request.messages[1].content[2]",
+      "meta": {
+        "base64Bytes": 16,
+        "source": "base64"
+      }
+    },
+    {
+      "type": "file",
+      "role": "user",
+      "name": "report.pdf",
+      "path": "request.messages[1].content[3]",
+      "meta": {
+        "base64Bytes": 8,
+        "mediaType": "application/pdf",
+        "source": "data_url"
+      }
+    },
+    {
+      "type": "tool_call",
+      "role": "assistant",
+      "name": "search",
+      "id": "call_9",
+      "input": {
+        "q": "x"
+      },
+      "path": "request.messages[2].tool_calls[0]"
+    },
+    {
+      "type": "tool_result",
+      "role": "tool",
+      "text": "no results",
+      "id": "call_9",
+      "output": "no results",
+      "path": "request.messages[3]"
+    }
+  ],
+  "response": [
+    {
+      "type": "assistant_text",
+      "role": "assistant",
+      "text": "A cat on a mat.",
+      "path": "response.choices[0].message.content",
+      "meta": {
+        "choice": 0
+      }
+    },
+    {
+      "type": "citation",
+      "role": "assistant",
+      "sources": [
+        {
+          "url": "https://example.org/cats",
+          "title": "Cats"
+        }
+      ],
+      "path": "response.choices[0].message.annotations",
+      "meta": {
+        "choice": 0
+      }
+    },
+    {
+      "type": "refusal",
+      "role": "assistant",
+      "text": "I can't help with that.",
+      "path": "response.choices[1].message.refusal",
+      "meta": {
+        "choice": 1
+      }
+    }
+  ]
+}

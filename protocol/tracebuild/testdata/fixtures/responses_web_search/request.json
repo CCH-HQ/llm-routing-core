@@ -1,0 +1,20 @@
+{
+  "model": "gpt-5",
+  "instructions": "Answer with sources.",
+  "stream": true,
+  "reasoning": {"effort": "low", "summary": "auto"},
+  "tools": [
+    {"type": "web_search"},
+    {"type": "function", "name": "lookup_order", "description": "Look up an order.", "parameters": {"type": "object", "properties": {"id": {"type": "string"}}}}
+  ],
+  "input": [
+    {"role": "user", "content": [
+      {"type": "input_text", "text": "Latest news about the Louvre?"},
+      {"type": "input_image", "image_url": "https://example.org/louvre.jpg"},
+      {"type": "input_file", "file_id": "file-123", "filename": "notes.pdf"}
+    ]},
+    {"type": "function_call", "call_id": "call_1", "name": "lookup_order", "arguments": "{\"id\":\"A1\"}"},
+    {"type": "function_call_output", "call_id": "call_1", "output": "shipped"},
+    {"type": "reasoning", "id": "rs_prev", "summary": [], "encrypted_content": "gAAAAB"}
+  ]
+}

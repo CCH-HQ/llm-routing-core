@@ -1,0 +1,24 @@
+{
+  "model": "gemini-decision-1",
+  "input": [
+    {"type": "text", "text": "Customer photo for return request #8821."},
+    {"type": "image", "data": "iVBORw0KGgo=", "mime_type": "image/png", "resolution": "low"}
+  ],
+  "questions": {
+    "is_defect": {
+      "type": "noul",
+      "instructions": "Is the customer reporting a product defect?",
+      "criteria": {"true_description": "The product itself is broken or faulty.", "false_description": "Preference, sizing, shipping, or pricing complaint."}
+    },
+    "department": {
+      "type": "choice",
+      "instructions": [{"type": "text", "text": "Which department should "}, {"type": "text", "text": "handle this request?"}],
+      "criteria": {"billing": "Payments, invoices, and refunds.", "shipping": "Delivery and tracking.", "other": ""}
+    },
+    "severity": {
+      "type": "score",
+      "instructions": "How severe is this issue for the user?",
+      "criteria": ["Cosmetic: appearance only.", "Workaround available.", "Fully blocked."]
+    }
+  }
+}

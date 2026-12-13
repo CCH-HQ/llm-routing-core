@@ -1,0 +1,52 @@
+{
+  "schema": "cchp.trace.v1",
+  "operation": "conversation.gemini_generate_content.create",
+  "endpoint": "google.conversation.gemini_generate_content.create",
+  "format": "gemini",
+  "coverage": "full",
+  "model": "gemini-2.5-pro",
+  "stopReason": "tool_use",
+  "usage": {
+    "inputTokens": 50,
+    "outputTokens": 117,
+    "totalTokens": 167,
+    "reasoningTokens": 102
+  },
+  "request": [
+    {
+      "type": "tool_definition",
+      "text": "Get the current weather for a city.",
+      "name": "get_weather",
+      "input": {
+        "properties": {
+          "city": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "city"
+        ],
+        "type": "object"
+      },
+      "path": "request.tools[0].functionDeclarations[0]"
+    },
+    {
+      "type": "user_input",
+      "role": "user",
+      "text": "Use the get_weather tool for Paris.",
+      "path": "request.contents[0].parts[0]"
+    }
+  ],
+  "response": [
+    {
+      "type": "tool_call",
+      "role": "model",
+      "name": "get_weather",
+      "input": {
+        "city": "Paris"
+      },
+      "encrypted": true,
+      "path": "response.candidates[0].content.parts[0]"
+    }
+  ]
+}

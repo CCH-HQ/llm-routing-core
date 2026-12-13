@@ -1,0 +1,42 @@
+{
+  "schema": "cchp.trace.v1",
+  "operation": "embedding.create",
+  "endpoint": "google.embedding.create",
+  "format": "gemini",
+  "coverage": "structured",
+  "model": "models/text-embedding-004",
+  "request": [
+    {
+      "type": "parameters",
+      "path": "request",
+      "meta": {
+        "model": "models/text-embedding-004",
+        "outputDimensionality": 768,
+        "taskType": "RETRIEVAL_QUERY"
+      }
+    },
+    {
+      "type": "user_input",
+      "role": "user",
+      "text": "the quick brown fox jumps over the lazy dog",
+      "path": "request.content.parts[0]"
+    }
+  ],
+  "response": [
+    {
+      "type": "embedding",
+      "role": "assistant",
+      "path": "response.embedding",
+      "meta": {
+        "dimensions": 10,
+        "preview": [
+          0.0123,
+          -0.0456,
+          0.0789,
+          -0.0234,
+          0.0567
+        ]
+      }
+    }
+  ]
+}

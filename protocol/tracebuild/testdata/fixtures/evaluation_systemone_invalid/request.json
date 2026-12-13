@@ -1,0 +1,6 @@
+{
+  "model": "jev-latest",
+  "questions": {
+    "spam": {"type": "noul", "instructions": "Is this message spam?"}
+  }
+}

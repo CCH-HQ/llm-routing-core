@@ -1,0 +1,157 @@
+{
+  "schema": "cchp.trace.v1",
+  "operation": "conversation.interactions.create",
+  "endpoint": "google.conversation.interactions.create",
+  "format": "google_interactions",
+  "coverage": "full",
+  "model": "gemini-3-flash-preview",
+  "stopReason": "end_turn",
+  "usage": {
+    "inputTokens": 380,
+    "outputTokens": 64,
+    "totalTokens": 444,
+    "reasoningTokens": 40,
+    "cacheReadTokens": 100
+  },
+  "request": [
+    {
+      "type": "parameters",
+      "path": "request",
+      "meta": {
+        "generation_config": {
+          "temperature": 0.2,
+          "thinking_level": "low"
+        },
+        "model": "gemini-3-flash-preview"
+      }
+    },
+    {
+      "type": "system",
+      "role": "system",
+      "text": "Answer briefly and cite sources.",
+      "path": "request.system_instruction"
+    },
+    {
+      "type": "tool_definition",
+      "text": "Current weather for a city",
+      "name": "get_weather",
+      "input": {
+        "type": "object",
+        "properties": {
+          "city": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "city"
+        ]
+      },
+      "path": "request.tools[0]"
+    },
+    {
+      "type": "tool_definition",
+      "name": "google_search",
+      "input": {
+        "type": "google_search"
+      },
+      "path": "request.tools[1]",
+      "meta": {
+        "toolType": "google_search"
+      }
+    },
+    {
+      "type": "user_input",
+      "role": "user",
+      "text": "What is in this picture, and how is the weather there?",
+      "path": "request.input[0].content[0]"
+    },
+    {
+      "type": "image",
+      "role": "user",
+      "mediaType": "image/png",
+      "path": "request.input[0].content[1]",
+      "meta": {
+        "source": "url",
+        "url": "https://example.com/paris.png"
+      }
+    },
+    {
+      "type": "thinking",
+      "role": "model",
+      "text": "The picture shows Paris.",
+      "encrypted": true,
+      "path": "request.input[1]"
+    },
+    {
+      "type": "tool_call",
+      "role": "model",
+      "name": "get_weather",
+      "id": "call_1",
+      "input": {
+        "city": "Paris"
+      },
+      "encrypted": true,
+      "path": "request.input[2]"
+    },
+    {
+      "type": "tool_result",
+      "role": "user",
+      "text": "18 C, light rain",
+      "name": "get_weather",
+      "id": "call_1",
+      "output": "18 C, light rain",
+      "path": "request.input[3].content[0]"
+    }
+  ],
+  "response": [
+    {
+      "type": "thinking",
+      "role": "model",
+      "text": "Check the forecast before answering.",
+      "encrypted": true,
+      "path": "response.steps[0]"
+    },
+    {
+      "type": "web_search_call",
+      "role": "model",
+      "id": "search_1",
+      "query": "Paris weather today",
+      "path": "response.steps[1].arguments.queries[0]"
+    },
+    {
+      "type": "web_search_result",
+      "role": "model",
+      "id": "search_1",
+      "output": [
+        {
+          "url": "https://weather.example.com/paris",
+          "title": "Paris forecast"
+        }
+      ],
+      "sources": [
+        {
+          "url": "https://weather.example.com/paris",
+          "title": "Paris forecast"
+        }
+      ],
+      "path": "response.steps[2]"
+    },
+    {
+      "type": "assistant_text",
+      "role": "model",
+      "text": "The picture shows the Eiffel Tower in Paris, where it is 18 C with light rain.",
+      "path": "response.steps[3].content[0]"
+    },
+    {
+      "type": "citation",
+      "role": "model",
+      "sources": [
+        {
+          "url": "https://weather.example.com/paris",
+          "title": "Paris forecast"
+        }
+      ],
+      "path": "response.steps[3].content[0].annotations"
+    }
+  ]
+}

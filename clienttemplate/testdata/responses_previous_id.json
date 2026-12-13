@@ -1,0 +1,36 @@
+{
+  "prompt1": "CCHP-RECORD previd0000000001 TURN-1",
+  "prompt2": "CCHP-RECORD previd0000000001 TURN-2",
+  "exchanges": [
+    {
+      "endpointId": "openai.conversation.responses.create",
+      "method": "POST",
+      "path": "/v1/responses",
+      "headers": [
+        {"name": "Content-Type", "value": "application/json"},
+        {"name": "User-Agent", "value": "openai-sdk/1.0"}
+      ],
+      "body": "{\"model\":\"gpt-5\",\"instructions\":\"Be concise.\",\"input\":[{\"type\":\"message\",\"role\":\"user\",\"content\":[{\"type\":\"input_text\",\"text\":\"CCHP-RECORD previd0000000001 TURN-1\"}]}],\"store\":true}",
+      "response": {
+        "statusCode": 200,
+        "contentType": "application/json",
+        "body": "{\"id\":\"resp_chain_turn_1\",\"object\":\"response\",\"status\":\"completed\",\"output\":[{\"id\":\"msg_c1\",\"type\":\"message\",\"role\":\"assistant\",\"status\":\"completed\",\"content\":[{\"type\":\"output_text\",\"text\":\"CCHP-REPLY previd0000000001 TURN-1\"}]}]}"
+      }
+    },
+    {
+      "endpointId": "openai.conversation.responses.create",
+      "method": "POST",
+      "path": "/v1/responses",
+      "headers": [
+        {"name": "Content-Type", "value": "application/json"},
+        {"name": "User-Agent", "value": "openai-sdk/1.0"}
+      ],
+      "body": "{\"model\":\"gpt-5\",\"instructions\":\"Be concise.\",\"previous_response_id\":\"resp_chain_turn_1\",\"input\":[{\"type\":\"message\",\"role\":\"user\",\"content\":[{\"type\":\"input_text\",\"text\":\"CCHP-RECORD previd0000000001 TURN-2\"}]}],\"store\":true}",
+      "response": {
+        "statusCode": 200,
+        "contentType": "application/json",
+        "body": "{\"id\":\"resp_chain_turn_2\",\"object\":\"response\",\"status\":\"completed\",\"output\":[{\"id\":\"msg_c2\",\"type\":\"message\",\"role\":\"assistant\",\"status\":\"completed\",\"content\":[{\"type\":\"output_text\",\"text\":\"CCHP-REPLY previd0000000001 TURN-2\"}]}]}"
+      }
+    }
+  ]
+}

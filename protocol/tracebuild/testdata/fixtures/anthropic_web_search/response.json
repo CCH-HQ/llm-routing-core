@@ -1,0 +1,20 @@
+{
+  "id": "msg_01WS",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-sonnet-4-6",
+  "content": [
+    {"type": "server_tool_use", "id": "srvtoolu_01", "name": "web_search", "input": {"query": "Paris news today"}},
+    {"type": "web_search_tool_result", "tool_use_id": "srvtoolu_01", "content": [
+      {"type": "web_search_result", "url": "https://example.org/paris-news", "title": "Paris news", "encrypted_content": "EqgfCioIARgB", "page_age": "1 hour ago"},
+      {"type": "web_search_result", "url": "https://example.org/paris-weather", "title": "Paris weather", "encrypted_content": "EqgfCioIARgC"}
+    ]},
+    {"type": "text", "text": "Paris is cloudy at 18°C. ", "citations": [
+      {"type": "web_search_result_location", "url": "https://example.org/paris-weather", "title": "Paris weather", "encrypted_index": "Eo8B", "cited_text": "Cloudy, 18°C"}
+    ]},
+    {"type": "text", "text": "The main news is a transport strike."}
+  ],
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "usage": {"input_tokens": 2100, "output_tokens": 120, "cache_read_input_tokens": 100, "server_tool_use": {"web_search_requests": 1}}
+}

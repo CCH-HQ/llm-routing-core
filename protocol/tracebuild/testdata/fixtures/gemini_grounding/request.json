@@ -1,0 +1,21 @@
+{
+  "contents": [
+    {"role": "user", "parts": [
+      {"text": "Who won the match yesterday? Here is a photo."},
+      {"inlineData": {"mimeType": "image/jpeg", "data": "/9j/4AAQSkZJRgABAQ=="}},
+      {"fileData": {"mimeType": "application/pdf", "fileUri": "https://generativelanguage.googleapis.com/v1beta/files/abc"}}
+    ]},
+    {"role": "model", "parts": [
+      {"functionCall": {"name": "get_score", "args": {"team": "A"}}, "thoughtSignature": "CiQB"}
+    ]},
+    {"role": "user", "parts": [
+      {"functionResponse": {"name": "get_score", "response": {"score": "2-1"}}}
+    ]}
+  ],
+  "systemInstruction": {"parts": [{"text": "Be concise."}]},
+  "tools": [
+    {"googleSearch": {}},
+    {"functionDeclarations": [{"name": "get_score", "description": "Get a match score.", "parameters": {"type": "OBJECT", "properties": {"team": {"type": "STRING"}}}}]}
+  ],
+  "generationConfig": {"temperature": 0.2, "thinkingConfig": {"includeThoughts": true}}
+}

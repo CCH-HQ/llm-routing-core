@@ -1,0 +1,50 @@
+{
+  "schema": "cchp.trace.v1",
+  "operation": "model3d.generate",
+  "endpoint": "meshy.model3d.generate~image",
+  "format": "meshy",
+  "coverage": "structured",
+  "request": [
+    {
+      "type": "parameters",
+      "path": "request",
+      "meta": {
+        "ai_model": "meshy-6",
+        "enable_pbr": true,
+        "should_texture": true,
+        "target_polycount": 30000,
+        "task": "image_to_model",
+        "topology": "quad"
+      }
+    },
+    {
+      "type": "user_input",
+      "role": "user",
+      "text": "weathered oak",
+      "path": "request.texture_prompt"
+    },
+    {
+      "type": "image",
+      "role": "user",
+      "mediaType": "image/png",
+      "path": "request.image_url",
+      "meta": {
+        "source": "url",
+        "url": "https://assets.example.com/chair.png"
+      }
+    }
+  ],
+  "response": [
+    {
+      "type": "task_status",
+      "role": "assistant",
+      "name": "queued",
+      "id": "a43b5c6d-7e8f-901a-234b-567c890d1e2f",
+      "path": "response.result",
+      "meta": {
+        "state": "queued",
+        "upstreamStatus": "PENDING"
+      }
+    }
+  ]
+}

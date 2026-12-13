@@ -1,0 +1,2166 @@
+# 2026/10/07 17:27:10.412407 [TestPropertyRequestViewMatchesDecode] [rapid] draw model:kind: 0
+# 2026/10/07 17:27:10.412415 [TestPropertyRequestViewMatchesDecode] [rapid] draw model:known: "claude-sonnet-4-20250514"
+# 2026/10/07 17:27:10.412419 [TestPropertyRequestViewMatchesDecode] [rapid] draw model:present: 0
+# 2026/10/07 17:27:10.412420 [TestPropertyRequestViewMatchesDecode] [rapid] draw req:stream: true
+# 2026/10/07 17:27:10.412421 [TestPropertyRequestViewMatchesDecode] [rapid] draw stream:null: 1
+# 2026/10/07 17:27:10.412423 [TestPropertyRequestViewMatchesDecode] [rapid] draw stream:v: false
+# 2026/10/07 17:27:10.412424 [TestPropertyRequestViewMatchesDecode] [rapid] draw req:input: false
+# 2026/10/07 17:27:10.412424 [TestPropertyRequestViewMatchesDecode] [rapid] draw req:messages: true
+# 2026/10/07 17:27:10.412425 [TestPropertyRequestViewMatchesDecode] [rapid] draw messages:n: 0
+# 2026/10/07 17:27:10.412426 [TestPropertyRequestViewMatchesDecode] [rapid] draw messages:open: 0
+# 2026/10/07 17:27:10.412429 [TestPropertyRequestViewMatchesDecode] [rapid] draw messages:close: 0
+# 2026/10/07 17:27:10.412430 [TestPropertyRequestViewMatchesDecode] [rapid] draw req:instructions: false
+# 2026/10/07 17:27:10.412430 [TestPropertyRequestViewMatchesDecode] [rapid] draw req:max_output_tokens: false
+# 2026/10/07 17:27:10.412431 [TestPropertyRequestViewMatchesDecode] [rapid] draw req:max_completion_tokens: false
+# 2026/10/07 17:27:10.412432 [TestPropertyRequestViewMatchesDecode] [rapid] draw req:client_metadata: true
+# 2026/10/07 17:27:10.412432 [TestPropertyRequestViewMatchesDecode] [rapid] draw client_metadata:null: 1
+# 2026/10/07 17:27:10.412433 [TestPropertyRequestViewMatchesDecode] [rapid] draw client_metadata:n: 0
+# 2026/10/07 17:27:10.412434 [TestPropertyRequestViewMatchesDecode] [rapid] draw client_metadata:obj:open: 0
+# 2026/10/07 17:27:10.412437 [TestPropertyRequestViewMatchesDecode] [rapid] draw client_metadata:obj:close: 0
+# 2026/10/07 17:27:10.412438 [TestPropertyRequestViewMatchesDecode] [rapid] draw req:metadata: true
+# 2026/10/07 17:27:10.412439 [TestPropertyRequestViewMatchesDecode] [rapid] draw metadata:null: 1
+# 2026/10/07 17:27:10.412440 [TestPropertyRequestViewMatchesDecode] [rapid] draw metadata:n: 3
+# 2026/10/07 17:27:10.412442 [TestPropertyRequestViewMatchesDecode] [rapid] draw metadata:k: "a"
+# 2026/10/07 17:27:10.412443 [TestPropertyRequestViewMatchesDecode] [rapid] draw metadata:key: "user"
+# 2026/10/07 17:27:10.412444 [TestPropertyRequestViewMatchesDecode] [rapid] draw metadata:v-null:null: 1
+# 2026/10/07 17:27:10.412445 [TestPropertyRequestViewMatchesDecode] [rapid] draw metadata:v:v:kind: 1
+# 2026/10/07 17:27:10.412452 [TestPropertyRequestViewMatchesDecode] [rapid] draw metadata:v:v:ascii: "        "
+# 2026/10/07 17:27:10.412454 [TestPropertyRequestViewMatchesDecode] [rapid] draw metadata:v:esc: 0
+# 2026/10/07 17:27:10.412457 [TestPropertyRequestViewMatchesDecode] [rapid] draw metadata:v:esc: 0
+# 2026/10/07 17:27:10.412458 [TestPropertyRequestViewMatchesDecode] [rapid] draw metadata:v:esc: 0
+# 2026/10/07 17:27:10.412459 [TestPropertyRequestViewMatchesDecode] [rapid] draw metadata:v:esc: 0
+# 2026/10/07 17:27:10.412459 [TestPropertyRequestViewMatchesDecode] [rapid] draw metadata:v:esc: 0
+# 2026/10/07 17:27:10.412460 [TestPropertyRequestViewMatchesDecode] [rapid] draw metadata:v:esc: 0
+# 2026/10/07 17:27:10.412461 [TestPropertyRequestViewMatchesDecode] [rapid] draw metadata:v:esc: 0
+# 2026/10/07 17:27:10.412462 [TestPropertyRequestViewMatchesDecode] [rapid] draw metadata:v:esc: 0
+# 2026/10/07 17:27:10.412464 [TestPropertyRequestViewMatchesDecode] [rapid] draw metadata:k: "a"
+# 2026/10/07 17:27:10.412465 [TestPropertyRequestViewMatchesDecode] [rapid] draw metadata:key: "session_id"
+# 2026/10/07 17:27:10.412465 [TestPropertyRequestViewMatchesDecode] [rapid] draw metadata:v-null:null: 0
+# 2026/10/07 17:27:10.412469 [TestPropertyRequestViewMatchesDecode] [rapid] draw metadata:k: "a"
+# 2026/10/07 17:27:10.412470 [TestPropertyRequestViewMatchesDecode] [rapid] draw metadata:key: "trace"
+# 2026/10/07 17:27:10.412471 [TestPropertyRequestViewMatchesDecode] [rapid] draw metadata:v-null:null: 1
+# 2026/10/07 17:27:10.412472 [TestPropertyRequestViewMatchesDecode] [rapid] draw metadata:v:v:kind: 1
+# 2026/10/07 17:27:10.412478 [TestPropertyRequestViewMatchesDecode] [rapid] draw metadata:v:v:ascii: "     "
+# 2026/10/07 17:27:10.412480 [TestPropertyRequestViewMatchesDecode] [rapid] draw metadata:v:esc: 0
+# 2026/10/07 17:27:10.412481 [TestPropertyRequestViewMatchesDecode] [rapid] draw metadata:v:esc: 0
+# 2026/10/07 17:27:10.412482 [TestPropertyRequestViewMatchesDecode] [rapid] draw metadata:v:esc: 0
+# 2026/10/07 17:27:10.412483 [TestPropertyRequestViewMatchesDecode] [rapid] draw metadata:v:esc: 0
+# 2026/10/07 17:27:10.412483 [TestPropertyRequestViewMatchesDecode] [rapid] draw metadata:v:esc: 0
+# 2026/10/07 17:27:10.412485 [TestPropertyRequestViewMatchesDecode] [rapid] draw metadata:obj:order: []int{0, 1, 2}
+# 2026/10/07 17:27:10.412492 [TestPropertyRequestViewMatchesDecode] [rapid] draw metadata:obj:open: 0
+# 2026/10/07 17:27:10.412493 [TestPropertyRequestViewMatchesDecode] [rapid] draw metadata:obj:key:esc: 0
+# 2026/10/07 17:27:10.412494 [TestPropertyRequestViewMatchesDecode] [rapid] draw metadata:obj:key:esc: 0
+# 2026/10/07 17:27:10.412495 [TestPropertyRequestViewMatchesDecode] [rapid] draw metadata:obj:key:esc: 0
+# 2026/10/07 17:27:10.412496 [TestPropertyRequestViewMatchesDecode] [rapid] draw metadata:obj:key:esc: 0
+# 2026/10/07 17:27:10.412496 [TestPropertyRequestViewMatchesDecode] [rapid] draw metadata:obj:pre-colon: 0
+# 2026/10/07 17:27:10.412497 [TestPropertyRequestViewMatchesDecode] [rapid] draw metadata:obj:post-colon: 0
+# 2026/10/07 17:27:10.412498 [TestPropertyRequestViewMatchesDecode] [rapid] draw metadata:obj:pre-comma: 0
+# 2026/10/07 17:27:10.412499 [TestPropertyRequestViewMatchesDecode] [rapid] draw metadata:obj:post-comma: 0
+# 2026/10/07 17:27:10.412500 [TestPropertyRequestViewMatchesDecode] [rapid] draw metadata:obj:key:esc: 0
+# 2026/10/07 17:27:10.412501 [TestPropertyRequestViewMatchesDecode] [rapid] draw metadata:obj:key:esc: 0
+# 2026/10/07 17:27:10.412502 [TestPropertyRequestViewMatchesDecode] [rapid] draw metadata:obj:key:esc: 0
+# 2026/10/07 17:27:10.412503 [TestPropertyRequestViewMatchesDecode] [rapid] draw metadata:obj:key:esc: 0
+# 2026/10/07 17:27:10.412503 [TestPropertyRequestViewMatchesDecode] [rapid] draw metadata:obj:key:esc: 0
+# 2026/10/07 17:27:10.412504 [TestPropertyRequestViewMatchesDecode] [rapid] draw metadata:obj:key:esc: 0
+# 2026/10/07 17:27:10.412505 [TestPropertyRequestViewMatchesDecode] [rapid] draw metadata:obj:key:esc: 0
+# 2026/10/07 17:27:10.412506 [TestPropertyRequestViewMatchesDecode] [rapid] draw metadata:obj:key:esc: 0
+# 2026/10/07 17:27:10.412506 [TestPropertyRequestViewMatchesDecode] [rapid] draw metadata:obj:key:esc: 0
+# 2026/10/07 17:27:10.412507 [TestPropertyRequestViewMatchesDecode] [rapid] draw metadata:obj:key:esc: 0
+# 2026/10/07 17:27:10.412508 [TestPropertyRequestViewMatchesDecode] [rapid] draw metadata:obj:pre-colon: 0
+# 2026/10/07 17:27:10.412509 [TestPropertyRequestViewMatchesDecode] [rapid] draw metadata:obj:post-colon: 0
+# 2026/10/07 17:27:10.412510 [TestPropertyRequestViewMatchesDecode] [rapid] draw metadata:obj:pre-comma: 0
+# 2026/10/07 17:27:10.412510 [TestPropertyRequestViewMatchesDecode] [rapid] draw metadata:obj:post-comma: 0
+# 2026/10/07 17:27:10.412511 [TestPropertyRequestViewMatchesDecode] [rapid] draw metadata:obj:key:esc: 0
+# 2026/10/07 17:27:10.412512 [TestPropertyRequestViewMatchesDecode] [rapid] draw metadata:obj:key:esc: 0
+# 2026/10/07 17:27:10.412513 [TestPropertyRequestViewMatchesDecode] [rapid] draw metadata:obj:key:esc: 0
+# 2026/10/07 17:27:10.412513 [TestPropertyRequestViewMatchesDecode] [rapid] draw metadata:obj:key:esc: 0
+# 2026/10/07 17:27:10.412514 [TestPropertyRequestViewMatchesDecode] [rapid] draw metadata:obj:key:esc: 0
+# 2026/10/07 17:27:10.412515 [TestPropertyRequestViewMatchesDecode] [rapid] draw metadata:obj:pre-colon: 0
+# 2026/10/07 17:27:10.412516 [TestPropertyRequestViewMatchesDecode] [rapid] draw metadata:obj:post-colon: 0
+# 2026/10/07 17:27:10.412518 [TestPropertyRequestViewMatchesDecode] [rapid] draw metadata:obj:close: 0
+# 2026/10/07 17:27:10.412519 [TestPropertyRequestViewMatchesDecode] [rapid] draw req:conversation: false
+# 2026/10/07 17:27:10.412573 [TestPropertyRequestViewMatchesDecode] [rapid] draw req:previous_response_id: true
+# 2026/10/07 17:27:10.412574 [TestPropertyRequestViewMatchesDecode] [rapid] draw prev:null: 1
+# 2026/10/07 17:27:10.412574 [TestPropertyRequestViewMatchesDecode] [rapid] draw prev:v:v:kind: 1
+# 2026/10/07 17:27:10.412576 [TestPropertyRequestViewMatchesDecode] [rapid] draw prev:v:v:ascii: "  "
+# 2026/10/07 17:27:10.412577 [TestPropertyRequestViewMatchesDecode] [rapid] draw prev:v:esc: 0
+# 2026/10/07 17:27:10.412578 [TestPropertyRequestViewMatchesDecode] [rapid] draw prev:v:esc: 0
+# 2026/10/07 17:27:10.412579 [TestPropertyRequestViewMatchesDecode] [rapid] draw req:prompt_cache_key: false
+# 2026/10/07 17:27:10.412579 [TestPropertyRequestViewMatchesDecode] [rapid] draw req:prompt_cache_retention: false
+# 2026/10/07 17:27:10.412580 [TestPropertyRequestViewMatchesDecode] [rapid] draw req:service_tier: true
+# 2026/10/07 17:27:10.412581 [TestPropertyRequestViewMatchesDecode] [rapid] draw tier:v: "priority"
+# 2026/10/07 17:27:10.412582 [TestPropertyRequestViewMatchesDecode] [rapid] draw tier:esc: 0
+# 2026/10/07 17:27:10.412582 [TestPropertyRequestViewMatchesDecode] [rapid] draw tier:esc: 0
+# 2026/10/07 17:27:10.412583 [TestPropertyRequestViewMatchesDecode] [rapid] draw tier:esc: 0
+# 2026/10/07 17:27:10.412584 [TestPropertyRequestViewMatchesDecode] [rapid] draw tier:esc: 0
+# 2026/10/07 17:27:10.412585 [TestPropertyRequestViewMatchesDecode] [rapid] draw tier:esc: 0
+# 2026/10/07 17:27:10.412585 [TestPropertyRequestViewMatchesDecode] [rapid] draw tier:esc: 0
+# 2026/10/07 17:27:10.412586 [TestPropertyRequestViewMatchesDecode] [rapid] draw tier:esc: 0
+# 2026/10/07 17:27:10.412587 [TestPropertyRequestViewMatchesDecode] [rapid] draw tier:esc: 0
+# 2026/10/07 17:27:10.412587 [TestPropertyRequestViewMatchesDecode] [rapid] draw req:store: false
+# 2026/10/07 17:27:10.412588 [TestPropertyRequestViewMatchesDecode] [rapid] draw req:reasoning: true
+# 2026/10/07 17:27:10.412589 [TestPropertyRequestViewMatchesDecode] [rapid] draw reasoning:null: 1
+# 2026/10/07 17:27:10.412589 [TestPropertyRequestViewMatchesDecode] [rapid] draw reasoning:effort: true
+# 2026/10/07 17:27:10.412590 [TestPropertyRequestViewMatchesDecode] [rapid] draw r:effort:v: "medium"
+# 2026/10/07 17:27:10.412591 [TestPropertyRequestViewMatchesDecode] [rapid] draw r:effort:esc: 0
+# 2026/10/07 17:27:10.412592 [TestPropertyRequestViewMatchesDecode] [rapid] draw r:effort:esc: 0
+# 2026/10/07 17:27:10.412593 [TestPropertyRequestViewMatchesDecode] [rapid] draw r:effort:esc: 0
+# 2026/10/07 17:27:10.412594 [TestPropertyRequestViewMatchesDecode] [rapid] draw r:effort:esc: 0
+# 2026/10/07 17:27:10.412595 [TestPropertyRequestViewMatchesDecode] [rapid] draw r:effort:esc: 0
+# 2026/10/07 17:27:10.412595 [TestPropertyRequestViewMatchesDecode] [rapid] draw r:effort:esc: 0
+# 2026/10/07 17:27:10.412596 [TestPropertyRequestViewMatchesDecode] [rapid] draw reasoning:summary: true
+# 2026/10/07 17:27:10.412597 [TestPropertyRequestViewMatchesDecode] [rapid] draw r:summary:v: "detailed"
+# 2026/10/07 17:27:10.412598 [TestPropertyRequestViewMatchesDecode] [rapid] draw r:summary:esc: 0
+# 2026/10/07 17:27:10.412598 [TestPropertyRequestViewMatchesDecode] [rapid] draw r:summary:esc: 0
+# 2026/10/07 17:27:10.412599 [TestPropertyRequestViewMatchesDecode] [rapid] draw r:summary:esc: 0
+# 2026/10/07 17:27:10.412600 [TestPropertyRequestViewMatchesDecode] [rapid] draw r:summary:esc: 0
+# 2026/10/07 17:27:10.412601 [TestPropertyRequestViewMatchesDecode] [rapid] draw r:summary:esc: 0
+# 2026/10/07 17:27:10.412601 [TestPropertyRequestViewMatchesDecode] [rapid] draw r:summary:esc: 0
+# 2026/10/07 17:27:10.412602 [TestPropertyRequestViewMatchesDecode] [rapid] draw r:summary:esc: 0
+# 2026/10/07 17:27:10.412603 [TestPropertyRequestViewMatchesDecode] [rapid] draw r:summary:esc: 0
+# 2026/10/07 17:27:10.412604 [TestPropertyRequestViewMatchesDecode] [rapid] draw r:unknown:n: 1
+# 2026/10/07 17:27:10.412606 [TestPropertyRequestViewMatchesDecode] [rapid] draw r:unknown:key:suffix: "00"
+# 2026/10/07 17:27:10.412607 [TestPropertyRequestViewMatchesDecode] [rapid] draw r:unknown:key:uni: 1
+# 2026/10/07 17:27:10.412608 [TestPropertyRequestViewMatchesDecode] [rapid] draw r:unknown:val:kind: 0
+# 2026/10/07 17:27:10.412609 [TestPropertyRequestViewMatchesDecode] [rapid] draw r:unknown:val:text:kind: 2
+# 2026/10/07 17:27:10.412610 [TestPropertyRequestViewMatchesDecode] [rapid] draw r:unknown:val:text:n: 2
+# 2026/10/07 17:27:10.412611 [TestPropertyRequestViewMatchesDecode] [rapid] draw r:unknown:val:text:special: "\""
+# 2026/10/07 17:27:10.412612 [TestPropertyRequestViewMatchesDecode] [rapid] draw r:unknown:val:text:special: "\""
+# 2026/10/07 17:27:10.412613 [TestPropertyRequestViewMatchesDecode] [rapid] draw r:unknown:val:s:esc: 0
+# 2026/10/07 17:27:10.412613 [TestPropertyRequestViewMatchesDecode] [rapid] draw r:unknown:val:s:esc: 0
+# 2026/10/07 17:27:10.412615 [TestPropertyRequestViewMatchesDecode] [rapid] draw reasoning:obj:order: []int{0, 1, 2}
+# 2026/10/07 17:27:10.412616 [TestPropertyRequestViewMatchesDecode] [rapid] draw reasoning:obj:open: 0
+# 2026/10/07 17:27:10.412617 [TestPropertyRequestViewMatchesDecode] [rapid] draw reasoning:obj:key:esc: 0
+# 2026/10/07 17:27:10.412618 [TestPropertyRequestViewMatchesDecode] [rapid] draw reasoning:obj:key:esc: 0
+# 2026/10/07 17:27:10.412619 [TestPropertyRequestViewMatchesDecode] [rapid] draw reasoning:obj:key:esc: 0
+# 2026/10/07 17:27:10.412619 [TestPropertyRequestViewMatchesDecode] [rapid] draw reasoning:obj:key:esc: 0
+# 2026/10/07 17:27:10.412620 [TestPropertyRequestViewMatchesDecode] [rapid] draw reasoning:obj:key:esc: 0
+# 2026/10/07 17:27:10.412621 [TestPropertyRequestViewMatchesDecode] [rapid] draw reasoning:obj:key:esc: 0
+# 2026/10/07 17:27:10.412622 [TestPropertyRequestViewMatchesDecode] [rapid] draw reasoning:obj:pre-colon: 0
+# 2026/10/07 17:27:10.412623 [TestPropertyRequestViewMatchesDecode] [rapid] draw reasoning:obj:post-colon: 0
+# 2026/10/07 17:27:10.412624 [TestPropertyRequestViewMatchesDecode] [rapid] draw reasoning:obj:pre-comma: 0
+# 2026/10/07 17:27:10.412624 [TestPropertyRequestViewMatchesDecode] [rapid] draw reasoning:obj:post-comma: 0
+# 2026/10/07 17:27:10.412625 [TestPropertyRequestViewMatchesDecode] [rapid] draw reasoning:obj:key:esc: 0
+# 2026/10/07 17:27:10.412626 [TestPropertyRequestViewMatchesDecode] [rapid] draw reasoning:obj:key:esc: 0
+# 2026/10/07 17:27:10.412627 [TestPropertyRequestViewMatchesDecode] [rapid] draw reasoning:obj:key:esc: 0
+# 2026/10/07 17:27:10.412627 [TestPropertyRequestViewMatchesDecode] [rapid] draw reasoning:obj:key:esc: 0
+# 2026/10/07 17:27:10.412628 [TestPropertyRequestViewMatchesDecode] [rapid] draw reasoning:obj:key:esc: 0
+# 2026/10/07 17:27:10.412629 [TestPropertyRequestViewMatchesDecode] [rapid] draw reasoning:obj:key:esc: 0
+# 2026/10/07 17:27:10.412630 [TestPropertyRequestViewMatchesDecode] [rapid] draw reasoning:obj:key:esc: 0
+# 2026/10/07 17:27:10.412630 [TestPropertyRequestViewMatchesDecode] [rapid] draw reasoning:obj:pre-colon: 0
+# 2026/10/07 17:27:10.412631 [TestPropertyRequestViewMatchesDecode] [rapid] draw reasoning:obj:post-colon: 0
+# 2026/10/07 17:27:10.412632 [TestPropertyRequestViewMatchesDecode] [rapid] draw reasoning:obj:pre-comma: 0
+# 2026/10/07 17:27:10.412633 [TestPropertyRequestViewMatchesDecode] [rapid] draw reasoning:obj:post-comma: 0
+# 2026/10/07 17:27:10.412633 [TestPropertyRequestViewMatchesDecode] [rapid] draw reasoning:obj:key:esc: 0
+# 2026/10/07 17:27:10.412634 [TestPropertyRequestViewMatchesDecode] [rapid] draw reasoning:obj:key:esc: 0
+# 2026/10/07 17:27:10.412635 [TestPropertyRequestViewMatchesDecode] [rapid] draw reasoning:obj:key:esc: 0
+# 2026/10/07 17:27:10.412636 [TestPropertyRequestViewMatchesDecode] [rapid] draw reasoning:obj:key:esc: 0
+# 2026/10/07 17:27:10.412636 [TestPropertyRequestViewMatchesDecode] [rapid] draw reasoning:obj:key:esc: 0
+# 2026/10/07 17:27:10.412637 [TestPropertyRequestViewMatchesDecode] [rapid] draw reasoning:obj:key:esc: 0
+# 2026/10/07 17:27:10.412638 [TestPropertyRequestViewMatchesDecode] [rapid] draw reasoning:obj:key:esc: 0
+# 2026/10/07 17:27:10.412640 [TestPropertyRequestViewMatchesDecode] [rapid] draw reasoning:obj:key:esc: 0
+# 2026/10/07 17:27:10.412641 [TestPropertyRequestViewMatchesDecode] [rapid] draw reasoning:obj:key:esc: 0
+# 2026/10/07 17:27:10.412641 [TestPropertyRequestViewMatchesDecode] [rapid] draw reasoning:obj:key:esc: 0
+# 2026/10/07 17:27:10.412646 [TestPropertyRequestViewMatchesDecode] [rapid] draw reasoning:obj:key:esc: 0
+# 2026/10/07 17:27:10.412647 [TestPropertyRequestViewMatchesDecode] [rapid] draw reasoning:obj:key:esc: 0
+# 2026/10/07 17:27:10.412648 [TestPropertyRequestViewMatchesDecode] [rapid] draw reasoning:obj:key:esc: 0
+# 2026/10/07 17:27:10.412649 [TestPropertyRequestViewMatchesDecode] [rapid] draw reasoning:obj:pre-colon: 0
+# 2026/10/07 17:27:10.412649 [TestPropertyRequestViewMatchesDecode] [rapid] draw reasoning:obj:post-colon: 0
+# 2026/10/07 17:27:10.412650 [TestPropertyRequestViewMatchesDecode] [rapid] draw reasoning:obj:close: 0
+# 2026/10/07 17:27:10.412651 [TestPropertyRequestViewMatchesDecode] [rapid] draw req:temperature: false
+# 2026/10/07 17:27:10.412652 [TestPropertyRequestViewMatchesDecode] [rapid] draw req:top_p: false
+# 2026/10/07 17:27:10.412652 [TestPropertyRequestViewMatchesDecode] [rapid] draw req:tool_choice: false
+# 2026/10/07 17:27:10.412653 [TestPropertyRequestViewMatchesDecode] [rapid] draw req:tools: true
+# 2026/10/07 17:27:10.412653 [TestPropertyRequestViewMatchesDecode] [rapid] draw tools:null: 1
+# 2026/10/07 17:27:10.412654 [TestPropertyRequestViewMatchesDecode] [rapid] draw tools:n: 1
+# 2026/10/07 17:27:10.412655 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:kind: "function"
+# 2026/10/07 17:27:10.412656 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:type:esc: 0
+# 2026/10/07 17:27:10.412657 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:type:esc: 0
+# 2026/10/07 17:27:10.412658 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:type:esc: 0
+# 2026/10/07 17:27:10.412658 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:type:esc: 0
+# 2026/10/07 17:27:10.412659 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:type:esc: 0
+# 2026/10/07 17:27:10.412661 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:type:esc: 0
+# 2026/10/07 17:27:10.412662 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:type:esc: 0
+# 2026/10/07 17:27:10.412663 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:type:esc: 0
+# 2026/10/07 17:27:10.412663 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:nested: true
+# 2026/10/07 17:27:10.412664 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fname:v:kind: 1
+# 2026/10/07 17:27:10.412666 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fname:v:ascii: "       "
+# 2026/10/07 17:27:10.412668 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fname:esc: 0
+# 2026/10/07 17:27:10.412669 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fname:esc: 0
+# 2026/10/07 17:27:10.412670 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fname:esc: 0
+# 2026/10/07 17:27:10.412670 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fname:esc: 0
+# 2026/10/07 17:27:10.412671 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fname:esc: 0
+# 2026/10/07 17:27:10.412672 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fname:esc: 0
+# 2026/10/07 17:27:10.412673 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fname:esc: 0
+# 2026/10/07 17:27:10.412674 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:type: true
+# 2026/10/07 17:27:10.412675 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:type:v: "object"
+# 2026/10/07 17:27:10.412675 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:type:esc: 0
+# 2026/10/07 17:27:10.412676 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:type:esc: 0
+# 2026/10/07 17:27:10.412677 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:type:esc: 0
+# 2026/10/07 17:27:10.412678 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:type:esc: 0
+# 2026/10/07 17:27:10.412678 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:type:esc: 0
+# 2026/10/07 17:27:10.412679 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:type:esc: 0
+# 2026/10/07 17:27:10.412680 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:properties: true
+# 2026/10/07 17:27:10.412681 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:qt:v: "string"
+# 2026/10/07 17:27:10.412682 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:qt:esc: 0
+# 2026/10/07 17:27:10.412682 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:qt:esc: 0
+# 2026/10/07 17:27:10.412683 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:qt:esc: 0
+# 2026/10/07 17:27:10.412685 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:qt:esc: 0
+# 2026/10/07 17:27:10.412686 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:qt:esc: 0
+# 2026/10/07 17:27:10.412686 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:qt:esc: 0
+# 2026/10/07 17:27:10.412687 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:q:open: 0
+# 2026/10/07 17:27:10.412688 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:q:key:esc: 0
+# 2026/10/07 17:27:10.412689 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:q:key:esc: 0
+# 2026/10/07 17:27:10.412690 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:q:key:esc: 0
+# 2026/10/07 17:27:10.412690 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:q:key:esc: 0
+# 2026/10/07 17:27:10.412691 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:q:pre-colon: 0
+# 2026/10/07 17:27:10.412692 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:q:post-colon: 0
+# 2026/10/07 17:27:10.412693 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:q:close: 0
+# 2026/10/07 17:27:10.412694 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:props:open: 0
+# 2026/10/07 17:27:10.412695 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:props:key:esc: 0
+# 2026/10/07 17:27:10.412695 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:props:pre-colon: 0
+# 2026/10/07 17:27:10.412696 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:props:post-colon: 0
+# 2026/10/07 17:27:10.412697 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:props:close: 0
+# 2026/10/07 17:27:10.412698 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:description: true
+# 2026/10/07 17:27:10.412699 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:desc:v:kind: 1
+# 2026/10/07 17:27:10.412702 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:desc:v:ascii: "          "
+# 2026/10/07 17:27:10.412703 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:desc:esc: 0
+# 2026/10/07 17:27:10.412703 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:desc:esc: 0
+# 2026/10/07 17:27:10.412704 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:desc:esc: 0
+# 2026/10/07 17:27:10.412705 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:desc:esc: 0
+# 2026/10/07 17:27:10.412706 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:desc:esc: 0
+# 2026/10/07 17:27:10.412706 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:desc:esc: 0
+# 2026/10/07 17:27:10.412707 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:desc:esc: 0
+# 2026/10/07 17:27:10.412708 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:desc:esc: 0
+# 2026/10/07 17:27:10.412709 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:desc:esc: 0
+# 2026/10/07 17:27:10.412709 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:desc:esc: 0
+# 2026/10/07 17:27:10.412710 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:required: true
+# 2026/10/07 17:27:10.412711 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:req:n: 2
+# 2026/10/07 17:27:10.412712 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:req:item:v:kind: 2
+# 2026/10/07 17:27:10.412713 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:req:item:v:n: 5
+# 2026/10/07 17:27:10.412714 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:req:item:v:special: "\""
+# 2026/10/07 17:27:10.412714 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:req:item:v:special: "\""
+# 2026/10/07 17:27:10.412715 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:req:item:v:special: "\""
+# 2026/10/07 17:27:10.412716 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:req:item:v:special: "\""
+# 2026/10/07 17:27:10.412717 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:req:item:v:special: "\""
+# 2026/10/07 17:27:10.412718 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:req:item:esc: 0
+# 2026/10/07 17:27:10.412718 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:req:item:esc: 0
+# 2026/10/07 17:27:10.412719 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:req:item:esc: 0
+# 2026/10/07 17:27:10.412720 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:req:item:esc: 0
+# 2026/10/07 17:27:10.412721 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:req:item:esc: 0
+# 2026/10/07 17:27:10.412722 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:req:item:v:kind: 1
+# 2026/10/07 17:27:10.412725 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:req:item:v:ascii: "            "
+# 2026/10/07 17:27:10.412726 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:req:item:esc: 0
+# 2026/10/07 17:27:10.412727 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:req:item:esc: 0
+# 2026/10/07 17:27:10.412728 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:req:item:esc: 0
+# 2026/10/07 17:27:10.412729 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:req:item:esc: 0
+# 2026/10/07 17:27:10.412731 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:req:item:esc: 0
+# 2026/10/07 17:27:10.412732 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:req:item:esc: 0
+# 2026/10/07 17:27:10.412733 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:req:item:esc: 0
+# 2026/10/07 17:27:10.412734 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:req:item:esc: 0
+# 2026/10/07 17:27:10.412734 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:req:item:esc: 0
+# 2026/10/07 17:27:10.412735 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:req:item:esc: 0
+# 2026/10/07 17:27:10.412736 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:req:item:esc: 0
+# 2026/10/07 17:27:10.412737 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:req:item:esc: 0
+# 2026/10/07 17:27:10.412737 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:req:open: 0
+# 2026/10/07 17:27:10.412738 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:req:pre-comma: 0
+# 2026/10/07 17:27:10.412739 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:req:post-comma: 0
+# 2026/10/07 17:27:10.412740 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:req:close: 0
+# 2026/10/07 17:27:10.412741 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:unknown:n: 1
+# 2026/10/07 17:27:10.412742 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:unknown:key:suffix: "0"
+# 2026/10/07 17:27:10.412743 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:unknown:key:uni: 1
+# 2026/10/07 17:27:10.412744 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:unknown:val:kind: 2
+# 2026/10/07 17:27:10.412745 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:unknown:val:n:kind: 0
+# 2026/10/07 17:27:10.412746 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:unknown:val:n:fixed: "-0"
+# 2026/10/07 17:27:10.412747 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:order: []int{0, 1, 2, 3, 4}
+# 2026/10/07 17:27:10.412749 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:open: 0
+# 2026/10/07 17:27:10.412750 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:key:esc: 0
+# 2026/10/07 17:27:10.412751 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:key:esc: 0
+# 2026/10/07 17:27:10.412751 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:key:esc: 0
+# 2026/10/07 17:27:10.412752 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:key:esc: 0
+# 2026/10/07 17:27:10.412759 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:pre-colon: 0
+# 2026/10/07 17:27:10.412761 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:post-colon: 0
+# 2026/10/07 17:27:10.412763 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:pre-comma: 0
+# 2026/10/07 17:27:10.412763 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:post-comma: 0
+# 2026/10/07 17:27:10.412764 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:key:esc: 0
+# 2026/10/07 17:27:10.412765 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:key:esc: 0
+# 2026/10/07 17:27:10.412766 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:key:esc: 0
+# 2026/10/07 17:27:10.412767 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:key:esc: 0
+# 2026/10/07 17:27:10.412767 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:key:esc: 0
+# 2026/10/07 17:27:10.412768 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:key:esc: 0
+# 2026/10/07 17:27:10.412769 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:key:esc: 0
+# 2026/10/07 17:27:10.412770 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:key:esc: 0
+# 2026/10/07 17:27:10.412770 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:key:esc: 0
+# 2026/10/07 17:27:10.412771 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:key:esc: 0
+# 2026/10/07 17:27:10.412772 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:pre-colon: 0
+# 2026/10/07 17:27:10.412773 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:post-colon: 0
+# 2026/10/07 17:27:10.412774 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:pre-comma: 0
+# 2026/10/07 17:27:10.412774 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:post-comma: 0
+# 2026/10/07 17:27:10.412775 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:key:esc: 0
+# 2026/10/07 17:27:10.412776 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:key:esc: 0
+# 2026/10/07 17:27:10.412777 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:key:esc: 0
+# 2026/10/07 17:27:10.412777 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:key:esc: 0
+# 2026/10/07 17:27:10.412778 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:key:esc: 0
+# 2026/10/07 17:27:10.412779 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:key:esc: 0
+# 2026/10/07 17:27:10.412780 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:key:esc: 0
+# 2026/10/07 17:27:10.412780 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:key:esc: 0
+# 2026/10/07 17:27:10.412781 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:key:esc: 0
+# 2026/10/07 17:27:10.412782 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:key:esc: 0
+# 2026/10/07 17:27:10.412783 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:key:esc: 0
+# 2026/10/07 17:27:10.412784 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:pre-colon: 0
+# 2026/10/07 17:27:10.412784 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:post-colon: 0
+# 2026/10/07 17:27:10.412785 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:pre-comma: 0
+# 2026/10/07 17:27:10.412786 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:post-comma: 0
+# 2026/10/07 17:27:10.412787 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:key:esc: 0
+# 2026/10/07 17:27:10.412787 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:key:esc: 0
+# 2026/10/07 17:27:10.412788 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:key:esc: 0
+# 2026/10/07 17:27:10.412789 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:key:esc: 0
+# 2026/10/07 17:27:10.412790 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:key:esc: 0
+# 2026/10/07 17:27:10.412790 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:key:esc: 0
+# 2026/10/07 17:27:10.412797 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:key:esc: 0
+# 2026/10/07 17:27:10.412797 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:key:esc: 0
+# 2026/10/07 17:27:10.412798 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:pre-colon: 0
+# 2026/10/07 17:27:10.412799 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:post-colon: 0
+# 2026/10/07 17:27:10.412800 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:pre-comma: 0
+# 2026/10/07 17:27:10.412800 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:post-comma: 0
+# 2026/10/07 17:27:10.412801 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:key:esc: 0
+# 2026/10/07 17:27:10.412802 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:key:esc: 0
+# 2026/10/07 17:27:10.412803 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:key:esc: 0
+# 2026/10/07 17:27:10.412803 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:key:esc: 0
+# 2026/10/07 17:27:10.412804 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:key:esc: 0
+# 2026/10/07 17:27:10.412805 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:key:esc: 0
+# 2026/10/07 17:27:10.412806 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:key:esc: 0
+# 2026/10/07 17:27:10.412807 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:key:esc: 0
+# 2026/10/07 17:27:10.412808 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:key:esc: 0
+# 2026/10/07 17:27:10.412809 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:key:esc: 0
+# 2026/10/07 17:27:10.412810 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:key:esc: 0
+# 2026/10/07 17:27:10.412811 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:key:esc: 0
+# 2026/10/07 17:27:10.412813 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:pre-colon: 0
+# 2026/10/07 17:27:10.412814 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:post-colon: 0
+# 2026/10/07 17:27:10.412815 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fparams:close: 0
+# 2026/10/07 17:27:10.412816 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fn:order: []int{0, 1}
+# 2026/10/07 17:27:10.412817 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fn:open: 0
+# 2026/10/07 17:27:10.412818 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fn:key:esc: 0
+# 2026/10/07 17:27:10.412819 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fn:key:esc: 0
+# 2026/10/07 17:27:10.412819 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fn:key:esc: 0
+# 2026/10/07 17:27:10.412820 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fn:key:esc: 0
+# 2026/10/07 17:27:10.412821 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fn:pre-colon: 0
+# 2026/10/07 17:27:10.412822 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fn:post-colon: 0
+# 2026/10/07 17:27:10.412823 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fn:pre-comma: 0
+# 2026/10/07 17:27:10.412823 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fn:post-comma: 0
+# 2026/10/07 17:27:10.412824 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fn:key:esc: 0
+# 2026/10/07 17:27:10.412825 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fn:key:esc: 0
+# 2026/10/07 17:27:10.412826 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fn:key:esc: 0
+# 2026/10/07 17:27:10.412827 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fn:key:esc: 0
+# 2026/10/07 17:27:10.412828 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fn:key:esc: 0
+# 2026/10/07 17:27:10.412829 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fn:key:esc: 0
+# 2026/10/07 17:27:10.412830 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fn:key:esc: 0
+# 2026/10/07 17:27:10.412830 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fn:key:esc: 0
+# 2026/10/07 17:27:10.412831 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fn:key:esc: 0
+# 2026/10/07 17:27:10.412832 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fn:key:esc: 0
+# 2026/10/07 17:27:10.412833 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fn:pre-colon: 1
+# 2026/10/07 17:27:10.412834 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fn:post-colon: 0
+# 2026/10/07 17:27:10.412836 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:fn:close: 0
+# 2026/10/07 17:27:10.412837 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:unknown:n: 0
+# 2026/10/07 17:27:10.412838 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:order: []int{0, 1}
+# 2026/10/07 17:27:10.412839 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:open: 0
+# 2026/10/07 17:27:10.412840 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:key:esc: 0
+# 2026/10/07 17:27:10.412841 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:key:esc: 0
+# 2026/10/07 17:27:10.412841 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:key:esc: 0
+# 2026/10/07 17:27:10.412842 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:key:esc: 0
+# 2026/10/07 17:27:10.412843 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:pre-colon: 0
+# 2026/10/07 17:27:10.412844 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:post-colon: 0
+# 2026/10/07 17:27:10.412845 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:pre-comma: 0
+# 2026/10/07 17:27:10.412845 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:post-comma: 0
+# 2026/10/07 17:27:10.412846 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:key:esc: 0
+# 2026/10/07 17:27:10.412847 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:key:esc: 0
+# 2026/10/07 17:27:10.412848 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:key:esc: 0
+# 2026/10/07 17:27:10.412848 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:key:esc: 0
+# 2026/10/07 17:27:10.412849 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:key:esc: 0
+# 2026/10/07 17:27:10.412850 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:key:esc: 0
+# 2026/10/07 17:27:10.412851 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:key:esc: 0
+# 2026/10/07 17:27:10.412852 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:key:esc: 0
+# 2026/10/07 17:27:10.412852 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:pre-colon: 0
+# 2026/10/07 17:27:10.412854 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:post-colon: 0
+# 2026/10/07 17:27:10.412857 [TestPropertyRequestViewMatchesDecode] [rapid] draw tool:close: 0
+# 2026/10/07 17:27:10.412858 [TestPropertyRequestViewMatchesDecode] [rapid] draw tools:open: 0
+# 2026/10/07 17:27:10.412859 [TestPropertyRequestViewMatchesDecode] [rapid] draw tools:close: 0
+# 2026/10/07 17:27:10.412860 [TestPropertyRequestViewMatchesDecode] [rapid] draw req:text: false
+# 2026/10/07 17:27:10.412860 [TestPropertyRequestViewMatchesDecode] [rapid] draw req:include: false
+# 2026/10/07 17:27:10.412861 [TestPropertyRequestViewMatchesDecode] [rapid] draw req:truncation: false
+# 2026/10/07 17:27:10.412861 [TestPropertyRequestViewMatchesDecode] [rapid] draw req:parallel_tool_calls: false
+# 2026/10/07 17:27:10.412862 [TestPropertyRequestViewMatchesDecode] [rapid] draw req:unknown:n: 0
+# 2026/10/07 17:27:10.412863 [TestPropertyRequestViewMatchesDecode] [rapid] draw lead: 0
+# 2026/10/07 17:27:10.412864 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:order: []int{0, 1, 2, 3, 4, 5, 6, 7}
+# 2026/10/07 17:27:10.412866 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:open: 0
+# 2026/10/07 17:27:10.412867 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:key:esc: 0
+# 2026/10/07 17:27:10.412868 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:key:esc: 0
+# 2026/10/07 17:27:10.412869 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:key:esc: 0
+# 2026/10/07 17:27:10.412869 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:key:esc: 0
+# 2026/10/07 17:27:10.412870 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:key:esc: 0
+# 2026/10/07 17:27:10.412871 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:key:esc: 0
+# 2026/10/07 17:27:10.412872 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:pre-colon: 0
+# 2026/10/07 17:27:10.412872 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:post-colon: 0
+# 2026/10/07 17:27:10.412873 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:pre-comma: 0
+# 2026/10/07 17:27:10.412874 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:post-comma: 0
+# 2026/10/07 17:27:10.412875 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:key:esc: 0
+# 2026/10/07 17:27:10.412876 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:key:esc: 0
+# 2026/10/07 17:27:10.412877 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:key:esc: 0
+# 2026/10/07 17:27:10.412878 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:key:esc: 0
+# 2026/10/07 17:27:10.412879 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:key:esc: 0
+# 2026/10/07 17:27:10.412880 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:key:esc: 0
+# 2026/10/07 17:27:10.412880 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:key:esc: 0
+# 2026/10/07 17:27:10.412881 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:key:esc: 0
+# 2026/10/07 17:27:10.412882 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:pre-colon: 0
+# 2026/10/07 17:27:10.412883 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:post-colon: 0
+# 2026/10/07 17:27:10.412884 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:pre-comma: 0
+# 2026/10/07 17:27:10.412884 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:post-comma: 0
+# 2026/10/07 17:27:10.412885 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:key:esc: 0
+# 2026/10/07 17:27:10.412886 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:key:esc: 0
+# 2026/10/07 17:27:10.412887 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:key:esc: 0
+# 2026/10/07 17:27:10.412887 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:key:esc: 0
+# 2026/10/07 17:27:10.412888 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:key:esc: 0
+# 2026/10/07 17:27:10.412889 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:key:esc: 0
+# 2026/10/07 17:27:10.412890 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:key:esc: 0
+# 2026/10/07 17:27:10.412890 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:key:esc: 0
+# 2026/10/07 17:27:10.412891 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:key:esc: 0
+# 2026/10/07 17:27:10.412892 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:key:esc: 0
+# 2026/10/07 17:27:10.412893 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:key:esc: 0
+# 2026/10/07 17:27:10.412893 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:key:esc: 0
+# 2026/10/07 17:27:10.412894 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:key:esc: 0
+# 2026/10/07 17:27:10.412895 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:key:esc: 0
+# 2026/10/07 17:27:10.412896 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:key:esc: 0
+# 2026/10/07 17:27:10.412897 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:pre-colon: 0
+# 2026/10/07 17:27:10.412898 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:post-colon: 0
+# 2026/10/07 17:27:10.412899 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:pre-comma: 0
+# 2026/10/07 17:27:10.412899 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:post-comma: 0
+# 2026/10/07 17:27:10.412900 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:key:esc: 0
+# 2026/10/07 17:27:10.412901 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:key:esc: 0
+# 2026/10/07 17:27:10.412902 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:key:esc: 0
+# 2026/10/07 17:27:10.412902 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:key:esc: 0
+# 2026/10/07 17:27:10.412903 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:key:esc: 0
+# 2026/10/07 17:27:10.412904 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:key:esc: 0
+# 2026/10/07 17:27:10.412905 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:key:esc: 0
+# 2026/10/07 17:27:10.412905 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:key:esc: 0
+# 2026/10/07 17:27:10.412906 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:pre-colon: 0
+# 2026/10/07 17:27:10.412907 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:post-colon: 0
+# 2026/10/07 17:27:10.412908 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:pre-comma: 0
+# 2026/10/07 17:27:10.412909 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:post-comma: 0
+# 2026/10/07 17:27:10.412909 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:key:esc: 0
+# 2026/10/07 17:27:10.412910 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:key:esc: 0
+# 2026/10/07 17:27:10.412911 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:key:esc: 0
+# 2026/10/07 17:27:10.412912 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:key:esc: 0
+# 2026/10/07 17:27:10.412912 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:key:esc: 0
+# 2026/10/07 17:27:10.412913 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:key:esc: 0
+# 2026/10/07 17:27:10.412914 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:key:esc: 0
+# 2026/10/07 17:27:10.412915 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:key:esc: 0
+# 2026/10/07 17:27:10.412915 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:key:esc: 0
+# 2026/10/07 17:27:10.412916 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:key:esc: 0
+# 2026/10/07 17:27:10.412917 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:key:esc: 0
+# 2026/10/07 17:27:10.412917 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:key:esc: 0
+# 2026/10/07 17:27:10.412918 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:key:esc: 0
+# 2026/10/07 17:27:10.412919 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:key:esc: 0
+# 2026/10/07 17:27:10.412920 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:key:esc: 0
+# 2026/10/07 17:27:10.412920 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:key:esc: 0
+# 2026/10/07 17:27:10.412921 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:key:esc: 0
+# 2026/10/07 17:27:10.412922 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:key:esc: 0
+# 2026/10/07 17:27:10.412923 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:key:esc: 0
+# 2026/10/07 17:27:10.412923 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:key:esc: 0
+# 2026/10/07 17:27:10.412924 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:pre-colon: 0
+# 2026/10/07 17:27:10.412925 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:post-colon: 0
+# 2026/10/07 17:27:10.412926 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:pre-comma: 0
+# 2026/10/07 17:27:10.412927 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:post-comma: 0
+# 2026/10/07 17:27:10.412927 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:key:esc: 0
+# 2026/10/07 17:27:10.412928 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:key:esc: 0
+# 2026/10/07 17:27:10.412929 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:key:esc: 0
+# 2026/10/07 17:27:10.412930 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:key:esc: 0
+# 2026/10/07 17:27:10.412930 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:key:esc: 0
+# 2026/10/07 17:27:10.412931 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:key:esc: 0
+# 2026/10/07 17:27:10.412932 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:key:esc: 0
+# 2026/10/07 17:27:10.412933 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:key:esc: 0
+# 2026/10/07 17:27:10.412933 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:key:esc: 0
+# 2026/10/07 17:27:10.412934 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:key:esc: 0
+# 2026/10/07 17:27:10.412935 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:key:esc: 0
+# 2026/10/07 17:27:10.412936 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:key:esc: 0
+# 2026/10/07 17:27:10.412936 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:pre-colon: 0
+# 2026/10/07 17:27:10.412937 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:post-colon: 0
+# 2026/10/07 17:27:10.412938 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:pre-comma: 0
+# 2026/10/07 17:27:10.412939 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:post-comma: 0
+# 2026/10/07 17:27:10.412940 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:key:esc: 0
+# 2026/10/07 17:27:10.412941 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:key:esc: 0
+# 2026/10/07 17:27:10.412942 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:key:esc: 0
+# 2026/10/07 17:27:10.412942 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:key:esc: 0
+# 2026/10/07 17:27:10.412943 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:key:esc: 0
+# 2026/10/07 17:27:10.412944 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:key:esc: 0
+# 2026/10/07 17:27:10.412945 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:key:esc: 0
+# 2026/10/07 17:27:10.412945 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:key:esc: 0
+# 2026/10/07 17:27:10.412946 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:key:esc: 0
+# 2026/10/07 17:27:10.412947 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:pre-colon: 0
+# 2026/10/07 17:27:10.412948 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:post-colon: 0
+# 2026/10/07 17:27:10.412948 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:pre-comma: 0
+# 2026/10/07 17:27:10.412949 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:post-comma: 0
+# 2026/10/07 17:27:10.412950 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:key:esc: 0
+# 2026/10/07 17:27:10.412951 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:key:esc: 0
+# 2026/10/07 17:27:10.412952 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:key:esc: 0
+# 2026/10/07 17:27:10.412952 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:key:esc: 0
+# 2026/10/07 17:27:10.412953 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:key:esc: 0
+# 2026/10/07 17:27:10.412954 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:pre-colon: 0
+# 2026/10/07 17:27:10.412955 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:post-colon: 0
+# 2026/10/07 17:27:10.412955 [TestPropertyRequestViewMatchesDecode] [rapid] draw body:close: 0
+# 2026/10/07 17:27:10.412956 [TestPropertyRequestViewMatchesDecode] [rapid] draw trail: 0
+# 2026/10/07 17:27:10.413074 [TestPropertyRequestViewMatchesDecode] request view mismatch
+#  got: {"SystemPrompt":"","SystemInstruction":{"NativeCarrier":"","Blocks":null},"SystemBlocks":null,"Messages":null,"Tools":[{"Type":"","Name":"","Description":"","Parameters":[{"Key":"description","Value":"          ","IsString":true},{"Key":"properties","Value":"","IsString":false},{"Key":"required","Value":"","IsString":false},{"Key":"type","Value":"object","IsString":true},{"Key":"x_cchp_pbt_0","Value":"","IsString":false}],"ParametersChars":135,"Config":null,"Tools":null,"FormatDefinition":null}]}
+# want: {"SystemPrompt":"","SystemInstruction":{"NativeCarrier":"","Blocks":null},"SystemBlocks":null,"Messages":null,"Tools":[{"Type":"","Name":"","Description":"","Parameters":[{"Key":"description","Value":"          ","IsString":true},{"Key":"properties","Value":"","IsString":false},{"Key":"required","Value":"","IsString":false},{"Key":"type","Value":"object","IsString":true},{"Key":"x_cchp_pbt_0","Value":"","IsString":false}],"ParametersChars":134,"Config":null,"Tools":null,"FormatDefinition":null}]}
+# body={"stream":false,"messages":[],"client_metadata":{},"metadata":{"user":"        ","session_id":null,"trace":"     "},"previous_response_id":"  ","service_tier":"priority","reasoning":{"effort":"medium","summary":"detailed","x_cchp_pbt_00":"\"\""},"tools":[{"type":"function","function":{"name":"       ","parameters":{"type":"object","properties":{"q":{"type":"string"}},"description":"          ","required":["\"\"\"\"\"","            "],"x_cchp_pbt_0":-0}}}]}
+# 
+v0.4.8#14763218781170512146
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x1
+0x0
+0x0
+0x1
+0x0
+0x0
+0x1
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x1
+0x0
+0x0
+0x1
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x1
+0x0
+0x0
+0x1
+0x0
+0x38e38e38e38e4
+0x3
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x1
+0x0
+0x0
+0x1
+0x0
+0x0
+0x1
+0x5555555555555
+0x0
+0x0
+0x0
+0x5555555555555
+0x0
+0x0
+0x0
+0x5555555555555
+0x0
+0x0
+0x0
+0x5555555555555
+0x0
+0x0
+0x0
+0x5555555555555
+0x0
+0x0
+0x0
+0x5555555555555
+0x0
+0x0
+0x0
+0x5555555555555
+0x0
+0x0
+0x0
+0x5555555555555
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x38e38e38e38e4
+0x2
+0x0
+0x0
+0x1
+0x0
+0x0
+0x1
+0x5555555555555
+0x0
+0x0
+0x0
+0x5555555555555
+0x0
+0x0
+0x0
+0x5555555555555
+0x0
+0x0
+0x0
+0x5555555555555
+0x0
+0x0
+0x0
+0x5555555555555
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x1
+0x0
+0x0
+0x1
+0x0
+0x0
+0x1
+0x5555555555555
+0x0
+0x0
+0x0
+0x5555555555555
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x1
+0x1f2b5a0e61c3a6
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x1
+0x0
+0x0
+0x1
+0x1
+0x0
+0x1
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x1
+0x0
+0x1
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x1
+0x0
+0x0
+0x0
+0x0
+0x71c71c71c71c7
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x1
+0x0
+0x0
+0x0
+0x0
+0x38e38e38e38e4
+0x2
+0x0
+0x0
+0x1
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x1
+0x0
+0x0
+0x1
+0x0
+0x0
+0x1
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x1
+0x0
+0x0
+0x1
+0x5555555555555
+0x0
+0x0
+0x0
+0x5555555555555
+0x0
+0x0
+0x0
+0x5555555555555
+0x0
+0x0
+0x0
+0x5555555555555
+0x0
+0x0
+0x0
+0x5555555555555
+0x0
+0x0
+0x0
+0x5555555555555
+0x0
+0x0
+0x0
+0x5555555555555
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x1
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x1
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x1
+0x0
+0x0
+0x1
+0x5555555555555
+0x0
+0x0
+0x0
+0x5555555555555
+0x0
+0x0
+0x0
+0x5555555555555
+0x0
+0x0
+0x0
+0x5555555555555
+0x0
+0x0
+0x0
+0x5555555555555
+0x0
+0x0
+0x0
+0x5555555555555
+0x0
+0x0
+0x0
+0x5555555555555
+0x0
+0x0
+0x0
+0x5555555555555
+0x0
+0x0
+0x0
+0x5555555555555
+0x0
+0x0
+0x0
+0x5555555555555
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x1
+0x0
+0x38e38e38e38e4
+0x2
+0x0
+0x38e38e38e38e4
+0x2
+0x0
+0x6b74f03291620
+0x4
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x1
+0x5555555555555
+0x0
+0x0
+0x0
+0x5555555555555
+0x0
+0x0
+0x0
+0x5555555555555
+0x0
+0x0
+0x0
+0x5555555555555
+0x0
+0x0
+0x0
+0x5555555555555
+0x0
+0x0
+0x0
+0x5555555555555
+0x0
+0x0
+0x0
+0x5555555555555
+0x0
+0x0
+0x0
+0x5555555555555
+0x0
+0x0
+0x0
+0x5555555555555
+0x0
+0x0
+0x0
+0x5555555555555
+0x0
+0x0
+0x0
+0x5555555555555
+0x0
+0x0
+0x0
+0x5555555555555
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x1
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x1
+0x0
+0x38e38e38e38e4
+0x2
+0x0
+0x0
+0x0
+0x0
+0x1
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x1
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0

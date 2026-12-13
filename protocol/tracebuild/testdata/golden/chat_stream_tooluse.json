@@ -1,0 +1,87 @@
+{
+  "schema": "cchp.trace.v1",
+  "operation": "conversation.chat_completions.create",
+  "endpoint": "openai.conversation.chat_completions.create",
+  "format": "openaicompat",
+  "coverage": "full",
+  "model": "glm-5",
+  "stopReason": "tool_use",
+  "usage": {
+    "inputTokens": 166,
+    "outputTokens": 66,
+    "totalTokens": 232,
+    "reasoningTokens": 40
+  },
+  "request": [
+    {
+      "type": "parameters",
+      "path": "request",
+      "meta": {
+        "model": "glm-5",
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        }
+      }
+    },
+    {
+      "type": "tool_definition",
+      "text": "Get the current weather for a city.",
+      "name": "get_weather",
+      "input": {
+        "properties": {
+          "city": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "city"
+        ],
+        "type": "object"
+      },
+      "path": "request.tools[0]"
+    },
+    {
+      "type": "user_input",
+      "role": "user",
+      "text": "Use the get_weather tool for Paris.",
+      "path": "request.messages[0].content"
+    }
+  ],
+  "response": [
+    {
+      "type": "thinking",
+      "role": "assistant",
+      "text": "The user wants me to use the get_weather tool for Paris. I have the function available and the required parameter \"city\" is provided as \"Paris\". I should call the function with this parameter.",
+      "path": "merged.choices[0].message.reasoning_content"
+    },
+    {
+      "type": "assistant_text",
+      "role": "assistant",
+      "text": "I'll get the current weather for Paris using the get_weather tool.",
+      "path": "merged.choices[0].message.content"
+    },
+    {
+      "type": "tool_call",
+      "role": "assistant",
+      "name": "get_weather",
+      "id": "tool-1c67545375784aa8b6eeb6888810a9d6",
+      "input": {
+        "city": "Paris"
+      },
+      "path": "merged.choices[0].message.tool_calls[0]"
+    }
+  ],
+  "providerFields": [
+    {
+      "direction": "request",
+      "wirePath": "$.stream_options",
+      "mappingName": "provider.openai.stream_options",
+      "displayName": "Stream options",
+      "valueType": "object",
+      "value": {
+        "include_usage": true
+      }
+    }
+  ]
+}

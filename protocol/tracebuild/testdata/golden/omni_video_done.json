@@ -1,0 +1,38 @@
+{
+  "schema": "cchp.trace.v1",
+  "operation": "video.get",
+  "endpoint": "google.video.get~interactions",
+  "format": "google_interactions",
+  "coverage": "structured",
+  "usage": {
+    "inputTokens": 270,
+    "outputTokens": 34782,
+    "totalTokens": 35052,
+    "reasoningTokens": 30
+  },
+  "request": [],
+  "response": [
+    {
+      "type": "task_status",
+      "role": "assistant",
+      "name": "succeeded",
+      "id": "v1_ChdvbW5pLXZpZGVvLWdvbGRlbi0x",
+      "path": "response.status",
+      "meta": {
+        "progress": 100,
+        "state": "succeeded",
+        "upstreamStatus": "completed"
+      }
+    },
+    {
+      "type": "video",
+      "role": "assistant",
+      "mediaType": "video/mp4",
+      "path": "response.steps[1].content[0].data",
+      "meta": {
+        "base64Bytes": 44,
+        "source": "base64"
+      }
+    }
+  ]
+}

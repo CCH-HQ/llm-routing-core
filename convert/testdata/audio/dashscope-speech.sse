@@ -1,0 +1,10 @@
+id:1
+event:result
+:HTTP_STATUS/200
+data:{"output":{"finish_reason":"null","audio":{"data":"AAABAAIAAwA=","url":"","id":"audio_5c63c65c","expires_at":1766113409}},"usage":{"input_tokens":0,"output_tokens":0,"characters":12},"request_id":"5c63c65c-cad8-4bf4-959d-000000000001"}
+
+id:2
+event:result
+:HTTP_STATUS/200
+data:{"output":{"finish_reason":"stop","audio":{"data":"","url":"http://dashscope-result-bj.oss-cn-beijing.aliyuncs.com/1d/ab/a.wav","id":"audio_5c63c65c","expires_at":1766113409}},"usage":{"input_tokens":0,"output_tokens":0,"characters":12},"request_id":"5c63c65c-cad8-4bf4-959d-000000000001"}
+

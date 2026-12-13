@@ -1,0 +1,20 @@
+{
+  "status": 200,
+  "contentType": "application/json",
+  "body": {
+    "created_at": 1792051200000,
+    "finished_at": 1792051380000,
+    "id": "cchp_01JAKQ9V4G8E2N6X5W7Y3Z1T0R",
+    "model_urls": {},
+    "progress": 0,
+    "prompt": "a lighthouse in a storm",
+    "started_at": 1792051200000,
+    "status": "CANCELED",
+    "task_error": {
+      "message": "The task was cancelled."
+    },
+    "texture_urls": [],
+    "thumbnail_url": "",
+    "type": "text-to-3d-preview"
+  }
+}

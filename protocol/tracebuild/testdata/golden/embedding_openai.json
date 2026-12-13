@@ -1,0 +1,45 @@
+{
+  "schema": "cchp.trace.v1",
+  "operation": "embedding.create",
+  "endpoint": "openai.embedding.create",
+  "format": "openaicompat",
+  "coverage": "structured",
+  "model": "text-embedding-3-small",
+  "usage": {
+    "inputTokens": 9,
+    "outputTokens": 0,
+    "totalTokens": 9
+  },
+  "request": [
+    {
+      "type": "parameters",
+      "path": "request",
+      "meta": {
+        "model": "text-embedding-3-small"
+      }
+    },
+    {
+      "type": "user_input",
+      "role": "user",
+      "text": "hello world from the cchp wire corpus",
+      "path": "request.input"
+    }
+  ],
+  "response": [
+    {
+      "type": "embedding",
+      "role": "assistant",
+      "path": "response.data[0]",
+      "meta": {
+        "dimensions": 1536,
+        "preview": [
+          0.0078887939453125,
+          -0.03179931640625,
+          0.0236358642578125,
+          0.0272064208984375,
+          -0.01137542724609375
+        ]
+      }
+    }
+  ]
+}

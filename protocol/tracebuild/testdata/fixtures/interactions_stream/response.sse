@@ -1,0 +1,51 @@
+event: interaction.created
+data: {"event_type":"interaction.created","interaction":{"id":"v1_ChdpbnRlcmFjdGlvbi1nb2xkZW4tMg","object":"interaction","model":"gemini-3-flash-preview","status":"in_progress","created":"2026-10-20T08:01:00Z"}}
+
+event: interaction.status_update
+data: {"event_type":"interaction.status_update","interaction_id":"v1_ChdpbnRlcmFjdGlvbi1nb2xkZW4tMg","status":"in_progress"}
+
+event: step.start
+data: {"event_type":"step.start","index":0,"step":{"type":"thought"}}
+
+event: step.delta
+data: {"event_type":"step.delta","index":0,"delta":{"type":"thought_summary","content":{"type":"text","text":"The user wants "}}}
+
+event: step.delta
+data: {"event_type":"step.delta","index":0,"delta":{"type":"thought_summary","content":{"type":"text","text":"a booking."}}}
+
+event: step.delta
+data: {"event_type":"step.delta","index":0,"delta":{"type":"thought_signature","signature":"c2lnLTQ="}}
+
+event: step.stop
+data: {"event_type":"step.stop","index":0}
+
+event: step.start
+data: {"event_type":"step.start","index":1,"step":{"type":"model_output","content":[{"type":"text","text":"Sure, "}]}}
+
+event: step.delta
+data: {"event_type":"step.delta","index":1,"delta":{"type":"text","text":"booking a table "}}
+
+event: step.delta
+data: {"event_type":"step.delta","index":1,"delta":{"type":"text","text":"for two."}}
+
+event: step.stop
+data: {"event_type":"step.stop","index":1}
+
+event: step.start
+data: {"event_type":"step.start","index":2,"step":{"type":"function_call","id":"call_7","name":"book_table"}}
+
+event: step.delta
+data: {"event_type":"step.delta","index":2,"delta":{"type":"arguments_delta","arguments":"{\"peo"}}
+
+event: step.delta
+data: {"event_type":"step.delta","index":2,"delta":{"type":"arguments_delta","arguments":"ple\":2}"}}
+
+event: step.stop
+data: {"event_type":"step.stop","index":2}
+
+event: interaction.completed
+data: {"event_type":"interaction.completed","interaction":{"id":"v1_ChdpbnRlcmFjdGlvbi1nb2xkZW4tMg","object":"interaction","model":"gemini-3-flash-preview","status":"requires_action","created":"2026-10-20T08:01:00Z","updated":"2026-10-20T08:01:02Z","usage":{"total_input_tokens":90,"total_output_tokens":18,"total_thought_tokens":12,"total_tokens":120}}}
+
+event: done
+data: [DONE]
+

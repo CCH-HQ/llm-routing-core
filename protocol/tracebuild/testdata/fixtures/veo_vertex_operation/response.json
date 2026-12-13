@@ -1,0 +1,12 @@
+{
+  "name": "projects/p1/locations/us-central1/publishers/google/models/veo-3.1-fast-generate-001/operations/op9",
+  "done": true,
+  "response": {
+    "@type": "type.googleapis.com/cloud.ai.large_models.vision.GenerateVideoResponse",
+    "raiMediaFilteredCount": 1,
+    "videos": [
+      {"gcsUri": "gs://bucket/out/sample_0.mp4", "mimeType": "video/mp4"},
+      {"bytesBase64Encoded": "AAAAGGZ0eXBtcDQy", "mimeType": "video/mp4"}
+    ]
+  }
+}

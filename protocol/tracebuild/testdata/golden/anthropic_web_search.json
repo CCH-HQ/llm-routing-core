@@ -1,0 +1,223 @@
+{
+  "schema": "cchp.trace.v1",
+  "operation": "conversation.anthropic_messages.create",
+  "endpoint": "anthropic.conversation.anthropic_messages.create",
+  "format": "anthropic",
+  "coverage": "full",
+  "model": "claude-sonnet-4-6",
+  "stopReason": "end_turn",
+  "usage": {
+    "inputTokens": 2200,
+    "outputTokens": 120,
+    "totalTokens": 2320,
+    "cacheReadTokens": 100
+  },
+  "request": [
+    {
+      "type": "parameters",
+      "path": "request",
+      "meta": {
+        "max_tokens": 1024,
+        "model": "claude-sonnet-4-6"
+      }
+    },
+    {
+      "type": "system",
+      "role": "system",
+      "text": "You are a research assistant.",
+      "path": "request.system[0]"
+    },
+    {
+      "type": "tool_definition",
+      "name": "web_search",
+      "output": {
+        "type": "web_search_20250305",
+        "name": "web_search",
+        "max_uses": 3
+      },
+      "path": "request.tools[0]",
+      "meta": {
+        "toolType": "web_search_20250305"
+      }
+    },
+    {
+      "type": "tool_definition",
+      "text": "Get the weather for a city.",
+      "name": "get_weather",
+      "input": {
+        "type": "object",
+        "properties": {
+          "city": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "city"
+        ]
+      },
+      "output": {
+        "name": "get_weather",
+        "description": "Get the weather for a city.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "city": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "city"
+          ]
+        }
+      },
+      "path": "request.tools[1]"
+    },
+    {
+      "type": "user_input",
+      "role": "user",
+      "text": "What happened in Paris today? Also check the weather.",
+      "path": "request.messages[0].content[0]"
+    },
+    {
+      "type": "image",
+      "role": "user",
+      "mediaType": "image/png",
+      "path": "request.messages[0].content[1]",
+      "meta": {
+        "base64Bytes": 96,
+        "source": "base64",
+        "sourceType": "base64"
+      }
+    },
+    {
+      "type": "thinking",
+      "role": "assistant",
+      "text": "I should call the weather tool.",
+      "encrypted": true,
+      "path": "request.messages[1].content[0]"
+    },
+    {
+      "type": "thinking",
+      "role": "assistant",
+      "redacted": true,
+      "encrypted": true,
+      "path": "request.messages[1].content[1]",
+      "meta": {
+        "dataBytes": 11
+      }
+    },
+    {
+      "type": "tool_call",
+      "role": "assistant",
+      "name": "get_weather",
+      "id": "toolu_01",
+      "input": {
+        "city": "Paris"
+      },
+      "path": "request.messages[1].content[2]"
+    },
+    {
+      "type": "tool_result",
+      "role": "user",
+      "text": "18°C, cloudy",
+      "id": "toolu_01",
+      "output": [
+        {
+          "type": "text",
+          "text": "18°C, cloudy"
+        }
+      ],
+      "path": "request.messages[2].content[0]"
+    }
+  ],
+  "response": [
+    {
+      "type": "web_search_call",
+      "role": "assistant",
+      "name": "web_search",
+      "id": "srvtoolu_01",
+      "input": {
+        "query": "Paris news today"
+      },
+      "query": "Paris news today",
+      "path": "response.content[0]",
+      "meta": {
+        "partType": "server_tool_use"
+      }
+    },
+    {
+      "type": "web_search_result",
+      "role": "assistant",
+      "id": "srvtoolu_01",
+      "output": [
+        {
+          "type": "web_search_result",
+          "url": "https://example.org/paris-news",
+          "title": "Paris news",
+          "encrypted_content": "EqgfCioIARgB",
+          "page_age": "1 hour ago"
+        },
+        {
+          "type": "web_search_result",
+          "url": "https://example.org/paris-weather",
+          "title": "Paris weather",
+          "encrypted_content": "EqgfCioIARgC"
+        }
+      ],
+      "sources": [
+        {
+          "url": "https://example.org/paris-news",
+          "title": "Paris news"
+        },
+        {
+          "url": "https://example.org/paris-weather",
+          "title": "Paris weather"
+        }
+      ],
+      "path": "response.content[1]"
+    },
+    {
+      "type": "assistant_text",
+      "role": "assistant",
+      "text": "Paris is cloudy at 18°C. ",
+      "path": "response.content[2]"
+    },
+    {
+      "type": "citation",
+      "role": "assistant",
+      "sources": [
+        {
+          "url": "https://example.org/paris-weather",
+          "title": "Paris weather",
+          "text": "Cloudy, 18°C"
+        }
+      ],
+      "path": "response.content[2].citations"
+    },
+    {
+      "type": "assistant_text",
+      "role": "assistant",
+      "text": "The main news is a transport strike.",
+      "path": "response.content[3]"
+    },
+    {
+      "type": "response_fields",
+      "role": "assistant",
+      "path": "response",
+      "meta": {
+        "id": "msg_01WS",
+        "model": "claude-sonnet-4-6",
+        "stop_reason": "end_turn",
+        "stop_sequence": null,
+        "usage": {
+          "input_tokens": 2100,
+          "output_tokens": 120,
+          "cache_read_input_tokens": 100,
+          "server_tool_use": {
+            "web_search_requests": 1
+          }
+        }
+      }
+    }
+  ]
+}

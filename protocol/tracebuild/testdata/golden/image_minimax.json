@@ -1,0 +1,51 @@
+{
+  "schema": "cchp.trace.v1",
+  "operation": "image.generate",
+  "endpoint": "minimax.image.generate",
+  "format": "minimax",
+  "coverage": "structured",
+  "model": "image-01",
+  "request": [
+    {
+      "type": "parameters",
+      "path": "request",
+      "meta": {
+        "aspect_ratio": "16:9",
+        "model": "image-01",
+        "n": 2,
+        "response_format": "base64",
+        "subject_reference": [
+          {
+            "image_file": "https://example.com/face.png",
+            "type": "character"
+          }
+        ]
+      }
+    },
+    {
+      "type": "user_input",
+      "role": "user",
+      "text": "a lighthouse at dusk",
+      "path": "request.prompt"
+    }
+  ],
+  "response": [
+    {
+      "type": "image",
+      "role": "assistant",
+      "path": "response.data.image_base64[0]",
+      "meta": {
+        "base64Bytes": 96,
+        "source": "base64"
+      }
+    },
+    {
+      "type": "parameters",
+      "path": "response.usage",
+      "meta": {
+        "failed_count": 1,
+        "success_count": 1
+      }
+    }
+  ]
+}

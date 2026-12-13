@@ -1,0 +1,79 @@
+{
+  "schema": "cchp.trace.v1",
+  "operation": "embedding.create",
+  "endpoint": "voyage.embedding.create~multimodal",
+  "format": "voyage",
+  "coverage": "structured",
+  "model": "voyage-multimodal-3.5",
+  "usage": {
+    "inputTokens": 5,
+    "outputTokens": 0,
+    "totalTokens": 5
+  },
+  "request": [
+    {
+      "type": "parameters",
+      "path": "request",
+      "meta": {
+        "input_type": "query",
+        "model": "voyage-multimodal-3.5"
+      }
+    },
+    {
+      "type": "user_input",
+      "role": "user",
+      "text": "Quarterly revenue chart",
+      "path": "request.inputs[0].content[0]"
+    },
+    {
+      "type": "image",
+      "role": "user",
+      "path": "request.inputs[0].content[1]",
+      "meta": {
+        "source": "url",
+        "url": "https://example.com/chart.png"
+      }
+    },
+    {
+      "type": "image",
+      "role": "user",
+      "mediaType": "image/jpeg",
+      "path": "request.inputs[1].content[0]",
+      "meta": {
+        "base64Bytes": 16,
+        "mediaType": "image/jpeg",
+        "source": "data_url"
+      }
+    }
+  ],
+  "response": [
+    {
+      "type": "embedding",
+      "role": "assistant",
+      "path": "response.data[0]",
+      "meta": {
+        "dimensions": 4,
+        "preview": [
+          0.021,
+          -0.013,
+          0.044,
+          0.008
+        ]
+      }
+    },
+    {
+      "type": "embedding",
+      "role": "assistant",
+      "path": "response.data[1]",
+      "meta": {
+        "dimensions": 4,
+        "preview": [
+          0.017,
+          0.032,
+          -0.025,
+          0.011
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "schema": "cchp.trace.v1",
+  "operation": "image.edit",
+  "endpoint": "openai.image.edit",
+  "format": "openaicompat",
+  "coverage": "structured",
+  "usage": {
+    "inputTokens": 300,
+    "outputTokens": 1056,
+    "totalTokens": 1356
+  },
+  "request": [
+    {
+      "type": "user_input",
+      "role": "user",
+      "text": "Add a red hat to the cat.",
+      "path": "request.multipart[1]",
+      "meta": {
+        "field": "prompt"
+      }
+    },
+    {
+      "type": "image",
+      "name": "cat.png",
+      "mediaType": "image/png",
+      "path": "request.multipart[2]",
+      "meta": {
+        "bytes": 9,
+        "field": "image"
+      }
+    },
+    {
+      "type": "parameters",
+      "path": "request.multipart",
+      "meta": {
+        "model": "gpt-image-1"
+      }
+    }
+  ],
+  "response": [
+    {
+      "type": "image",
+      "role": "assistant",
+      "mediaType": "image/png",
+      "path": "response.data[0]",
+      "meta": {
+        "base64Bytes": 32,
+        "source": "base64"
+      }
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "answers": {},
+  "prompt_feedback": {"block_reason": "safety", "block_reason_message": "The input was blocked by the input policy."},
+  "usage": {"total_input_tokens": 358, "total_output_tokens": 0, "total_tokens": 358}
+}

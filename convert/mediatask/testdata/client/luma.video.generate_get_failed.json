@@ -1,0 +1,21 @@
+{
+  "status": 200,
+  "contentType": "application/json",
+  "body": {
+    "assets": null,
+    "created_at": "2026-10-15T08:00:00.000Z",
+    "failure_reason": "The upstream service failed to generate the result.",
+    "generation_type": "video",
+    "id": "cchp_01JAKQ9V4G8E2N6X5W7Y3Z1T0R",
+    "model": "veo-3.1-generate-preview",
+    "request": {
+      "aspect_ratio": "16:9",
+      "duration": "8s",
+      "generation_type": "video",
+      "model": "veo-3.1-generate-preview",
+      "prompt": "a lighthouse in a storm",
+      "resolution": "720p"
+    },
+    "state": "failed"
+  }
+}

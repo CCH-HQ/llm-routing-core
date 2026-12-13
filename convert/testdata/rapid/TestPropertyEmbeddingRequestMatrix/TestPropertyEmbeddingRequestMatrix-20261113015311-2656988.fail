@@ -1,0 +1,23 @@
+# 2026/11/13 01:53:11.013549 [TestPropertyEmbeddingRequestMatrix] [rapid] draw count: 1
+# 2026/11/13 01:53:11.013558 [TestPropertyEmbeddingRequestMatrix] [rapid] draw text_0_phrase: "sunny alpine meadow"
+# 2026/11/13 01:53:11.013569 [TestPropertyEmbeddingRequestMatrix] [rapid] draw text_0_num: 1
+# 2026/11/13 01:53:11.013571 [TestPropertyEmbeddingRequestMatrix] [rapid] draw dim: 128
+# 2026/11/13 01:53:11.013572 [TestPropertyEmbeddingRequestMatrix] [rapid] draw src: convert_test.pbtEndpointSpec{codec:"openai_embedding", endpoint:"openai.embedding.create", model:"text-embedding-3-small", singleOnly:false, noDims:false}
+# 2026/11/13 01:53:11.013581 [TestPropertyEmbeddingRequestMatrix] [rapid] draw dst: convert_test.pbtEndpointSpec{codec:"ark_embedding", endpoint:"ark.embedding.create~multimodal", model:"doubao-embedding-vision", singleOnly:true, noDims:false}
+# 2026/11/13 01:53:11.013689 [TestPropertyEmbeddingRequestMatrix] openai.embedding.create -> ark.embedding.create~multimodal lost dimensions 128
+# 
+v0.4.8#7620707149467562223
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x0
+0x9867f1f40f739
+0xd

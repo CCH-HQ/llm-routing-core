@@ -1,0 +1,18 @@
+{
+  "status": 200,
+  "contentType": "application/json",
+  "body": {
+    "created_at": 1792051200000,
+    "finished_at": 0,
+    "id": "cchp_01JAKQ9V4G8E2N6X5W7Y3Z1T0R",
+    "model_urls": {},
+    "progress": 40,
+    "prompt": "a lighthouse in a storm",
+    "started_at": 1792051200000,
+    "status": "IN_PROGRESS",
+    "task_error": null,
+    "texture_urls": [],
+    "thumbnail_url": "",
+    "type": "image-to-3d"
+  }
+}

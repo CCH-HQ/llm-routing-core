@@ -1,0 +1,4 @@
+{
+  "model": "mistral-moderation-latest",
+  "input": "Can you recommend a good book about the history of astronomy?"
+}

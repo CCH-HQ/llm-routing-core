@@ -1,0 +1,18 @@
+{
+  "candidates": [
+    {
+      "content": {"role": "model", "parts": [
+        {"text": "Checking sources.", "thought": true},
+        {"text": "Team A won 2-1."}
+      ]},
+      "finishReason": "STOP",
+      "groundingMetadata": {
+        "webSearchQueries": ["match result yesterday team A"],
+        "groundingChunks": [{"web": {"uri": "https://example.org/match", "title": "example.org"}}],
+        "groundingSupports": [{"segment": {"startIndex": 0, "endIndex": 15, "text": "Team A won 2-1."}, "groundingChunkIndices": [0]}]
+      }
+    }
+  ],
+  "usageMetadata": {"promptTokenCount": 40, "candidatesTokenCount": 8, "thoughtsTokenCount": 5, "totalTokenCount": 53},
+  "modelVersion": "gemini-2.5-flash"
+}

@@ -1,0 +1,1 @@
+{"model": "gpt-4o-mini-tts", "input": "Hello from the archive.", "voice": "alloy", "instructions": "Speak cheerfully.", "response_format": "mp3"}

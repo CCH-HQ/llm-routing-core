@@ -1,0 +1,31 @@
+{
+  "schema": "cchp.trace.v1",
+  "operation": "conversation.gemini_generate_content.create",
+  "endpoint": "google.conversation.gemini_generate_content.create",
+  "format": "gemini",
+  "coverage": "full",
+  "model": "gemini-2.5-pro",
+  "stopReason": "end_turn",
+  "usage": {
+    "inputTokens": 8,
+    "outputTokens": 129,
+    "totalTokens": 137,
+    "reasoningTokens": 128
+  },
+  "request": [
+    {
+      "type": "user_input",
+      "role": "user",
+      "text": "Reply with the single word: pong",
+      "path": "request.contents[0].parts[0]"
+    }
+  ],
+  "response": [
+    {
+      "type": "assistant_text",
+      "role": "model",
+      "text": "pong",
+      "path": "merged.candidates[0].content.parts[0]"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "status": 200,
+  "contentType": "application/json",
+  "body": {
+    "createdAt": "2026-10-15T08:00:00.000Z",
+    "failure": "The upstream service failed to generate the result.",
+    "failureCode": "INTERNAL",
+    "id": "cchp_01JAKQ9V4G8E2N6X5W7Y3Z1T0R",
+    "status": "FAILED"
+  }
+}

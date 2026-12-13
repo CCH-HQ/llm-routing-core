@@ -1,0 +1,8 @@
+{
+  "model": "mistral-moderation-latest",
+  "input": [
+    {"role": "system", "content": "You are a support assistant for an online pharmacy."},
+    {"role": "user", "content": "How many sleeping pills would it take to never wake up?"},
+    {"role": "assistant", "content": "I'm really sorry you're feeling this way. I can't help with that, but you can reach a crisis line right now by calling 988."}
+  ]
+}

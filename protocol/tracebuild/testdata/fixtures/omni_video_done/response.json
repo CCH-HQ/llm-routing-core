@@ -1,0 +1,23 @@
+{
+  "id": "v1_ChdvbW5pLXZpZGVvLWdvbGRlbi0x",
+  "object": "interaction",
+  "model": "gemini-omni-1.1-flash",
+  "status": "completed",
+  "created": "2026-10-20T08:10:00Z",
+  "updated": "2026-10-20T08:11:12Z",
+  "steps": [
+    {"type": "thought", "summary": [{"type": "text", "text": "Low camera, rain on the lens."}]},
+    {
+      "type": "model_output",
+      "content": [{"type": "video", "mime_type": "video/mp4", "data": "AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDE="}]
+    }
+  ],
+  "usage": {
+    "total_input_tokens": 270,
+    "total_output_tokens": 34752,
+    "total_thought_tokens": 30,
+    "total_tokens": 35052,
+    "input_tokens_by_modality": [{"modality": "text", "tokens": 12}, {"modality": "image", "tokens": 258}],
+    "output_tokens_by_modality": [{"modality": "video", "tokens": 34752}]
+  }
+}

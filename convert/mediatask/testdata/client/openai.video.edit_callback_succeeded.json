@@ -1,0 +1,14 @@
+{
+  "eventType": "video.completed",
+  "standardWebhooks": true,
+  "contentType": "application/json",
+  "body": {
+    "created_at": 1792051380,
+    "data": {
+      "id": "video_cchp_01JAKQ9V4G8E2N6X5W7Y3Z1T0R"
+    },
+    "id": "evt_01JAKQ9V4G8E2N6X5W7Y3Z1T0R",
+    "object": "event",
+    "type": "video.completed"
+  }
+}

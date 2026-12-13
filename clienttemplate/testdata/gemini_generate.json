@@ -1,0 +1,40 @@
+{
+  "prompt1": "CCHP-RECORD gem0000000000001 TURN-1",
+  "prompt2": "CCHP-RECORD gem0000000000001 TURN-2",
+  "exchanges": [
+    {
+      "endpointId": "google.conversation.gemini_generate_content.create",
+      "method": "POST",
+      "path": "/v1beta/models/gemini-2.5-pro:streamGenerateContent",
+      "query": "alt=sse",
+      "headers": [
+        {"name": "X-Goog-Api-Key", "value": "AIzaSyDummyKey1234567890123456789012345"},
+        {"name": "Content-Type", "value": "application/json"},
+        {"name": "X-Goog-Api-Client", "value": "google-genai-sdk/1.30.0"}
+      ],
+      "body": "{\"systemInstruction\":{\"parts\":[{\"text\":\"You are a helpful Gemini assistant.\"}]},\"contents\":[{\"role\":\"user\",\"parts\":[{\"text\":\"CCHP-RECORD gem0000000000001 TURN-1\"}]}],\"generationConfig\":{\"temperature\":0.5,\"thinkingConfig\":{\"includeThoughts\":true}}}",
+      "response": {
+        "statusCode": 200,
+        "contentType": "text/event-stream",
+        "frames": "data: {\"candidates\":[{\"index\":0,\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"Let me think...\",\"thought\":true,\"thoughtSignature\":\"sig_gem_001\"}]}}]}\n\ndata: {\"candidates\":[{\"index\":0,\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"CCHP-REPLY gem0000000000001 \"}]}}]}\n\ndata: {\"candidates\":[{\"index\":0,\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"TURN-1\"}]},\"finishReason\":\"STOP\"}]}\n\n"
+      }
+    },
+    {
+      "endpointId": "google.conversation.gemini_generate_content.create",
+      "method": "POST",
+      "path": "/v1beta/models/gemini-2.5-pro:streamGenerateContent",
+      "query": "alt=sse",
+      "headers": [
+        {"name": "X-Goog-Api-Key", "value": "AIzaSyDummyKey1234567890123456789012345"},
+        {"name": "Content-Type", "value": "application/json"},
+        {"name": "X-Goog-Api-Client", "value": "google-genai-sdk/1.30.0"}
+      ],
+      "body": "{\"systemInstruction\":{\"parts\":[{\"text\":\"You are a helpful Gemini assistant.\"}]},\"contents\":[{\"role\":\"user\",\"parts\":[{\"text\":\"CCHP-RECORD gem0000000000001 TURN-1\"}]},{\"role\":\"model\",\"parts\":[{\"text\":\"Let me think...\",\"thought\":true,\"thoughtSignature\":\"sig_gem_001\"},{\"text\":\"CCHP-REPLY gem0000000000001 TURN-1\"}]},{\"role\":\"user\",\"parts\":[{\"text\":\"CCHP-RECORD gem0000000000001 TURN-2\"}]}],\"generationConfig\":{\"temperature\":0.5,\"thinkingConfig\":{\"includeThoughts\":true}}}",
+      "response": {
+        "statusCode": 200,
+        "contentType": "application/json",
+        "body": "{\"candidates\":[{\"index\":0,\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"CCHP-REPLY gem0000000000001 TURN-2\"}]},\"finishReason\":\"STOP\"}]}"
+      }
+    }
+  ]
+}

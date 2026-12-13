@@ -1,0 +1,53 @@
+{
+  "schema": "cchp.trace.v1",
+  "operation": "audio.transcribe",
+  "endpoint": "openai.audio.transcribe",
+  "format": "openaicompat",
+  "coverage": "structured",
+  "usage": {
+    "inputTokens": 120,
+    "outputTokens": 11,
+    "totalTokens": 131
+  },
+  "request": [
+    {
+      "type": "user_input",
+      "role": "user",
+      "text": "Meeting about the archive.",
+      "path": "request.multipart[1]",
+      "meta": {
+        "field": "prompt"
+      }
+    },
+    {
+      "type": "audio",
+      "name": "meeting.wav",
+      "mediaType": "audio/wav",
+      "path": "request.multipart[2]",
+      "meta": {
+        "bytes": 22,
+        "field": "file"
+      }
+    },
+    {
+      "type": "parameters",
+      "path": "request.multipart",
+      "meta": {
+        "model": "gpt-4o-transcribe"
+      }
+    }
+  ],
+  "response": [
+    {
+      "type": "assistant_text",
+      "role": "assistant",
+      "text": "We agreed to keep archives for seven days.",
+      "path": "response.text",
+      "meta": {
+        "duration": null,
+        "language": "",
+        "segments": 0
+      }
+    }
+  ]
+}

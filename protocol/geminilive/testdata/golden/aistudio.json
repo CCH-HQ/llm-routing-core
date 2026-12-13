@@ -1,0 +1,1510 @@
+{
+  "sources": [
+    "https://ai.google.dev/api/live",
+    "https://ai.google.dev/gemini-api/docs/live-guide",
+    "https://ai.google.dev/gemini-api/docs/live-session",
+    "https://github.com/googleapis/go-genai/blob/v1.73.0/types.go"
+  ],
+  "cases": [
+    {
+      "name": "setup",
+      "source": "https://ai.google.dev/api/live",
+      "dir": "client",
+      "init": true,
+      "frame": {
+        "setup": {
+          "model": "models/gemini-3.8-live",
+          "generationConfig": {
+            "responseModalities": [
+              "AUDIO"
+            ],
+            "temperature": 0.7,
+            "maxOutputTokens": 2048,
+            "speechConfig": {
+              "voiceConfig": {
+                "prebuiltVoiceConfig": {
+                  "voiceName": "Kore"
+                }
+              }
+            }
+          },
+          "systemInstruction": {
+            "parts": [
+              {
+                "text": "You are a helpful assistant."
+              }
+            ]
+          },
+          "tools": [
+            {
+              "functionDeclarations": [
+                {
+                  "name": "get_time",
+                  "description": "Current time in a city",
+                  "parameters": {
+                    "type": "OBJECT",
+                    "properties": {
+                      "city": {
+                        "type": "STRING"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "realtimeInputConfig": {
+            "automaticActivityDetection": {
+              "disabled": false,
+              "prefixPaddingMs": 20,
+              "silenceDurationMs": 800
+            }
+          },
+          "sessionResumption": {
+            "handle": "resume-handle-1"
+          },
+          "contextWindowCompression": {
+            "slidingWindow": {}
+          },
+          "inputAudioTranscription": {},
+          "outputAudioTranscription": {}
+        }
+      },
+      "events": [
+        {
+          "Config": {
+            "InputAudioFormat": {
+              "Channels": 1,
+              "Encoding": "pcm16",
+              "SampleRate": 16000
+            },
+            "Instructions": "You are a helpful assistant.",
+            "MaxOutputTokens": 2048,
+            "Model": "gemini-3.8-live",
+            "OutputAudioFormat": {
+              "Channels": 1,
+              "Encoding": "pcm16",
+              "SampleRate": 24000
+            },
+            "OutputModalities": [
+              "audio"
+            ],
+            "OutputTranscription": true,
+            "Resumption": {
+              "Handle": "resume-handle-1"
+            },
+            "SessionKind": "conversation",
+            "Temperature": 0.7,
+            "Tools": [
+              {
+                "Description": "Current time in a city",
+                "Name": "get_time",
+                "Parameters": {
+                  "properties": {
+                    "city": {
+                      "type": "STRING"
+                    }
+                  },
+                  "type": "OBJECT"
+                },
+                "Type": "function"
+              }
+            ],
+            "TurnDetection": {
+              "Mode": "server_vad",
+              "PrefixPaddingMillis": 20,
+              "SilenceMillis": 800
+            },
+            "Voice": "Kore"
+          },
+          "Type": "session_update"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "setup": {
+                  "contextWindowCompression": {
+                    "slidingWindow": {}
+                  },
+                  "generationConfig": {
+                    "responseModalities": [
+                      "AUDIO"
+                    ],
+                    "temperature": 0.7,
+                    "maxOutputTokens": 2048,
+                    "speechConfig": {
+                      "voiceConfig": {
+                        "prebuiltVoiceConfig": {
+                          "voiceName": "Kore"
+                        }
+                      }
+                    }
+                  },
+                  "inputAudioTranscription": {},
+                  "model": "models/gemini-3.8-live",
+                  "outputAudioTranscription": {},
+                  "realtimeInputConfig": {
+                    "automaticActivityDetection": {
+                      "prefixPaddingMs": 20,
+                      "silenceDurationMs": 800
+                    }
+                  },
+                  "sessionResumption": {
+                    "handle": "resume-handle-1"
+                  },
+                  "systemInstruction": {
+                    "parts": [
+                      {
+                        "text": "You are a helpful assistant."
+                      }
+                    ]
+                  },
+                  "tools": [
+                    {
+                      "functionDeclarations": [
+                        {
+                          "name": "get_time",
+                          "description": "Current time in a city",
+                          "parameters": {
+                            "properties": {
+                              "city": {
+                                "type": "STRING"
+                              }
+                            },
+                            "type": "OBJECT"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "setup manual activity detection",
+      "source": "https://ai.google.dev/gemini-api/docs/live-guide",
+      "dir": "client",
+      "frame": {
+        "setup": {
+          "model": "models/gemini-3.8-live",
+          "generationConfig": {
+            "responseModalities": [
+              "TEXT"
+            ]
+          },
+          "realtimeInputConfig": {
+            "automaticActivityDetection": {
+              "disabled": true
+            }
+          }
+        }
+      },
+      "lossy": "Gemini Live takes its configuration only from the setup that opens the session; a later configuration update has no message",
+      "events": [
+        {
+          "Config": {
+            "InputAudioFormat": {
+              "Channels": 1,
+              "Encoding": "pcm16",
+              "SampleRate": 16000
+            },
+            "Model": "gemini-3.8-live",
+            "OutputAudioFormat": {
+              "Channels": 1,
+              "Encoding": "pcm16",
+              "SampleRate": 24000
+            },
+            "OutputModalities": [
+              "text"
+            ],
+            "SessionKind": "conversation",
+            "TurnDetection": {
+              "Mode": "none"
+            }
+          },
+          "Type": "session_update"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "unrepresentable": true
+        }
+      ],
+      "redecoded": []
+    },
+    {
+      "name": "clientContent text turn",
+      "source": "https://ai.google.dev/gemini-api/docs/live-guide",
+      "dir": "client",
+      "frame": {
+        "clientContent": {
+          "turns": [
+            {
+              "role": "user",
+              "parts": [
+                {
+                  "text": "What time is it in Paris?"
+                }
+              ]
+            }
+          ],
+          "turnComplete": true
+        }
+      },
+      "events": [
+        {
+          "Item": {
+            "Role": "user",
+            "Text": "What time is it in Paris?"
+          },
+          "TurnComplete": true,
+          "Type": "conversation_item_create"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "clientContent": {
+                  "turnComplete": true,
+                  "turns": [
+                    {
+                      "role": "user",
+                      "parts": [
+                        {
+                          "text": "What time is it in Paris?"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "clientContent history",
+      "source": "https://ai.google.dev/gemini-api/docs/live-guide",
+      "dir": "client",
+      "frame": {
+        "clientContent": {
+          "turns": [
+            {
+              "role": "user",
+              "parts": [
+                {
+                  "text": "What is the capital of France?"
+                }
+              ]
+            },
+            {
+              "role": "model",
+              "parts": [
+                {
+                  "text": "Paris"
+                }
+              ]
+            }
+          ],
+          "turnComplete": false
+        }
+      },
+      "events": [
+        {
+          "Item": {
+            "Role": "user",
+            "Text": "What is the capital of France?"
+          },
+          "Type": "conversation_item_create"
+        },
+        {
+          "Item": {
+            "Role": "assistant",
+            "Text": "Paris"
+          },
+          "Type": "conversation_item_create"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "clientContent": {
+                  "turnComplete": false,
+                  "turns": [
+                    {
+                      "role": "user",
+                      "parts": [
+                        {
+                          "text": "What is the capital of France?"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "event": 1,
+          "frames": [
+            {
+              "frame": {
+                "clientContent": {
+                  "turnComplete": false,
+                  "turns": [
+                    {
+                      "role": "model",
+                      "parts": [
+                        {
+                          "text": "Paris"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "clientContent turnComplete only",
+      "source": "https://ai.google.dev/api/live",
+      "dir": "client",
+      "frame": {
+        "clientContent": {
+          "turnComplete": true
+        }
+      },
+      "events": [
+        {
+          "Type": "response_create"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "clientContent": {
+                  "turnComplete": true
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "realtimeInput audio",
+      "source": "https://ai.google.dev/gemini-api/docs/live-guide",
+      "dir": "client",
+      "frame": {
+        "realtimeInput": {
+          "audio": {
+            "mimeType": "audio/pcm;rate=16000",
+            "data": "AAECAwQF"
+          }
+        }
+      },
+      "events": [
+        {
+          "Audio": "AAECAwQF",
+          "AudioFormat": {
+            "Channels": 1,
+            "Encoding": "pcm16",
+            "SampleRate": 16000
+          },
+          "Type": "input_audio_append"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "realtimeInput": {
+                  "audio": {
+                    "mimeType": "audio/pcm;rate=16000",
+                    "data": "AAECAwQF"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "realtimeInput video",
+      "source": "https://ai.google.dev/gemini-api/docs/live-guide",
+      "dir": "client",
+      "frame": {
+        "realtimeInput": {
+          "video": {
+            "mimeType": "image/jpeg",
+            "data": "/9j/4AAQSkZJRg=="
+          }
+        }
+      },
+      "events": [
+        {
+          "Image": "/9j/4AAQSkZJRg==",
+          "ImageMIME": "image/jpeg",
+          "Type": "input_image_append"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "realtimeInput": {
+                  "video": {
+                    "mimeType": "image/jpeg",
+                    "data": "/9j/4AAQSkZJRg=="
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "realtimeInput text",
+      "source": "https://ai.google.dev/api/live",
+      "dir": "client",
+      "frame": {
+        "realtimeInput": {
+          "text": "Tell me a joke"
+        }
+      },
+      "events": [
+        {
+          "Item": {
+            "Role": "user",
+            "Text": "Tell me a joke"
+          },
+          "TurnComplete": true,
+          "Type": "conversation_item_create"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "clientContent": {
+                  "turnComplete": true,
+                  "turns": [
+                    {
+                      "role": "user",
+                      "parts": [
+                        {
+                          "text": "Tell me a joke"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "realtimeInput activityStart",
+      "source": "https://ai.google.dev/gemini-api/docs/live-guide",
+      "dir": "client",
+      "frame": {
+        "realtimeInput": {
+          "activityStart": {}
+        }
+      },
+      "events": [
+        {
+          "Type": "activity_start"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "realtimeInput": {
+                  "activityStart": {}
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "realtimeInput activityEnd",
+      "source": "https://ai.google.dev/gemini-api/docs/live-guide",
+      "dir": "client",
+      "frame": {
+        "realtimeInput": {
+          "activityEnd": {}
+        }
+      },
+      "events": [
+        {
+          "Type": "activity_end"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "realtimeInput": {
+                  "activityEnd": {}
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "realtimeInput audioStreamEnd",
+      "source": "https://ai.google.dev/api/live",
+      "dir": "client",
+      "frame": {
+        "realtimeInput": {
+          "audioStreamEnd": true
+        }
+      },
+      "events": [
+        {
+          "Type": "input_audio_commit"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "realtimeInput": {
+                  "audioStreamEnd": true
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "realtimeInput mediaChunks (deprecated)",
+      "source": "https://ai.google.dev/api/live",
+      "dir": "client",
+      "frame": {
+        "realtimeInput": {
+          "mediaChunks": [
+            {
+              "mimeType": "audio/pcm;rate=16000",
+              "data": "AAECAwQF"
+            }
+          ]
+        }
+      },
+      "events": [
+        {
+          "Audio": "AAECAwQF",
+          "AudioFormat": {
+            "Channels": 1,
+            "Encoding": "pcm16",
+            "SampleRate": 16000
+          },
+          "Type": "input_audio_append"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "realtimeInput": {
+                  "audio": {
+                    "mimeType": "audio/pcm;rate=16000",
+                    "data": "AAECAwQF"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "toolResponse",
+      "source": "https://ai.google.dev/api/live",
+      "dir": "client",
+      "frame": {
+        "toolResponse": {
+          "functionResponses": [
+            {
+              "id": "fc1",
+              "name": "get_time",
+              "response": {
+                "time": "10:00"
+              }
+            }
+          ]
+        }
+      },
+      "events": [
+        {
+          "ToolResults": [
+            {
+              "CallID": "fc1",
+              "Name": "get_time",
+              "Output": "{\"time\":\"10:00\"}"
+            }
+          ],
+          "Type": "tool_result"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "toolResponse": {
+                  "functionResponses": [
+                    {
+                      "id": "fc1",
+                      "name": "get_time",
+                      "response": {
+                        "time": "10:00"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "binary JSON client message",
+      "source": "https://ai.google.dev/api/live",
+      "dir": "client",
+      "binary": true,
+      "frame": {
+        "realtimeInput": {
+          "audioStreamEnd": true
+        }
+      },
+      "events": [
+        {
+          "Type": "input_audio_commit"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "realtimeInput": {
+                  "audioStreamEnd": true
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "setupComplete (binary frame)",
+      "source": "https://ai.google.dev/api/live",
+      "dir": "server",
+      "binary": true,
+      "frame": {
+        "setupComplete": {}
+      },
+      "events": [
+        {
+          "Type": "session_ready"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "setupComplete": {}
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "serverContent inputTranscription",
+      "source": "https://ai.google.dev/api/live",
+      "dir": "server",
+      "frame": {
+        "serverContent": {
+          "inputTranscription": {
+            "text": "What time is it "
+          }
+        }
+      },
+      "events": [
+        {
+          "Delta": "What time is it ",
+          "Type": "input_transcript_delta"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "serverContent": {
+                  "inputTranscription": {
+                    "text": "What time is it "
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "serverContent modelTurn audio (binary frame)",
+      "source": "https://ai.google.dev/api/live",
+      "dir": "server",
+      "binary": true,
+      "frame": {
+        "serverContent": {
+          "modelTurn": {
+            "parts": [
+              {
+                "inlineData": {
+                  "mimeType": "audio/pcm;rate=24000",
+                  "data": "AAECAwQFBgc="
+                }
+              }
+            ]
+          }
+        }
+      },
+      "events": [
+        {
+          "Audio": "AAECAwQFBgc=",
+          "AudioFormat": {
+            "Channels": 1,
+            "Encoding": "pcm16",
+            "SampleRate": 24000
+          },
+          "Type": "audio_delta"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "serverContent": {
+                  "modelTurn": {
+                    "parts": [
+                      {
+                        "inlineData": {
+                          "mimeType": "audio/pcm;rate=24000",
+                          "data": "AAECAwQFBgc="
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "serverContent modelTurn text",
+      "source": "https://ai.google.dev/api/live",
+      "dir": "server",
+      "frame": {
+        "serverContent": {
+          "modelTurn": {
+            "parts": [
+              {
+                "text": "It is 10:00 in Paris."
+              }
+            ]
+          }
+        }
+      },
+      "events": [
+        {
+          "Delta": "It is 10:00 in Paris.",
+          "Type": "text_delta"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "serverContent": {
+                  "modelTurn": {
+                    "parts": [
+                      {
+                        "text": "It is 10:00 in Paris."
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "serverContent thought part",
+      "source": "https://github.com/googleapis/go-genai/blob/v1.73.0/types.go",
+      "dir": "server",
+      "frame": {
+        "serverContent": {
+          "modelTurn": {
+            "parts": [
+              {
+                "text": "Considering time zones",
+                "thought": true
+              }
+            ]
+          }
+        }
+      },
+      "lossy": "thought parts have no canonical event; same-format sessions forward the frame unchanged",
+      "events": [
+        {
+          "Type": "unknown"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "unrepresentable": true
+        }
+      ],
+      "redecoded": []
+    },
+    {
+      "name": "serverContent outputTranscription",
+      "source": "https://ai.google.dev/api/live",
+      "dir": "server",
+      "frame": {
+        "serverContent": {
+          "outputTranscription": {
+            "text": "It is 10:00"
+          }
+        }
+      },
+      "events": [
+        {
+          "Delta": "It is 10:00",
+          "Type": "output_transcript_delta"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "serverContent": {
+                  "outputTranscription": {
+                    "text": "It is 10:00"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "serverContent generationComplete",
+      "source": "https://ai.google.dev/api/live",
+      "dir": "server",
+      "frame": {
+        "serverContent": {
+          "generationComplete": true
+        }
+      },
+      "events": [
+        {
+          "Type": "audio_done"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "serverContent": {
+                  "generationComplete": true
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "serverContent turnComplete",
+      "source": "https://ai.google.dev/api/live",
+      "dir": "server",
+      "frame": {
+        "serverContent": {
+          "turnComplete": true,
+          "interactionStatus": "IDLE"
+        }
+      },
+      "events": [
+        {
+          "Status": "completed",
+          "Type": "response_done"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "serverContent": {
+                  "turnComplete": true
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "serverContent interrupted",
+      "source": "https://ai.google.dev/api/live",
+      "dir": "server",
+      "frame": {
+        "serverContent": {
+          "interrupted": true
+        }
+      },
+      "events": [
+        {
+          "Type": "interrupted"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "serverContent": {
+                  "interrupted": true
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "serverContent waitingForInput",
+      "source": "https://ai.google.dev/api/live",
+      "dir": "server",
+      "frame": {
+        "serverContent": {
+          "waitingForInput": true
+        }
+      },
+      "lossy": "waitingForInput has no canonical event; same-format sessions forward the frame unchanged",
+      "events": [
+        {
+          "Type": "unknown"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "unrepresentable": true
+        }
+      ],
+      "redecoded": []
+    },
+    {
+      "name": "serverContent content with usageMetadata",
+      "source": "https://ai.google.dev/api/live",
+      "dir": "server",
+      "frame": {
+        "serverContent": {
+          "turnComplete": true
+        },
+        "usageMetadata": {
+          "promptTokenCount": 30,
+          "responseTokenCount": 9,
+          "totalTokenCount": 39,
+          "promptTokensDetails": [
+            {
+              "modality": "AUDIO",
+              "tokenCount": 20
+            },
+            {
+              "modality": "TEXT",
+              "tokenCount": 10
+            }
+          ],
+          "responseTokensDetails": [
+            {
+              "modality": "AUDIO",
+              "tokenCount": 9
+            }
+          ]
+        }
+      },
+      "events": [
+        {
+          "Status": "completed",
+          "Type": "response_done"
+        },
+        {
+          "HasUsage": true,
+          "Type": "usage_snapshot",
+          "Usage": {
+            "InputAudioTokens": 20,
+            "InputTokens": 30,
+            "OutputAudioTokens": 9,
+            "OutputTokens": 9,
+            "TotalTokens": 39
+          }
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "serverContent": {
+                  "turnComplete": true
+                }
+              }
+            }
+          ]
+        },
+        {
+          "event": 1,
+          "frames": [
+            {
+              "frame": {
+                "usageMetadata": {
+                  "promptTokenCount": 30,
+                  "promptTokensDetails": [
+                    {
+                      "modality": "TEXT",
+                      "tokenCount": 10
+                    },
+                    {
+                      "modality": "AUDIO",
+                      "tokenCount": 20
+                    }
+                  ],
+                  "responseTokenCount": 9,
+                  "responseTokensDetails": [
+                    {
+                      "modality": "AUDIO",
+                      "tokenCount": 9
+                    }
+                  ],
+                  "totalTokenCount": 39
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "usageMetadata with tool use and cache",
+      "source": "https://ai.google.dev/api/live",
+      "dir": "server",
+      "frame": {
+        "usageMetadata": {
+          "promptTokenCount": 250,
+          "cachedContentTokenCount": 60,
+          "responseTokenCount": 90,
+          "toolUsePromptTokenCount": 10,
+          "thoughtsTokenCount": 12,
+          "totalTokenCount": 362,
+          "promptTokensDetails": [
+            {
+              "modality": "AUDIO",
+              "tokenCount": 200
+            },
+            {
+              "modality": "TEXT",
+              "tokenCount": 50
+            }
+          ],
+          "cacheTokensDetails": [
+            {
+              "modality": "AUDIO",
+              "tokenCount": 60
+            }
+          ],
+          "responseTokensDetails": [
+            {
+              "modality": "AUDIO",
+              "tokenCount": 90
+            }
+          ],
+          "toolUsePromptTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 10
+            }
+          ]
+        }
+      },
+      "events": [
+        {
+          "HasUsage": true,
+          "Type": "usage_snapshot",
+          "Usage": {
+            "AudioCacheReadTokens": 60,
+            "CacheReadTokens": 60,
+            "CachedInputTokens": 60,
+            "InputAudioTokens": 200,
+            "InputTokens": 260,
+            "OutputAudioTokens": 90,
+            "OutputTokens": 102,
+            "ReasoningTokens": 12,
+            "TotalTokens": 362
+          }
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "usageMetadata": {
+                  "cacheTokensDetails": [
+                    {
+                      "modality": "AUDIO",
+                      "tokenCount": 60
+                    }
+                  ],
+                  "cachedContentTokenCount": 60,
+                  "promptTokenCount": 260,
+                  "promptTokensDetails": [
+                    {
+                      "modality": "TEXT",
+                      "tokenCount": 60
+                    },
+                    {
+                      "modality": "AUDIO",
+                      "tokenCount": 200
+                    }
+                  ],
+                  "responseTokenCount": 90,
+                  "responseTokensDetails": [
+                    {
+                      "modality": "AUDIO",
+                      "tokenCount": 90
+                    }
+                  ],
+                  "thoughtsTokenCount": 12,
+                  "totalTokenCount": 362
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "toolCall",
+      "source": "https://ai.google.dev/api/live",
+      "dir": "server",
+      "frame": {
+        "toolCall": {
+          "functionCalls": [
+            {
+              "id": "fc1",
+              "name": "get_time",
+              "args": {
+                "city": "Paris"
+              }
+            }
+          ]
+        }
+      },
+      "events": [
+        {
+          "ToolCalls": [
+            {
+              "Arguments": "{\"city\":\"Paris\"}",
+              "ID": "fc1",
+              "Name": "get_time"
+            }
+          ],
+          "Type": "tool_call"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "toolCall": {
+                  "functionCalls": [
+                    {
+                      "id": "fc1",
+                      "name": "get_time",
+                      "args": {
+                        "city": "Paris"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "toolCallCancellation",
+      "source": "https://ai.google.dev/api/live",
+      "dir": "server",
+      "frame": {
+        "toolCallCancellation": {
+          "ids": [
+            "fc1"
+          ]
+        }
+      },
+      "events": [
+        {
+          "CancelledCallIDs": [
+            "fc1"
+          ],
+          "Type": "tool_call_cancel"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "toolCallCancellation": {
+                  "ids": [
+                    "fc1"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "goAway",
+      "source": "https://ai.google.dev/gemini-api/docs/live-session",
+      "dir": "server",
+      "frame": {
+        "goAway": {
+          "timeLeft": "50s"
+        }
+      },
+      "events": [
+        {
+          "TimeLeftMillis": 50000,
+          "Type": "go_away"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "goAway": {
+                  "timeLeft": "50s"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "goAway fractional",
+      "source": "https://protobuf.dev/programming-guides/json/",
+      "dir": "server",
+      "frame": {
+        "goAway": {
+          "timeLeft": "1.500s"
+        }
+      },
+      "events": [
+        {
+          "TimeLeftMillis": 1500,
+          "Type": "go_away"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "goAway": {
+                  "timeLeft": "1.5s"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "sessionResumptionUpdate",
+      "source": "https://ai.google.dev/gemini-api/docs/live-session",
+      "dir": "server",
+      "frame": {
+        "sessionResumptionUpdate": {
+          "newHandle": "resume-handle-2",
+          "resumable": true,
+          "lastConsumedClientMessageIndex": "7"
+        }
+      },
+      "events": [
+        {
+          "Handle": "resume-handle-2",
+          "Resumable": true,
+          "Type": "resumption_handle"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "sessionResumptionUpdate": {
+                  "newHandle": "resume-handle-2",
+                  "resumable": true
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "voiceActivity",
+      "source": "https://ai.google.dev/api/live",
+      "dir": "server",
+      "frame": {
+        "voiceActivity": {
+          "type": "ACTIVITY_START",
+          "audioOffset": "1.2s"
+        }
+      },
+      "lossy": "voiceActivity has no canonical event; same-format sessions forward the frame unchanged",
+      "events": [
+        {
+          "Type": "unknown"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "unrepresentable": true
+        }
+      ],
+      "redecoded": []
+    },
+    {
+      "name": "error",
+      "source": "https://ai.google.dev/api/live",
+      "dir": "server",
+      "frame": {
+        "error": {
+          "code": 400,
+          "message": "Request contains an invalid argument.",
+          "status": "INVALID_ARGUMENT"
+        }
+      },
+      "lossy": "Gemini Live has no error message to clients; the gateway closes the WebSocket with a status code instead",
+      "events": [
+        {
+          "ErrorCode": "INVALID_ARGUMENT",
+          "ErrorMessage": "Request contains an invalid argument.",
+          "Fatal": true,
+          "Type": "error"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "unrepresentable": true
+        }
+      ],
+      "redecoded": []
+    }
+  ]
+}

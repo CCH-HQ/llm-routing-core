@@ -1,0 +1,42 @@
+{
+  "schema": "cchp.trace.v1",
+  "operation": "audio.speech",
+  "endpoint": "openai.audio.speech",
+  "format": "openaicompat",
+  "coverage": "structured",
+  "model": "gpt-4o-mini-tts",
+  "request": [
+    {
+      "type": "parameters",
+      "path": "request",
+      "meta": {
+        "model": "gpt-4o-mini-tts",
+        "response_format": "mp3",
+        "voice": "alloy"
+      }
+    },
+    {
+      "type": "user_input",
+      "role": "user",
+      "text": "Hello from the archive.",
+      "path": "request.input"
+    },
+    {
+      "type": "system",
+      "role": "system",
+      "text": "Speak cheerfully.",
+      "path": "request.instructions"
+    }
+  ],
+  "response": [
+    {
+      "type": "audio",
+      "role": "assistant",
+      "mediaType": "audio/mpeg",
+      "path": "response",
+      "meta": {
+        "bytes": 24
+      }
+    }
+  ]
+}

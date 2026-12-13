@@ -1,0 +1,47 @@
+{
+  "schema": "cchp.trace.v1",
+  "operation": "moderation.create",
+  "endpoint": "openai.moderation.create",
+  "format": "openaicompat",
+  "coverage": "structured",
+  "model": "omni-moderation-latest",
+  "request": [
+    {
+      "type": "parameters",
+      "path": "request",
+      "meta": {
+        "model": "omni-moderation-latest"
+      }
+    },
+    {
+      "type": "user_input",
+      "role": "user",
+      "text": "some text to check",
+      "path": "request.input[0]"
+    },
+    {
+      "type": "image",
+      "role": "user",
+      "path": "request.input[1]",
+      "meta": {
+        "source": "url",
+        "url": "https://example.org/a.png"
+      }
+    }
+  ],
+  "response": [
+    {
+      "type": "moderation_result",
+      "role": "assistant",
+      "text": "harassment",
+      "output": {
+        "harassment": 0.91,
+        "violence": 0.01
+      },
+      "path": "response.results[0]",
+      "meta": {
+        "flagged": true
+      }
+    }
+  ]
+}

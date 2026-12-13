@@ -1,0 +1,33 @@
+{
+  "schema": "cchp.trace.v1",
+  "operation": "file.get",
+  "endpoint": "openai.file.get",
+  "format": "openaicompat",
+  "coverage": "raw",
+  "request": [],
+  "response": [],
+  "fields": [
+    {
+      "direction": "request",
+      "wirePath": "$path.file_id",
+      "semanticField": "media.file"
+    },
+    {
+      "direction": "response",
+      "wirePath": "$.error_code",
+      "semanticField": "error.code"
+    },
+    {
+      "direction": "response",
+      "wirePath": "$.id",
+      "semanticField": "provider.response.id",
+      "value": "file-abc123"
+    },
+    {
+      "direction": "response",
+      "wirePath": "$.id",
+      "semanticField": "resource.id",
+      "value": "file-abc123"
+    }
+  ]
+}

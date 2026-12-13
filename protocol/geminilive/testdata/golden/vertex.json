@@ -1,0 +1,306 @@
+{
+  "sources": [
+    "https://docs.cloud.google.com/vertex-ai/generative-ai/docs/model-reference/multimodal-live",
+    "https://github.com/googleapis/go-genai/blob/v1.73.0/live_converters.go"
+  ],
+  "cases": [
+    {
+      "name": "setup with publisher model resource",
+      "source": "https://docs.cloud.google.com/vertex-ai/generative-ai/docs/model-reference/multimodal-live",
+      "dir": "client",
+      "init": true,
+      "frame": {
+        "setup": {
+          "model": "projects/my-project/locations/us-central1/publishers/google/models/gemini-live-2.5-flash",
+          "generationConfig": {
+            "responseModalities": [
+              "AUDIO"
+            ],
+            "speechConfig": {
+              "voiceConfig": {
+                "prebuiltVoiceConfig": {
+                  "voiceName": "Aoede"
+                }
+              }
+            }
+          },
+          "systemInstruction": {
+            "parts": [
+              {
+                "text": "Answer briefly."
+              }
+            ]
+          },
+          "inputAudioTranscription": {},
+          "outputAudioTranscription": {},
+          "explicitVadSignal": true
+        }
+      },
+      "events": [
+        {
+          "Config": {
+            "Extras": {
+              "explicitVadSignal": true
+            },
+            "InputAudioFormat": {
+              "Channels": 1,
+              "Encoding": "pcm16",
+              "SampleRate": 16000
+            },
+            "Instructions": "Answer briefly.",
+            "Model": "gemini-live-2.5-flash",
+            "OutputAudioFormat": {
+              "Channels": 1,
+              "Encoding": "pcm16",
+              "SampleRate": 24000
+            },
+            "OutputModalities": [
+              "audio"
+            ],
+            "OutputTranscription": true,
+            "SessionKind": "conversation",
+            "Voice": "Aoede"
+          },
+          "Type": "session_update"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "setup": {
+                  "explicitVadSignal": true,
+                  "generationConfig": {
+                    "responseModalities": [
+                      "AUDIO"
+                    ],
+                    "speechConfig": {
+                      "voiceConfig": {
+                        "prebuiltVoiceConfig": {
+                          "voiceName": "Aoede"
+                        }
+                      }
+                    }
+                  },
+                  "inputAudioTranscription": {},
+                  "model": "models/gemini-live-2.5-flash",
+                  "outputAudioTranscription": {},
+                  "systemInstruction": {
+                    "parts": [
+                      {
+                        "text": "Answer briefly."
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "realtimeInput audio",
+      "source": "https://docs.cloud.google.com/vertex-ai/generative-ai/docs/model-reference/multimodal-live",
+      "dir": "client",
+      "frame": {
+        "realtimeInput": {
+          "audio": {
+            "mimeType": "audio/pcm;rate=16000",
+            "data": "AAECAwQF"
+          }
+        }
+      },
+      "events": [
+        {
+          "Audio": "AAECAwQF",
+          "AudioFormat": {
+            "Channels": 1,
+            "Encoding": "pcm16",
+            "SampleRate": 16000
+          },
+          "Type": "input_audio_append"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "realtimeInput": {
+                  "audio": {
+                    "mimeType": "audio/pcm;rate=16000",
+                    "data": "AAECAwQF"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "setupComplete",
+      "source": "https://docs.cloud.google.com/vertex-ai/generative-ai/docs/model-reference/multimodal-live",
+      "dir": "server",
+      "frame": {
+        "setupComplete": {}
+      },
+      "events": [
+        {
+          "Type": "session_ready"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "setupComplete": {}
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "serverContent with turnCompleteReason",
+      "source": "https://docs.cloud.google.com/vertex-ai/generative-ai/docs/model-reference/multimodal-live",
+      "dir": "server",
+      "frame": {
+        "serverContent": {
+          "turnComplete": true,
+          "turnCompleteReason": "NEED_MORE_INPUT"
+        }
+      },
+      "events": [
+        {
+          "Status": "completed",
+          "Type": "response_done"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "serverContent": {
+                  "turnComplete": true
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "usageMetadata candidatesTokenCount",
+      "source": "https://github.com/googleapis/go-genai/blob/v1.73.0/live_converters.go",
+      "dir": "server",
+      "frame": {
+        "usageMetadata": {
+          "promptTokenCount": 120,
+          "candidatesTokenCount": 40,
+          "totalTokenCount": 160,
+          "promptTokensDetails": [
+            {
+              "modality": "AUDIO",
+              "tokenCount": 100
+            },
+            {
+              "modality": "TEXT",
+              "tokenCount": 20
+            }
+          ],
+          "candidatesTokensDetails": [
+            {
+              "modality": "AUDIO",
+              "tokenCount": 40
+            }
+          ],
+          "trafficType": "ON_DEMAND"
+        }
+      },
+      "events": [
+        {
+          "HasUsage": true,
+          "Type": "usage_snapshot",
+          "Usage": {
+            "InputAudioTokens": 100,
+            "InputTokens": 120,
+            "OutputAudioTokens": 40,
+            "OutputTokens": 40,
+            "TotalTokens": 160
+          }
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "usageMetadata": {
+                  "promptTokenCount": 120,
+                  "promptTokensDetails": [
+                    {
+                      "modality": "TEXT",
+                      "tokenCount": 20
+                    },
+                    {
+                      "modality": "AUDIO",
+                      "tokenCount": 100
+                    }
+                  ],
+                  "responseTokenCount": 40,
+                  "responseTokensDetails": [
+                    {
+                      "modality": "AUDIO",
+                      "tokenCount": 40
+                    }
+                  ],
+                  "totalTokenCount": 160
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "goAway",
+      "source": "https://docs.cloud.google.com/vertex-ai/generative-ai/docs/model-reference/multimodal-live",
+      "dir": "server",
+      "frame": {
+        "goAway": {
+          "timeLeft": "60s"
+        }
+      },
+      "events": [
+        {
+          "TimeLeftMillis": 60000,
+          "Type": "go_away"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "goAway": {
+                  "timeLeft": "60s"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

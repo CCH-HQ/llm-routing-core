@@ -1,0 +1,1 @@
+{"output":{"embeddings":[{"index":0,"embedding":[-0.0396,0.0062,-0.0201,0.0114],"type":"text"},{"index":1,"embedding":[-0.0154,0.0329,0.0084,-0.0217],"type":"image"},{"index":2,"embedding":[0.0083,-0.0145,0.0271,0.0049],"type":"video"}]},"usage":{"input_tokens":10,"image_tokens":896,"image_count":1,"duration":4},"request_id":"1fff9502-a6c5-9472-9ee1-73930fdd04c5"}

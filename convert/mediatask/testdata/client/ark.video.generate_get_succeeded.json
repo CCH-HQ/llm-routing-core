@@ -1,0 +1,18 @@
+{
+  "status": 200,
+  "contentType": "application/json",
+  "body": {
+    "content": {
+      "video_url": "https://gw.example.com/v1/cchp/tasks/cchp_01JAKQ9V4G8E2N6X5W7Y3Z1T0R/files/0/content"
+    },
+    "created_at": 1792051200,
+    "duration": 8,
+    "error": null,
+    "id": "cchp_01JAKQ9V4G8E2N6X5W7Y3Z1T0R",
+    "model": "veo-3.1-generate-preview",
+    "ratio": "16:9",
+    "resolution": "720p",
+    "status": "succeeded",
+    "updated_at": 1792051380
+  }
+}

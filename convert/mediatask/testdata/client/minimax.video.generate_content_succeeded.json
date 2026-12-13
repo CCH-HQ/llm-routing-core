@@ -1,0 +1,18 @@
+{
+  "status": 200,
+  "contentType": "application/json",
+  "body": {
+    "base_resp": {
+      "status_code": 0,
+      "status_msg": "success"
+    },
+    "file": {
+      "bytes": 4096,
+      "created_at": 1792051380,
+      "download_url": "https://gw.example.com/v1/cchp/tasks/cchp_01JAKQ9V4G8E2N6X5W7Y3Z1T0R/files/0/content",
+      "file_id": "cchp_01JAKQ9V4G8E2N6X5W7Y3Z1T0R",
+      "filename": "cchp_01JAKQ9V4G8E2N6X5W7Y3Z1T0R-0.mp4",
+      "purpose": "video_generation"
+    }
+  }
+}

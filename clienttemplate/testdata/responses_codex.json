@@ -1,0 +1,56 @@
+{
+  "prompt1": "CCHP-RECORD codex1234567890a TURN-1",
+  "prompt2": "CCHP-RECORD codex1234567890a TURN-2",
+  "exchanges": [
+    {
+      "endpointId": "openai.conversation.responses.create",
+      "method": "POST",
+      "path": "/v1/responses",
+      "headers": [
+        {"name": "Authorization", "value": "Bearer test-credential"},
+        {"name": "Host", "value": "gateway.example.com"},
+        {"name": "X-Forwarded-For", "value": "203.0.113.10"},
+        {"name": "Content-Type", "value": "application/json"},
+        {"name": "Accept", "value": "text/event-stream"},
+        {"name": "User-Agent", "value": "codex_exec/0.160.1 (Linux; x86_64)"},
+        {"name": "Originator", "value": "codex_exec"},
+        {"name": "Session-Id", "value": "019a128b-5678-7000-8000-000000000001"},
+        {"name": "X-Client-Request-Id", "value": "550e8400-e29b-41d4-a716-446655440001"},
+        {"name": "X-Codex-Window-Id", "value": "019a128b-5678-7000-8000-000000000001:0"},
+        {"name": "X-Codex-Turn-Metadata", "value": "{\"installation_id\":\"inst-fixed-01\",\"turn_id\":\"550e8400-e29b-41d4-a716-446655440101\",\"turn_seq\":0}"},
+        {"name": "Openai-Beta", "value": "responses=experimental"}
+      ],
+      "body": "{\n  \"model\": \"gpt-5.2-codex\",\n  \"instructions\": \"You are Codex.\",\n  \"prompt_cache_key\": \"019a128b-5678-7000-8000-000000000001\",\n  \"stream\": true,\n  \"store\": false,\n  \"input\": [\n    {\"type\": \"message\", \"role\": \"developer\", \"content\": [{\"type\": \"input_text\", \"text\": \"Workspace rules.\"}]},\n    {\"type\": \"message\", \"role\": \"user\", \"content\": [{\"type\": \"input_text\", \"text\": \"CCHP-RECORD codex1234567890a TURN-1\"}]}\n  ],\n  \"reasoning\": {\"effort\": \"medium\", \"summary\": \"auto\"}\n}",
+      "response": {
+        "statusCode": 200,
+        "contentType": "text/event-stream",
+        "frames": "event: response.created\ndata: {\"type\":\"response.created\",\"response\":{\"id\":\"resp_codex_001\",\"object\":\"response\",\"status\":\"in_progress\",\"output\":[]}}\n\nevent: response.completed\ndata: {\"type\":\"response.completed\",\"response\":{\"id\":\"resp_codex_001\",\"object\":\"response\",\"status\":\"completed\",\"output\":[{\"id\":\"rs_001\",\"type\":\"reasoning\",\"summary\":[{\"type\":\"summary_text\",\"text\":\"Checking turn 1.\"}],\"encrypted_content\":\"gAAAA_enc_sig_001\"},{\"id\":\"msg_001\",\"type\":\"message\",\"role\":\"assistant\",\"status\":\"completed\",\"content\":[{\"type\":\"output_text\",\"text\":\"CCHP-REPLY codex1234567890a TURN-1\",\"annotations\":[]}]}]}}\n\n"
+      }
+    },
+    {
+      "endpointId": "openai.conversation.responses.create",
+      "method": "POST",
+      "path": "/v1/responses",
+      "headers": [
+        {"name": "Authorization", "value": "Bearer test-credential"},
+        {"name": "Host", "value": "gateway.example.com"},
+        {"name": "X-Forwarded-For", "value": "203.0.113.10"},
+        {"name": "Content-Type", "value": "application/json"},
+        {"name": "Accept", "value": "text/event-stream"},
+        {"name": "User-Agent", "value": "codex_exec/0.160.1 (Linux; x86_64)"},
+        {"name": "Originator", "value": "codex_exec"},
+        {"name": "Session-Id", "value": "019a128b-5678-7000-8000-000000000001"},
+        {"name": "X-Client-Request-Id", "value": "550e8400-e29b-41d4-a716-446655440002"},
+        {"name": "X-Codex-Window-Id", "value": "019a128b-5678-7000-8000-000000000001:1"},
+        {"name": "X-Codex-Turn-Metadata", "value": "{\"installation_id\":\"inst-fixed-01\",\"turn_id\":\"550e8400-e29b-41d4-a716-446655440102\",\"turn_seq\":1}"},
+        {"name": "Openai-Beta", "value": "responses=experimental"}
+      ],
+      "body": "{\n  \"model\": \"gpt-5.2-codex\",\n  \"instructions\": \"You are Codex.\",\n  \"prompt_cache_key\": \"019a128b-5678-7000-8000-000000000001\",\n  \"stream\": true,\n  \"store\": false,\n  \"input\": [\n    {\"type\": \"message\", \"role\": \"developer\", \"content\": [{\"type\": \"input_text\", \"text\": \"Workspace rules.\"}]},\n    {\"type\": \"message\", \"role\": \"user\", \"content\": [{\"type\": \"input_text\", \"text\": \"CCHP-RECORD codex1234567890a TURN-1\"}]},\n    {\"id\": \"rs_001\", \"type\": \"reasoning\", \"summary\": [{\"type\": \"summary_text\", \"text\": \"Checking turn 1.\"}], \"encrypted_content\": \"gAAAA_enc_sig_001\"},\n    {\"id\": \"msg_001\", \"type\": \"message\", \"role\": \"assistant\", \"status\": \"completed\", \"content\": [{\"type\": \"output_text\", \"text\": \"CCHP-REPLY codex1234567890a TURN-1\", \"annotations\": []}]},\n    {\"type\": \"message\", \"role\": \"user\", \"content\": [{\"type\": \"input_text\", \"text\": \"CCHP-RECORD codex1234567890a TURN-2\"}]}\n  ],\n  \"reasoning\": {\"effort\": \"medium\", \"summary\": \"auto\"}\n}",
+      "response": {
+        "statusCode": 200,
+        "contentType": "application/json",
+        "body": "{\"id\":\"resp_codex_002\",\"object\":\"response\",\"status\":\"completed\",\"output\":[{\"id\":\"msg_002\",\"type\":\"message\",\"role\":\"assistant\",\"status\":\"completed\",\"content\":[{\"type\":\"output_text\",\"text\":\"CCHP-REPLY codex1234567890a TURN-2\",\"annotations\":[]}]}]}"
+      }
+    }
+  ]
+}

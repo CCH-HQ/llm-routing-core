@@ -1,0 +1,1 @@
+{"model":"multimodal-embedding-v1","input":{"contents":[{"text":"通用多模态表征模型"},{"image":"https://example.com/sample.png"},{"video":"https://example.com/sample.mp4"}]},"parameters":{"dimension":512}}

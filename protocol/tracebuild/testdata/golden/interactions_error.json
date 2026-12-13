@@ -1,0 +1,24 @@
+{
+  "schema": "cchp.trace.v1",
+  "operation": "conversation.interactions.create",
+  "endpoint": "google.conversation.interactions.create",
+  "format": "google_interactions",
+  "coverage": "full",
+  "request": [],
+  "response": [
+    {
+      "type": "error",
+      "text": "Invalid value at 'input[0].content[1].mime_type': image/heic is not supported.",
+      "name": "400",
+      "output": {
+        "code": 400,
+        "message": "Invalid value at 'input[0].content[1].mime_type': image/heic is not supported.",
+        "status": "INVALID_ARGUMENT"
+      },
+      "path": "response.error",
+      "meta": {
+        "status": "INVALID_ARGUMENT"
+      }
+    }
+  ]
+}

@@ -1,0 +1,160 @@
+[
+  {
+    "id": "openai.default",
+    "provider": "openai",
+    "model_profile_key": "openai.default",
+    "supports_budget_tokens": false,
+    "supports_effort": true,
+    "supports_thinking_level": false,
+    "effort_values": [
+      "none",
+      "minimal",
+      "low",
+      "medium",
+      "high",
+      "xhigh"
+    ],
+    "thinking_level_values": null,
+    "effort_to_budget_tokens": {
+      "high": 8192,
+      "low": 1024,
+      "medium": 4096,
+      "minimal": 512,
+      "none": 0,
+      "xhigh": 16384
+    },
+    "budget_to_effort_threshold": [
+      {
+        "max_budget_tokens": 1024,
+        "effort": "low"
+      },
+      {
+        "max_budget_tokens": 4096,
+        "effort": "medium"
+      },
+      {
+        "max_budget_tokens": 32768,
+        "effort": "high"
+      }
+    ],
+    "effort_to_thinking_level": null,
+    "thinking_level_to_effort": null,
+    "default_effort": "medium",
+    "default_budget_tokens": 4096
+  },
+  {
+    "id": "anthropic.adaptive_effort",
+    "provider": "anthropic",
+    "model_profile_key": "anthropic.adaptive_effort",
+    "supports_budget_tokens": false,
+    "supports_effort": true,
+    "supports_thinking_level": false,
+    "effort_values": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+    ],
+    "thinking_level_values": null,
+    "effort_to_budget_tokens": null,
+    "budget_to_effort_threshold": [
+      {
+        "max_budget_tokens": 1024,
+        "effort": "low"
+      },
+      {
+        "max_budget_tokens": 4096,
+        "effort": "medium"
+      },
+      {
+        "max_budget_tokens": 16384,
+        "effort": "high"
+      },
+      {
+        "max_budget_tokens": 32768,
+        "effort": "xhigh"
+      }
+    ],
+    "effort_to_thinking_level": null,
+    "thinking_level_to_effort": null,
+    "default_effort": "medium"
+  },
+  {
+    "id": "anthropic.legacy_budget",
+    "provider": "anthropic",
+    "model_profile_key": "anthropic.legacy_budget",
+    "supports_budget_tokens": true,
+    "supports_effort": false,
+    "supports_thinking_level": false,
+    "effort_values": [
+      "minimal",
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+    ],
+    "thinking_level_values": null,
+    "effort_to_budget_tokens": {
+      "high": 8192,
+      "low": 1024,
+      "max": 24000,
+      "medium": 4096,
+      "minimal": 1024,
+      "none": 0,
+      "xhigh": 16384
+    },
+    "budget_to_effort_threshold": [
+      {
+        "max_budget_tokens": 1024,
+        "effort": "low"
+      },
+      {
+        "max_budget_tokens": 4096,
+        "effort": "medium"
+      },
+      {
+        "max_budget_tokens": 32768,
+        "effort": "high"
+      }
+    ],
+    "effort_to_thinking_level": null,
+    "thinking_level_to_effort": null,
+    "default_budget_tokens": 4096
+  },
+  {
+    "id": "google.default",
+    "provider": "google",
+    "model_profile_key": "google.default",
+    "supports_budget_tokens": true,
+    "supports_effort": false,
+    "supports_thinking_level": true,
+    "effort_values": null,
+    "thinking_level_values": [
+      "minimal",
+      "low",
+      "medium",
+      "high"
+    ],
+    "effort_to_budget_tokens": null,
+    "budget_to_effort_threshold": null,
+    "effort_to_thinking_level": {
+      "high": "high",
+      "low": "low",
+      "max": "high",
+      "medium": "medium",
+      "minimal": "minimal",
+      "none": "low",
+      "xhigh": "high"
+    },
+    "thinking_level_to_effort": {
+      "high": "high",
+      "low": "low",
+      "medium": "medium",
+      "minimal": "minimal"
+    },
+    "default_budget_tokens": 4096,
+    "default_thinking_level": "medium"
+  }
+]

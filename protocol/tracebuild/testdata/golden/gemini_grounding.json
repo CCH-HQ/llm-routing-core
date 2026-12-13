@@ -1,0 +1,146 @@
+{
+  "schema": "cchp.trace.v1",
+  "operation": "conversation.gemini_generate_content.create",
+  "endpoint": "google.conversation.gemini_generate_content.create",
+  "format": "gemini",
+  "coverage": "full",
+  "model": "gemini-2.5-flash",
+  "stopReason": "end_turn",
+  "usage": {
+    "inputTokens": 40,
+    "outputTokens": 13,
+    "totalTokens": 53,
+    "reasoningTokens": 5
+  },
+  "request": [
+    {
+      "type": "parameters",
+      "path": "request",
+      "meta": {
+        "generationConfig": {
+          "temperature": 0.2,
+          "thinkingConfig": {
+            "includeThoughts": true
+          }
+        }
+      }
+    },
+    {
+      "type": "system",
+      "role": "system",
+      "text": "Be concise.",
+      "path": "request.systemInstruction.parts[0]"
+    },
+    {
+      "type": "tool_definition",
+      "name": "googleSearch",
+      "input": {},
+      "path": "request.tools[0].googleSearch",
+      "meta": {
+        "toolType": "googleSearch"
+      }
+    },
+    {
+      "type": "tool_definition",
+      "text": "Get a match score.",
+      "name": "get_score",
+      "input": {
+        "type": "OBJECT",
+        "properties": {
+          "team": {
+            "type": "STRING"
+          }
+        }
+      },
+      "path": "request.tools[1].functionDeclarations[0]"
+    },
+    {
+      "type": "user_input",
+      "role": "user",
+      "text": "Who won the match yesterday? Here is a photo.",
+      "path": "request.contents[0].parts[0]"
+    },
+    {
+      "type": "image",
+      "role": "user",
+      "mediaType": "image/jpeg",
+      "path": "request.contents[0].parts[1]",
+      "meta": {
+        "base64Bytes": 20,
+        "source": "base64"
+      }
+    },
+    {
+      "type": "file",
+      "role": "user",
+      "mediaType": "application/pdf",
+      "path": "request.contents[0].parts[2]",
+      "meta": {
+        "source": "url",
+        "url": "https://generativelanguage.googleapis.com/v1beta/files/abc"
+      }
+    },
+    {
+      "type": "tool_call",
+      "role": "model",
+      "name": "get_score",
+      "input": {
+        "team": "A"
+      },
+      "encrypted": true,
+      "path": "request.contents[1].parts[0]"
+    },
+    {
+      "type": "tool_result",
+      "role": "user",
+      "name": "get_score",
+      "output": {
+        "score": "2-1"
+      },
+      "path": "request.contents[2].parts[0]"
+    }
+  ],
+  "response": [
+    {
+      "type": "thinking",
+      "role": "model",
+      "text": "Checking sources.",
+      "path": "response.candidates[0].content.parts[0]"
+    },
+    {
+      "type": "assistant_text",
+      "role": "model",
+      "text": "Team A won 2-1.",
+      "path": "response.candidates[0].content.parts[1]"
+    },
+    {
+      "type": "web_search_call",
+      "role": "model",
+      "query": "match result yesterday team A",
+      "path": "response.candidates[0].groundingMetadata.webSearchQueries[0]"
+    },
+    {
+      "type": "web_search_result",
+      "role": "model",
+      "output": [
+        {
+          "segment": {
+            "startIndex": 0,
+            "endIndex": 15,
+            "text": "Team A won 2-1."
+          },
+          "groundingChunkIndices": [
+            0
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "url": "https://example.org/match",
+          "title": "example.org"
+        }
+      ],
+      "path": "response.candidates[0].groundingMetadata.groundingChunks"
+    }
+  ]
+}

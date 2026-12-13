@@ -1,0 +1,16 @@
+{
+  "code": 0,
+  "data": {
+    "task_id": "1ec04ced-4b87-44f6-a296-beee80777941",
+    "type": "text_to_model",
+    "status": "success",
+    "input": {"prompt": "a small wooden chair"},
+    "output": {
+      "pbr_model": "https://tripo-data.rg1.data.tripo3d.com/tcli_8d9f/20261020/1ec04ced/tripo_pbr_model.glb",
+      "rendered_image": "https://tripo-data.rg1.data.tripo3d.com/tcli_8d9f/20261020/1ec04ced/legacy.webp"
+    },
+    "progress": 100,
+    "create_time": 1760958000,
+    "credits_consumed": 20
+  }
+}

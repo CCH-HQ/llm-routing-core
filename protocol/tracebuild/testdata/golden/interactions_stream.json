@@ -1,0 +1,70 @@
+{
+  "schema": "cchp.trace.v1",
+  "operation": "conversation.interactions.create",
+  "endpoint": "google.conversation.interactions.create",
+  "format": "google_interactions",
+  "coverage": "full",
+  "model": "gemini-3-flash-preview",
+  "stopReason": "tool_use",
+  "usage": {
+    "inputTokens": 90,
+    "outputTokens": 30,
+    "totalTokens": 120,
+    "reasoningTokens": 12
+  },
+  "request": [
+    {
+      "type": "parameters",
+      "path": "request",
+      "meta": {
+        "model": "gemini-3-flash-preview",
+        "previous_interaction_id": "v1_ChdpbnRlcmFjdGlvbi1nb2xkZW4tMQ",
+        "stream": true
+      }
+    },
+    {
+      "type": "tool_definition",
+      "name": "book_table",
+      "input": {
+        "type": "object",
+        "properties": {
+          "people": {
+            "type": "integer"
+          }
+        }
+      },
+      "path": "request.tools[0]"
+    },
+    {
+      "type": "user_input",
+      "role": "user",
+      "text": "Book a table for two near the tower.",
+      "path": "request.input"
+    }
+  ],
+  "response": [
+    {
+      "type": "thinking",
+      "role": "model",
+      "text": "The user wants a booking.",
+      "encrypted": true,
+      "path": "merged.steps[0]"
+    },
+    {
+      "type": "assistant_text",
+      "role": "model",
+      "text": "Sure, booking a table for two.",
+      "path": "merged.steps[1].content[0]"
+    },
+    {
+      "type": "tool_call",
+      "role": "model",
+      "name": "book_table",
+      "id": "call_7",
+      "input": {
+        "people": 2
+      },
+      "path": "merged.steps[2]"
+    }
+  ]
+}

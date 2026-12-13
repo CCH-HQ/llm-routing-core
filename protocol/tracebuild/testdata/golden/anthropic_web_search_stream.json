@@ -1,0 +1,91 @@
+{
+  "schema": "cchp.trace.v1",
+  "operation": "conversation.anthropic_messages.create",
+  "endpoint": "anthropic.conversation.anthropic_messages.create",
+  "format": "anthropic",
+  "coverage": "full",
+  "model": "claude-sonnet-4-6",
+  "stopReason": "end_turn",
+  "usage": {
+    "inputTokens": 2100,
+    "outputTokens": 64,
+    "totalTokens": 2164
+  },
+  "request": [],
+  "response": [
+    {
+      "type": "thinking",
+      "role": "assistant",
+      "text": "Search first.",
+      "encrypted": true,
+      "path": "merged.content[0]"
+    },
+    {
+      "type": "web_search_call",
+      "role": "assistant",
+      "name": "web_search",
+      "id": "srvtoolu_02",
+      "input": {
+        "query": "Paris weather"
+      },
+      "query": "Paris weather",
+      "path": "merged.content[1]",
+      "meta": {
+        "partType": "server_tool_use"
+      }
+    },
+    {
+      "type": "web_search_result",
+      "role": "assistant",
+      "id": "srvtoolu_02",
+      "output": [
+        {
+          "encrypted_content": "Eqgf",
+          "title": "Paris weather",
+          "type": "web_search_result",
+          "url": "https://example.org/paris-weather"
+        }
+      ],
+      "sources": [
+        {
+          "url": "https://example.org/paris-weather",
+          "title": "Paris weather"
+        }
+      ],
+      "path": "merged.content[2]"
+    },
+    {
+      "type": "assistant_text",
+      "role": "assistant",
+      "text": "It is 18°C and cloudy.",
+      "path": "merged.content[3]"
+    },
+    {
+      "type": "citation",
+      "role": "assistant",
+      "sources": [
+        {
+          "url": "https://example.org/paris-weather",
+          "title": "Paris weather",
+          "text": "18°C"
+        }
+      ],
+      "path": "merged.content[3].citations"
+    },
+    {
+      "type": "response_fields",
+      "role": "assistant",
+      "path": "merged",
+      "meta": {
+        "id": "msg_02WS",
+        "model": "claude-sonnet-4-6",
+        "stop_reason": "end_turn",
+        "stop_sequence": null,
+        "usage": {
+          "input_tokens": 2100,
+          "output_tokens": 64
+        }
+      }
+    }
+  ]
+}

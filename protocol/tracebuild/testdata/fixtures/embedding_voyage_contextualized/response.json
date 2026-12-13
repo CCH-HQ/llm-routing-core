@@ -1,0 +1,1 @@
+{"object":"list","data":[{"object":"list","index":0,"data":[{"object":"embedding","index":0,"embedding":[0.031,-0.012,0.047,0.006]},{"object":"embedding","index":1,"embedding":[0.028,0.019,-0.033,0.014]}]},{"object":"list","index":1,"data":[{"object":"embedding","index":0,"embedding":[-0.009,0.041,0.022,-0.017]}]}],"model":"voyage-context-3","usage":{"total_tokens":24}}

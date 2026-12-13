@@ -1,0 +1,8 @@
+{
+  "status": 200,
+  "contentType": "application/json",
+  "body": {
+    "done": false,
+    "name": "models/veo-3.1-generate-preview/operations/cchp_01JAKQ9V4G8E2N6X5W7Y3Z1T0R"
+  }
+}

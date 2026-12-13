@@ -1,0 +1,33 @@
+{
+  "schema": "cchp.trace.v1",
+  "operation": "video.get",
+  "endpoint": "xai.video.get",
+  "format": "openaicompat",
+  "coverage": "structured",
+  "request": [],
+  "response": [
+    {
+      "type": "task_status",
+      "role": "assistant",
+      "name": "succeeded",
+      "path": "response.status",
+      "meta": {
+        "progress": 100,
+        "state": "succeeded",
+        "upstreamCostMicros": 480000,
+        "upstreamStatus": "done"
+      }
+    },
+    {
+      "type": "video",
+      "role": "assistant",
+      "mediaType": "video/mp4",
+      "path": "response.video.url",
+      "meta": {
+        "durationMillis": 6000,
+        "source": "url",
+        "url": "https://vidgen.x.ai/xai-vidgen-bucket/xai-video-3f2a.mp4"
+      }
+    }
+  ]
+}

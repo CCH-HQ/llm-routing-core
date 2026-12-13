@@ -1,0 +1,105 @@
+{
+  "schema": "cchp.trace.v1",
+  "operation": "conversation.anthropic_messages.create",
+  "endpoint": "anthropic.conversation.anthropic_messages.create",
+  "format": "anthropic",
+  "coverage": "full",
+  "model": "claude-sonnet-4-6",
+  "stopReason": "tool_use",
+  "usage": {
+    "inputTokens": 568,
+    "outputTokens": 66,
+    "totalTokens": 634
+  },
+  "request": [
+    {
+      "type": "parameters",
+      "path": "request",
+      "meta": {
+        "max_tokens": 512,
+        "model": "claude-sonnet-4-6",
+        "stream": true
+      }
+    },
+    {
+      "type": "tool_definition",
+      "text": "Get the current weather for a city.",
+      "name": "get_weather",
+      "input": {
+        "properties": {
+          "city": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "city"
+        ],
+        "type": "object"
+      },
+      "output": {
+        "description": "Get the current weather for a city.",
+        "input_schema": {
+          "properties": {
+            "city": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "city"
+          ],
+          "type": "object"
+        },
+        "name": "get_weather"
+      },
+      "path": "request.tools[0]"
+    },
+    {
+      "type": "user_input",
+      "role": "user",
+      "text": "Use the get_weather tool for Paris.",
+      "path": "request.messages[0].content"
+    }
+  ],
+  "response": [
+    {
+      "type": "assistant_text",
+      "role": "assistant",
+      "text": "Sure! Let me fetch the weather for Paris right away!",
+      "path": "merged.content[0]"
+    },
+    {
+      "type": "tool_call",
+      "role": "assistant",
+      "name": "get_weather",
+      "id": "toolu_017G4vop3yVkYqDifHW4XibJ",
+      "input": {
+        "city": "Paris"
+      },
+      "path": "merged.content[1]"
+    },
+    {
+      "type": "response_fields",
+      "role": "assistant",
+      "path": "merged",
+      "meta": {
+        "id": "msg_011KEmfyLVGrpMRPPEMMArLd",
+        "model": "claude-sonnet-4-6",
+        "stop_details": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "inference_geo": "global",
+          "input_tokens": 568,
+          "output_tokens": 66,
+          "service_tier": "standard"
+        }
+      }
+    }
+  ]
+}

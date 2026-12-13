@@ -1,0 +1,34 @@
+{
+  "schema": "cchp.trace.v1",
+  "operation": "conversation.responses.create",
+  "endpoint": "openai.conversation.responses.create",
+  "format": "openairesponses",
+  "coverage": "full",
+  "model": "cchp-nonexistent-model-zzz",
+  "request": [
+    {
+      "type": "parameters",
+      "path": "request",
+      "meta": {
+        "model": "cchp-nonexistent-model-zzz",
+        "stream": false
+      }
+    },
+    {
+      "type": "user_input",
+      "role": "user",
+      "text": "Reply with the single word: pong",
+      "path": "request.input"
+    }
+  ],
+  "response": [
+    {
+      "type": "error",
+      "text": "error code: 502",
+      "path": "response",
+      "meta": {
+        "status": 502
+      }
+    }
+  ]
+}

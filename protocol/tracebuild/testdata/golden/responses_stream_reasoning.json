@@ -1,0 +1,60 @@
+{
+  "schema": "cchp.trace.v1",
+  "operation": "conversation.responses.create",
+  "endpoint": "openai.conversation.responses.create",
+  "format": "openairesponses",
+  "coverage": "full",
+  "model": "gpt-5.4",
+  "stopReason": "end_turn",
+  "usage": {
+    "inputTokens": 370,
+    "outputTokens": 26,
+    "totalTokens": 396,
+    "reasoningTokens": 24
+  },
+  "request": [
+    {
+      "type": "parameters",
+      "path": "request",
+      "meta": {
+        "model": "gpt-5.4",
+        "reasoning": {
+          "effort": "low"
+        },
+        "stream": true
+      }
+    },
+    {
+      "type": "user_input",
+      "role": "user",
+      "text": "Think briefly, then reply with the single word: pong",
+      "path": "request.input"
+    }
+  ],
+  "response": [
+    {
+      "type": "thinking",
+      "role": "assistant",
+      "id": "rs_065d6833a231de27016a095bf867dc8191b9fcb9b73eede96f",
+      "redacted": true,
+      "encrypted": true,
+      "path": "merged.output[0]"
+    },
+    {
+      "type": "assistant_text",
+      "role": "assistant",
+      "text": "pong",
+      "path": "merged.output[1].content[0]",
+      "providerFields": [
+        {
+          "direction": "response",
+          "wirePath": "$.output[1].phase",
+          "mappingName": "provider.openai.item.phase",
+          "displayName": "Message phase",
+          "valueType": "string",
+          "value": "final_answer"
+        }
+      ]
+    }
+  ]
+}

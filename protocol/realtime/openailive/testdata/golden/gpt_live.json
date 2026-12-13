@@ -1,0 +1,727 @@
+{
+  "sources": [
+    "https://developers.openai.com/api/docs/guides/voice-websockets",
+    "https://developers.openai.com/api/docs/guides/live-conversations",
+    "https://developers.openai.com/api/docs/guides/live-delegation",
+    "https://developers.openai.com/api/docs/models/gpt-live-1"
+  ],
+  "cases": [
+    {
+      "name": "session.start",
+      "source": "https://developers.openai.com/api/docs/guides/voice-websockets",
+      "dir": "client",
+      "init": true,
+      "frame": {
+        "type": "session.start",
+        "event_id": "event_start",
+        "session": {
+          "model": "gpt-live-1",
+          "instructions": "Be concise. Delegate requests needing current information to the backend, which can search the web.",
+          "audio": {
+            "format": {
+              "type": "audio/pcm",
+              "rate": 24000
+            },
+            "output": {
+              "voice": "marin"
+            }
+          },
+          "delegation": {
+            "type": "responses",
+            "responses": {
+              "model": "gpt-5.6-luna",
+              "tools": [
+                {
+                  "type": "web_search"
+                }
+              ],
+              "tool_choice": "auto"
+            }
+          }
+        }
+      },
+      "events": [
+        {
+          "Config": {
+            "Extras": {
+              "delegation": {
+                "responses": {
+                  "model": "gpt-5.6-luna",
+                  "tool_choice": "auto",
+                  "tools": [
+                    {
+                      "type": "web_search"
+                    }
+                  ]
+                },
+                "type": "responses"
+              }
+            },
+            "InputAudioFormat": {
+              "Channels": 1,
+              "Encoding": "pcm16",
+              "SampleRate": 24000
+            },
+            "Instructions": "Be concise. Delegate requests needing current information to the backend, which can search the web.",
+            "Model": "gpt-live-1",
+            "OutputAudioFormat": {
+              "Channels": 1,
+              "Encoding": "pcm16",
+              "SampleRate": 24000
+            },
+            "OutputModalities": [
+              "audio"
+            ],
+            "SessionKind": "conversation",
+            "Voice": "marin"
+          },
+          "EventID": "event_start",
+          "Type": "session_update"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "event_id": "event_cchp_\u003cgenerated\u003e",
+                "session": {
+                  "model": "gpt-live-1",
+                  "instructions": "Be concise. Delegate requests needing current information to the backend, which can search the web.",
+                  "audio": {
+                    "format": {
+                      "type": "audio/pcm",
+                      "rate": 24000
+                    },
+                    "output": {
+                      "voice": "marin"
+                    }
+                  },
+                  "delegation": {
+                    "type": "responses",
+                    "responses": {
+                      "model": "gpt-5.6-luna",
+                      "tools": [
+                        {
+                          "type": "web_search"
+                        }
+                      ],
+                      "tool_choice": "auto"
+                    }
+                  }
+                },
+                "type": "session.start"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "session.start G.711",
+      "source": "https://developers.openai.com/api/docs/guides/voice-websockets",
+      "dir": "client",
+      "frame": {
+        "type": "session.start",
+        "session": {
+          "model": "gpt-live-1",
+          "audio": {
+            "format": {
+              "type": "audio/pcmu",
+              "rate": 8000
+            }
+          }
+        }
+      },
+      "lossy": "after the session starts only the delegation can change, so a configuration without delegation has no update message",
+      "events": [
+        {
+          "Config": {
+            "InputAudioFormat": {
+              "Channels": 1,
+              "Encoding": "g711_ulaw",
+              "SampleRate": 8000
+            },
+            "Model": "gpt-live-1",
+            "OutputAudioFormat": {
+              "Channels": 1,
+              "Encoding": "g711_ulaw",
+              "SampleRate": 8000
+            },
+            "OutputModalities": [
+              "audio"
+            ],
+            "SessionKind": "conversation"
+          },
+          "Type": "session_update"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "unrepresentable": true
+        }
+      ],
+      "redecoded": []
+    },
+    {
+      "name": "session.input_audio.append",
+      "source": "https://developers.openai.com/api/docs/guides/voice-websockets",
+      "dir": "client",
+      "frame": {
+        "type": "session.input_audio.append",
+        "audio": "AAECAwQF"
+      },
+      "events": [
+        {
+          "Audio": "AAECAwQF",
+          "Type": "input_audio_append"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "audio": "AAECAwQF",
+                "event_id": "event_cchp_\u003cgenerated\u003e",
+                "type": "session.input_audio.append"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "session.input_audio.mute",
+      "source": "https://developers.openai.com/api/docs/guides/live-conversations",
+      "dir": "client",
+      "frame": {
+        "type": "session.input_audio.mute",
+        "event_id": "mute_1"
+      },
+      "lossy": "mute has no canonical event; same-format sessions forward the frame unchanged",
+      "events": [
+        {
+          "EventID": "mute_1",
+          "Type": "unknown"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "unrepresentable": true
+        }
+      ],
+      "redecoded": []
+    },
+    {
+      "name": "session.input_audio.unmute",
+      "source": "https://developers.openai.com/api/docs/guides/live-conversations",
+      "dir": "client",
+      "frame": {
+        "type": "session.input_audio.unmute",
+        "event_id": "unmute_1"
+      },
+      "lossy": "unmute has no canonical event; same-format sessions forward the frame unchanged",
+      "events": [
+        {
+          "EventID": "unmute_1",
+          "Type": "unknown"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "unrepresentable": true
+        }
+      ],
+      "redecoded": []
+    },
+    {
+      "name": "session.update delegation",
+      "source": "https://developers.openai.com/api/docs/guides/live-delegation",
+      "dir": "client",
+      "frame": {
+        "type": "session.update",
+        "event_id": "event_update",
+        "session": {
+          "delegation": {
+            "type": "responses",
+            "responses": {
+              "instructions": "Answer in French."
+            }
+          }
+        }
+      },
+      "events": [
+        {
+          "Config": {
+            "Extras": {
+              "delegation": {
+                "responses": {
+                  "instructions": "Answer in French."
+                },
+                "type": "responses"
+              }
+            },
+            "InputAudioFormat": {
+              "Channels": 1,
+              "Encoding": "pcm16",
+              "SampleRate": 24000
+            },
+            "OutputAudioFormat": {
+              "Channels": 1,
+              "Encoding": "pcm16",
+              "SampleRate": 24000
+            },
+            "OutputModalities": [
+              "audio"
+            ],
+            "SessionKind": "conversation"
+          },
+          "EventID": "event_update",
+          "Type": "session_update"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "event_id": "event_update",
+                "session": {
+                  "delegation": {
+                    "type": "responses",
+                    "responses": {
+                      "instructions": "Answer in French."
+                    }
+                  }
+                },
+                "type": "session.update"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "response.create",
+      "source": "https://developers.openai.com/api/docs/guides/live-delegation",
+      "dir": "client",
+      "frame": {
+        "type": "response.create",
+        "event_id": "continue_1"
+      },
+      "events": [
+        {
+          "EventID": "continue_1",
+          "Type": "response_create"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "event_id": "continue_1",
+                "type": "response.create"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "session.close",
+      "source": "https://developers.openai.com/api/docs/guides/voice-websockets",
+      "dir": "client",
+      "frame": {
+        "type": "session.close"
+      },
+      "events": [
+        {
+          "Type": "session_close"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "event_id": "event_cchp_\u003cgenerated\u003e",
+                "type": "session.close"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "session.started",
+      "source": "https://developers.openai.com/api/docs/guides/voice-websockets",
+      "dir": "server",
+      "frame": {
+        "type": "session.started",
+        "event_id": "event_started",
+        "session": {
+          "id": "sess_live_1",
+          "model": "gpt-live-1",
+          "instructions": "Be concise.",
+          "audio": {
+            "format": {
+              "type": "audio/pcm",
+              "rate": 24000
+            },
+            "output": {
+              "voice": "marin"
+            }
+          }
+        }
+      },
+      "events": [
+        {
+          "Config": {
+            "InputAudioFormat": {
+              "Channels": 1,
+              "Encoding": "pcm16",
+              "SampleRate": 24000
+            },
+            "Instructions": "Be concise.",
+            "Model": "gpt-live-1",
+            "OutputAudioFormat": {
+              "Channels": 1,
+              "Encoding": "pcm16",
+              "SampleRate": 24000
+            },
+            "OutputModalities": [
+              "audio"
+            ],
+            "SessionKind": "conversation",
+            "Voice": "marin"
+          },
+          "EventID": "event_started",
+          "Type": "session_ready"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "event_id": "event_cchp_\u003cgenerated\u003e",
+                "session": {
+                  "model": "gpt-live-1",
+                  "instructions": "Be concise.",
+                  "audio": {
+                    "format": {
+                      "type": "audio/pcm",
+                      "rate": 24000
+                    },
+                    "output": {
+                      "voice": "marin"
+                    }
+                  }
+                },
+                "type": "session.started"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "session.output_audio.delta",
+      "source": "https://developers.openai.com/api/docs/guides/live-conversations",
+      "dir": "server",
+      "frame": {
+        "type": "session.output_audio.delta",
+        "event_id": "event_audio_1",
+        "delta": "AAECAwQFBgc="
+      },
+      "events": [
+        {
+          "Audio": "AAECAwQFBgc=",
+          "AudioFormat": {
+            "Channels": 1,
+            "Encoding": "pcm16",
+            "SampleRate": 24000
+          },
+          "EventID": "event_audio_1",
+          "Type": "audio_delta"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "delta": "AAECAwQFBgc=",
+                "event_id": "event_cchp_\u003cgenerated\u003e",
+                "type": "session.output_audio.delta"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "session.input_transcript.delta",
+      "source": "https://developers.openai.com/api/docs/guides/live-conversations",
+      "dir": "server",
+      "frame": {
+        "type": "session.input_transcript.delta",
+        "event_id": "event_transcript_1",
+        "delta": "What is",
+        "start_ms": 1000,
+        "end_ms": 1200
+      },
+      "events": [
+        {
+          "Delta": "What is",
+          "EventID": "event_transcript_1",
+          "Type": "input_transcript_delta"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "delta": "What is",
+                "event_id": "event_cchp_\u003cgenerated\u003e",
+                "type": "session.input_transcript.delta"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "session.output_transcript.delta",
+      "source": "https://developers.openai.com/api/docs/guides/live-conversations",
+      "dir": "server",
+      "frame": {
+        "type": "session.output_transcript.delta",
+        "event_id": "event_transcript_2",
+        "delta": "The forecast is",
+        "start_ms": 1400,
+        "end_ms": 1900
+      },
+      "events": [
+        {
+          "Delta": "The forecast is",
+          "EventID": "event_transcript_2",
+          "Type": "output_transcript_delta"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "delta": "The forecast is",
+                "event_id": "event_cchp_\u003cgenerated\u003e",
+                "type": "session.output_transcript.delta"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "response.event",
+      "source": "https://developers.openai.com/api/docs/guides/live-delegation",
+      "dir": "server",
+      "frame": {
+        "type": "response.event",
+        "event_id": "event_response_1",
+        "delegation_id": "item_9tA2cB6n2V8c4X1z7Q5r9",
+        "event": {
+          "type": "response.output_text.delta",
+          "sequence_number": 4,
+          "item_id": "msg_123",
+          "output_index": 0,
+          "content_index": 0,
+          "delta": "The forecast is",
+          "logprobs": []
+        }
+      },
+      "lossy": "delegated Responses events have no canonical event; same-format sessions forward the frame unchanged",
+      "events": [
+        {
+          "EventID": "event_response_1",
+          "Type": "unknown"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "unrepresentable": true
+        }
+      ],
+      "redecoded": []
+    },
+    {
+      "name": "session.delegation.created",
+      "source": "https://developers.openai.com/api/docs/guides/live-delegation",
+      "dir": "server",
+      "frame": {
+        "type": "session.delegation.created",
+        "event_id": "event_delegation",
+        "offset_ms": 1000,
+        "delegation": {
+          "id": "item_9tA2bF3h7K9m2P5q8R1s4",
+          "type": "delegation",
+          "target": "client"
+        }
+      },
+      "lossy": "delegation lifecycle events have no canonical event; same-format sessions forward the frame unchanged",
+      "events": [
+        {
+          "EventID": "event_delegation",
+          "Type": "unknown"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "unrepresentable": true
+        }
+      ],
+      "redecoded": []
+    },
+    {
+      "name": "session.usage.updated",
+      "source": "https://developers.openai.com/api/docs/guides/live-conversations",
+      "dir": "server",
+      "frame": {
+        "type": "session.usage.updated",
+        "event_id": "event_usage_1",
+        "usage": {
+          "seconds": 12
+        },
+        "context_window": {
+          "usage_ratio": 0.42
+        }
+      },
+      "events": [
+        {
+          "EventID": "event_usage_1",
+          "HasUsage": true,
+          "Type": "usage_snapshot",
+          "Usage": {
+            "SessionDurationMillis": 12000
+          }
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "event_id": "event_cchp_\u003cgenerated\u003e",
+                "type": "session.usage.updated",
+                "usage": {
+                  "seconds": 12
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "session.closed",
+      "source": "https://developers.openai.com/api/docs/guides/live-conversations",
+      "dir": "server",
+      "frame": {
+        "type": "session.closed",
+        "event_id": "event_closed",
+        "reason": "close_requested",
+        "usage": {
+          "seconds": 95
+        }
+      },
+      "events": [
+        {
+          "EventID": "event_closed",
+          "HasUsage": true,
+          "StatusReason": "close_requested",
+          "Type": "session_closed",
+          "Usage": {
+            "SessionDurationMillis": 95000
+          }
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "event_id": "event_cchp_\u003cgenerated\u003e",
+                "reason": "close_requested",
+                "type": "session.closed",
+                "usage": {
+                  "seconds": 95
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "error",
+      "source": "https://developers.openai.com/api/docs/guides/live-conversations",
+      "dir": "server",
+      "frame": {
+        "type": "error",
+        "event_id": "event_error",
+        "error": {
+          "type": "invalid_request_error",
+          "code": "immutable_field_update",
+          "message": "The delegation type cannot change after session startup.",
+          "param": "session.delegation.type",
+          "client_event_id": "event_update"
+        }
+      },
+      "events": [
+        {
+          "ErrorCode": "immutable_field_update",
+          "ErrorMessage": "The delegation type cannot change after session startup.",
+          "EventID": "event_error",
+          "Type": "error"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "error": {
+                  "code": "immutable_field_update",
+                  "message": "The delegation type cannot change after session startup."
+                },
+                "event_id": "event_cchp_\u003cgenerated\u003e",
+                "type": "error"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

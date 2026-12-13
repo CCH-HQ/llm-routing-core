@@ -1,0 +1,33 @@
+{
+  "schema": "cchp.trace.v1",
+  "operation": "model3d.get",
+  "endpoint": "fal.model3d.get",
+  "format": "fal",
+  "coverage": "structured",
+  "request": [],
+  "response": [
+    {
+      "type": "task_status",
+      "role": "assistant",
+      "name": "succeeded",
+      "path": "response",
+      "meta": {
+        "progress": 100,
+        "state": "succeeded",
+        "upstreamStatus": "COMPLETED"
+      }
+    },
+    {
+      "type": "model3d",
+      "role": "assistant",
+      "name": "glb",
+      "mediaType": "model/gltf-binary",
+      "path": "response.model_mesh.url",
+      "meta": {
+        "format": "glb",
+        "source": "url",
+        "url": "https://v3.fal.media/files/zebra/trellis_model.glb"
+      }
+    }
+  ]
+}

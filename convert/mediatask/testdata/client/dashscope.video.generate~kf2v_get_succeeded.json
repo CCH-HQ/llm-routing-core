@@ -1,0 +1,20 @@
+{
+  "status": 200,
+  "contentType": "application/json",
+  "body": {
+    "output": {
+      "end_time": "2026-10-15 16:03:00.000",
+      "orig_prompt": "a lighthouse in a storm",
+      "submit_time": "2026-10-15 16:00:00.000",
+      "task_id": "cchp_01JAKQ9V4G8E2N6X5W7Y3Z1T0R",
+      "task_status": "SUCCEEDED",
+      "video_url": "https://gw.example.com/v1/cchp/tasks/cchp_01JAKQ9V4G8E2N6X5W7Y3Z1T0R/files/0/content"
+    },
+    "request_id": "cchp_01JAKQ9V4G8E2N6X5W7Y3Z1T0R",
+    "usage": {
+      "video_count": 1,
+      "video_duration": 8,
+      "video_ratio": "1280*720"
+    }
+  }
+}

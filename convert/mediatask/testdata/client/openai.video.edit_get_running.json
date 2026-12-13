@@ -1,0 +1,19 @@
+{
+  "status": 200,
+  "contentType": "application/json",
+  "body": {
+    "completed_at": null,
+    "created_at": 1792051200,
+    "error": null,
+    "expires_at": null,
+    "id": "video_cchp_01JAKQ9V4G8E2N6X5W7Y3Z1T0R",
+    "model": "veo-3.1-generate-preview",
+    "object": "video",
+    "progress": 40,
+    "prompt": "a lighthouse in a storm",
+    "remixed_from_video_id": null,
+    "seconds": "8",
+    "size": "1280x720",
+    "status": "in_progress"
+  }
+}

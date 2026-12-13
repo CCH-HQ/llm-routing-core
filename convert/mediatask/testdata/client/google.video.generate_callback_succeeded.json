@@ -1,0 +1,15 @@
+{
+  "eventType": "video.generated",
+  "standardWebhooks": true,
+  "contentType": "application/json",
+  "body": {
+    "data": {
+      "file_name": "cchp_01JAKQ9V4G8E2N6X5W7Y3Z1T0R-0.mp4",
+      "id": "models/veo-3.1-generate-preview/operations/cchp_01JAKQ9V4G8E2N6X5W7Y3Z1T0R",
+      "output_file_uri": "https://gw.example.com/v1/cchp/tasks/cchp_01JAKQ9V4G8E2N6X5W7Y3Z1T0R/files/0/content"
+    },
+    "timestamp": "2026-10-15T08:03:00.000Z",
+    "type": "video.generated",
+    "version": "v1"
+  }
+}

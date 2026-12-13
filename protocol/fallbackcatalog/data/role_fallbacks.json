@@ -1,0 +1,1289 @@
+[
+  {
+    "id": "role_fallback.assistant.conversation.anthropic_messages.create",
+    "source_role": "assistant",
+    "target_sdk": "anthropic",
+    "target_request_format": "Anthropic Messages",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.anthropic_messages.create",
+    "fallback_order": [
+      "assistant_role",
+      "model_role",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.assistant_demoted"
+  },
+  {
+    "id": "role_fallback.assistant.conversation.chat_completions.create",
+    "source_role": "assistant",
+    "target_sdk": "openai",
+    "target_request_format": "OpenAI Compatible",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.chat_completions.create",
+    "fallback_order": [
+      "assistant_role",
+      "model_role",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.assistant_demoted"
+  },
+  {
+    "id": "role_fallback.assistant.conversation.gemini_generate_content.create",
+    "source_role": "assistant",
+    "target_sdk": "google",
+    "target_request_format": "Google Gemini",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.gemini_generate_content.create",
+    "fallback_order": [
+      "model_role",
+      "assistant_role",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.assistant_demoted"
+  },
+  {
+    "id": "role_fallback.assistant.conversation.responses.create",
+    "source_role": "assistant",
+    "target_sdk": "openai",
+    "target_request_format": "OpenAI Responses",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.responses.create",
+    "fallback_order": [
+      "assistant_role",
+      "model_role",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.assistant_demoted"
+  },
+  {
+    "id": "role_fallback.developer.conversation.anthropic_messages.create",
+    "source_role": "developer",
+    "target_sdk": "anthropic",
+    "target_request_format": "Anthropic Messages",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.anthropic_messages.create",
+    "fallback_order": [
+      "developer_role",
+      "system_instruction",
+      "system_role",
+      "prepend_to_first_user_message",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.developer_demoted"
+  },
+  {
+    "id": "role_fallback.developer.conversation.chat_completions.create",
+    "source_role": "developer",
+    "target_sdk": "openai",
+    "target_request_format": "OpenAI Compatible",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.chat_completions.create",
+    "fallback_order": [
+      "developer_role",
+      "system_instruction",
+      "system_role",
+      "prepend_to_first_user_message",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.developer_demoted"
+  },
+  {
+    "id": "role_fallback.developer.conversation.gemini_generate_content.create",
+    "source_role": "developer",
+    "target_sdk": "google",
+    "target_request_format": "Google Gemini",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.gemini_generate_content.create",
+    "fallback_order": [
+      "developer_role",
+      "system_instruction",
+      "system_role",
+      "prepend_to_first_user_message",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.developer_demoted"
+  },
+  {
+    "id": "role_fallback.developer.conversation.responses.create",
+    "source_role": "developer",
+    "target_sdk": "openai",
+    "target_request_format": "OpenAI Responses",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.responses.create",
+    "fallback_order": [
+      "developer_role",
+      "system_instruction",
+      "system_role",
+      "prepend_to_first_user_message",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.developer_demoted"
+  },
+  {
+    "id": "role_fallback.function.conversation.anthropic_messages.create",
+    "source_role": "function",
+    "target_sdk": "anthropic",
+    "target_request_format": "Anthropic Messages",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.anthropic_messages.create",
+    "fallback_order": [
+      "native_tool_carrier",
+      "tool_message",
+      "text_fallback_with_tool_id",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.function_demoted"
+  },
+  {
+    "id": "role_fallback.function.conversation.chat_completions.create",
+    "source_role": "function",
+    "target_sdk": "openai",
+    "target_request_format": "OpenAI Compatible",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.chat_completions.create",
+    "fallback_order": [
+      "native_tool_carrier",
+      "tool_message",
+      "text_fallback_with_tool_id",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.function_demoted"
+  },
+  {
+    "id": "role_fallback.function.conversation.gemini_generate_content.create",
+    "source_role": "function",
+    "target_sdk": "google",
+    "target_request_format": "Google Gemini",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.gemini_generate_content.create",
+    "fallback_order": [
+      "native_tool_carrier",
+      "tool_message",
+      "text_fallback_with_tool_id",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.function_demoted"
+  },
+  {
+    "id": "role_fallback.function.conversation.responses.create",
+    "source_role": "function",
+    "target_sdk": "openai",
+    "target_request_format": "OpenAI Responses",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.responses.create",
+    "fallback_order": [
+      "native_tool_carrier",
+      "tool_message",
+      "text_fallback_with_tool_id",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.function_demoted"
+  },
+  {
+    "id": "role_fallback.model.conversation.anthropic_messages.create",
+    "source_role": "model",
+    "target_sdk": "anthropic",
+    "target_request_format": "Anthropic Messages",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.anthropic_messages.create",
+    "fallback_order": [
+      "assistant_role",
+      "model_role",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.model_demoted"
+  },
+  {
+    "id": "role_fallback.model.conversation.chat_completions.create",
+    "source_role": "model",
+    "target_sdk": "openai",
+    "target_request_format": "OpenAI Compatible",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.chat_completions.create",
+    "fallback_order": [
+      "assistant_role",
+      "model_role",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.model_demoted"
+  },
+  {
+    "id": "role_fallback.model.conversation.gemini_generate_content.create",
+    "source_role": "model",
+    "target_sdk": "google",
+    "target_request_format": "Google Gemini",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.gemini_generate_content.create",
+    "fallback_order": [
+      "model_role",
+      "assistant_role",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.model_demoted"
+  },
+  {
+    "id": "role_fallback.model.conversation.responses.create",
+    "source_role": "model",
+    "target_sdk": "openai",
+    "target_request_format": "OpenAI Responses",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.responses.create",
+    "fallback_order": [
+      "assistant_role",
+      "model_role",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.model_demoted"
+  },
+  {
+    "id": "role_fallback.system.conversation.anthropic_messages.create",
+    "source_role": "system",
+    "target_sdk": "anthropic",
+    "target_request_format": "Anthropic Messages",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.anthropic_messages.create",
+    "fallback_order": [
+      "native_role",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.system_demoted"
+  },
+  {
+    "id": "role_fallback.system.conversation.chat_completions.create",
+    "source_role": "system",
+    "target_sdk": "openai",
+    "target_request_format": "OpenAI Compatible",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.chat_completions.create",
+    "fallback_order": [
+      "native_role",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.system_demoted"
+  },
+  {
+    "id": "role_fallback.system.conversation.gemini_generate_content.create",
+    "source_role": "system",
+    "target_sdk": "google",
+    "target_request_format": "Google Gemini",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.gemini_generate_content.create",
+    "fallback_order": [
+      "native_role",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.system_demoted"
+  },
+  {
+    "id": "role_fallback.system.conversation.responses.create",
+    "source_role": "system",
+    "target_sdk": "openai",
+    "target_request_format": "OpenAI Responses",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.responses.create",
+    "fallback_order": [
+      "native_role",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.system_demoted"
+  },
+  {
+    "id": "role_fallback.system_instruction.conversation.anthropic_messages.create",
+    "source_role": "system_instruction",
+    "target_sdk": "anthropic",
+    "target_request_format": "Anthropic Messages",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.anthropic_messages.create",
+    "fallback_order": [
+      "native_instruction_carrier",
+      "native_system_or_developer_role",
+      "prepend_to_first_user_message",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.system_instruction_demoted"
+  },
+  {
+    "id": "role_fallback.system_instruction.conversation.chat_completions.create",
+    "source_role": "system_instruction",
+    "target_sdk": "openai",
+    "target_request_format": "OpenAI Compatible",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.chat_completions.create",
+    "fallback_order": [
+      "native_instruction_carrier",
+      "native_system_or_developer_role",
+      "prepend_to_first_user_message",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.system_instruction_demoted"
+  },
+  {
+    "id": "role_fallback.system_instruction.conversation.gemini_generate_content.create",
+    "source_role": "system_instruction",
+    "target_sdk": "google",
+    "target_request_format": "Google Gemini",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.gemini_generate_content.create",
+    "fallback_order": [
+      "native_instruction_carrier",
+      "native_system_or_developer_role",
+      "prepend_to_first_user_message",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.system_instruction_demoted"
+  },
+  {
+    "id": "role_fallback.system_instruction.conversation.responses.create",
+    "source_role": "system_instruction",
+    "target_sdk": "openai",
+    "target_request_format": "OpenAI Responses",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.responses.create",
+    "fallback_order": [
+      "native_instruction_carrier",
+      "native_system_or_developer_role",
+      "prepend_to_first_user_message",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.system_instruction_demoted"
+  },
+  {
+    "id": "role_fallback.tool.conversation.anthropic_messages.create",
+    "source_role": "tool",
+    "target_sdk": "anthropic",
+    "target_request_format": "Anthropic Messages",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.anthropic_messages.create",
+    "fallback_order": [
+      "native_tool_carrier",
+      "tool_message",
+      "text_fallback_with_tool_id",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.tool_demoted"
+  },
+  {
+    "id": "role_fallback.tool.conversation.chat_completions.create",
+    "source_role": "tool",
+    "target_sdk": "openai",
+    "target_request_format": "OpenAI Compatible",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.chat_completions.create",
+    "fallback_order": [
+      "native_tool_carrier",
+      "tool_message",
+      "text_fallback_with_tool_id",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.tool_demoted"
+  },
+  {
+    "id": "role_fallback.tool.conversation.gemini_generate_content.create",
+    "source_role": "tool",
+    "target_sdk": "google",
+    "target_request_format": "Google Gemini",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.gemini_generate_content.create",
+    "fallback_order": [
+      "native_tool_carrier",
+      "tool_message",
+      "text_fallback_with_tool_id",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.tool_demoted"
+  },
+  {
+    "id": "role_fallback.tool.conversation.responses.create",
+    "source_role": "tool",
+    "target_sdk": "openai",
+    "target_request_format": "OpenAI Responses",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.responses.create",
+    "fallback_order": [
+      "native_tool_carrier",
+      "tool_message",
+      "text_fallback_with_tool_id",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.tool_demoted"
+  },
+  {
+    "id": "role_fallback.tool_result.conversation.anthropic_messages.create",
+    "source_role": "tool_result",
+    "target_sdk": "anthropic",
+    "target_request_format": "Anthropic Messages",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.anthropic_messages.create",
+    "fallback_order": [
+      "native_tool_carrier",
+      "tool_message",
+      "text_fallback_with_tool_id",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.tool_result_demoted"
+  },
+  {
+    "id": "role_fallback.tool_result.conversation.chat_completions.create",
+    "source_role": "tool_result",
+    "target_sdk": "openai",
+    "target_request_format": "OpenAI Compatible",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.chat_completions.create",
+    "fallback_order": [
+      "native_tool_carrier",
+      "tool_message",
+      "text_fallback_with_tool_id",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.tool_result_demoted"
+  },
+  {
+    "id": "role_fallback.tool_result.conversation.gemini_generate_content.create",
+    "source_role": "tool_result",
+    "target_sdk": "google",
+    "target_request_format": "Google Gemini",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.gemini_generate_content.create",
+    "fallback_order": [
+      "native_tool_carrier",
+      "tool_message",
+      "text_fallback_with_tool_id",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.tool_result_demoted"
+  },
+  {
+    "id": "role_fallback.tool_result.conversation.responses.create",
+    "source_role": "tool_result",
+    "target_sdk": "openai",
+    "target_request_format": "OpenAI Responses",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.responses.create",
+    "fallback_order": [
+      "native_tool_carrier",
+      "tool_message",
+      "text_fallback_with_tool_id",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.tool_result_demoted"
+  },
+  {
+    "id": "role_fallback.assistant.conversation.interactions.create",
+    "source_role": "assistant",
+    "target_sdk": "google",
+    "target_request_format": "Google Interactions",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.interactions.create",
+    "fallback_order": [
+      "assistant_role",
+      "model_role",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.assistant_demoted"
+  },
+  {
+    "id": "role_fallback.developer.conversation.interactions.create",
+    "source_role": "developer",
+    "target_sdk": "google",
+    "target_request_format": "Google Interactions",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.interactions.create",
+    "fallback_order": [
+      "developer_role",
+      "system_instruction",
+      "system_role",
+      "prepend_to_first_user_message",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.developer_demoted"
+  },
+  {
+    "id": "role_fallback.function.conversation.interactions.create",
+    "source_role": "function",
+    "target_sdk": "google",
+    "target_request_format": "Google Interactions",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.interactions.create",
+    "fallback_order": [
+      "native_tool_carrier",
+      "tool_message",
+      "text_fallback_with_tool_id",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.function_demoted"
+  },
+  {
+    "id": "role_fallback.model.conversation.interactions.create",
+    "source_role": "model",
+    "target_sdk": "google",
+    "target_request_format": "Google Interactions",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.interactions.create",
+    "fallback_order": [
+      "assistant_role",
+      "model_role",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.model_demoted"
+  },
+  {
+    "id": "role_fallback.system.conversation.interactions.create",
+    "source_role": "system",
+    "target_sdk": "google",
+    "target_request_format": "Google Interactions",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.interactions.create",
+    "fallback_order": [
+      "native_role",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.system_demoted"
+  },
+  {
+    "id": "role_fallback.system_instruction.conversation.interactions.create",
+    "source_role": "system_instruction",
+    "target_sdk": "google",
+    "target_request_format": "Google Interactions",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.interactions.create",
+    "fallback_order": [
+      "native_instruction_carrier",
+      "native_system_or_developer_role",
+      "prepend_to_first_user_message",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.system_instruction_demoted"
+  },
+  {
+    "id": "role_fallback.tool.conversation.interactions.create",
+    "source_role": "tool",
+    "target_sdk": "google",
+    "target_request_format": "Google Interactions",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.interactions.create",
+    "fallback_order": [
+      "native_tool_carrier",
+      "tool_message",
+      "text_fallback_with_tool_id",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.tool_demoted"
+  },
+  {
+    "id": "role_fallback.tool_result.conversation.interactions.create",
+    "source_role": "tool_result",
+    "target_sdk": "google",
+    "target_request_format": "Google Interactions",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.interactions.create",
+    "fallback_order": [
+      "native_tool_carrier",
+      "tool_message",
+      "text_fallback_with_tool_id",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.tool_result_demoted"
+  },
+  {
+    "id": "role_fallback.assistant.conversation.converse.create",
+    "source_role": "assistant",
+    "target_sdk": "amazon_bedrock",
+    "target_request_format": "Bedrock Converse",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.converse.create",
+    "fallback_order": [
+      "assistant_role",
+      "model_role",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.assistant_demoted"
+  },
+  {
+    "id": "role_fallback.developer.conversation.converse.create",
+    "source_role": "developer",
+    "target_sdk": "amazon_bedrock",
+    "target_request_format": "Bedrock Converse",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.converse.create",
+    "fallback_order": [
+      "developer_role",
+      "system_instruction",
+      "system_role",
+      "prepend_to_first_user_message",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.developer_demoted"
+  },
+  {
+    "id": "role_fallback.function.conversation.converse.create",
+    "source_role": "function",
+    "target_sdk": "amazon_bedrock",
+    "target_request_format": "Bedrock Converse",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.converse.create",
+    "fallback_order": [
+      "native_tool_carrier",
+      "tool_message",
+      "text_fallback_with_tool_id",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.function_demoted"
+  },
+  {
+    "id": "role_fallback.model.conversation.converse.create",
+    "source_role": "model",
+    "target_sdk": "amazon_bedrock",
+    "target_request_format": "Bedrock Converse",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.converse.create",
+    "fallback_order": [
+      "assistant_role",
+      "model_role",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.model_demoted"
+  },
+  {
+    "id": "role_fallback.system.conversation.converse.create",
+    "source_role": "system",
+    "target_sdk": "amazon_bedrock",
+    "target_request_format": "Bedrock Converse",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.converse.create",
+    "fallback_order": [
+      "native_role",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.system_demoted"
+  },
+  {
+    "id": "role_fallback.system_instruction.conversation.converse.create",
+    "source_role": "system_instruction",
+    "target_sdk": "amazon_bedrock",
+    "target_request_format": "Bedrock Converse",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.converse.create",
+    "fallback_order": [
+      "native_instruction_carrier",
+      "native_system_or_developer_role",
+      "prepend_to_first_user_message",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.system_instruction_demoted"
+  },
+  {
+    "id": "role_fallback.tool.conversation.converse.create",
+    "source_role": "tool",
+    "target_sdk": "amazon_bedrock",
+    "target_request_format": "Bedrock Converse",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.converse.create",
+    "fallback_order": [
+      "native_tool_carrier",
+      "tool_message",
+      "text_fallback_with_tool_id",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.tool_demoted"
+  },
+  {
+    "id": "role_fallback.tool_result.conversation.converse.create",
+    "source_role": "tool_result",
+    "target_sdk": "amazon_bedrock",
+    "target_request_format": "Bedrock Converse",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.converse.create",
+    "fallback_order": [
+      "native_tool_carrier",
+      "tool_message",
+      "text_fallback_with_tool_id",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.tool_result_demoted"
+  },
+  {
+    "id": "role_fallback.assistant.dashscope.conversation.chat_completions.create",
+    "source_role": "assistant",
+    "target_sdk": "dashscope",
+    "target_request_format": "DashScope Generation",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.chat_completions.create",
+    "fallback_order": [
+      "assistant_role",
+      "model_role",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.assistant_demoted"
+  },
+  {
+    "id": "role_fallback.developer.dashscope.conversation.chat_completions.create",
+    "source_role": "developer",
+    "target_sdk": "dashscope",
+    "target_request_format": "DashScope Generation",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.chat_completions.create",
+    "fallback_order": [
+      "developer_role",
+      "system_instruction",
+      "system_role",
+      "prepend_to_first_user_message",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.developer_demoted"
+  },
+  {
+    "id": "role_fallback.function.dashscope.conversation.chat_completions.create",
+    "source_role": "function",
+    "target_sdk": "dashscope",
+    "target_request_format": "DashScope Generation",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.chat_completions.create",
+    "fallback_order": [
+      "native_tool_carrier",
+      "tool_message",
+      "text_fallback_with_tool_id",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.function_demoted"
+  },
+  {
+    "id": "role_fallback.model.dashscope.conversation.chat_completions.create",
+    "source_role": "model",
+    "target_sdk": "dashscope",
+    "target_request_format": "DashScope Generation",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.chat_completions.create",
+    "fallback_order": [
+      "assistant_role",
+      "model_role",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.model_demoted"
+  },
+  {
+    "id": "role_fallback.system.dashscope.conversation.chat_completions.create",
+    "source_role": "system",
+    "target_sdk": "dashscope",
+    "target_request_format": "DashScope Generation",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.chat_completions.create",
+    "fallback_order": [
+      "native_role",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.system_demoted"
+  },
+  {
+    "id": "role_fallback.system_instruction.dashscope.conversation.chat_completions.create",
+    "source_role": "system_instruction",
+    "target_sdk": "dashscope",
+    "target_request_format": "DashScope Generation",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.chat_completions.create",
+    "fallback_order": [
+      "native_instruction_carrier",
+      "native_system_or_developer_role",
+      "prepend_to_first_user_message",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.system_instruction_demoted"
+  },
+  {
+    "id": "role_fallback.tool.dashscope.conversation.chat_completions.create",
+    "source_role": "tool",
+    "target_sdk": "dashscope",
+    "target_request_format": "DashScope Generation",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.chat_completions.create",
+    "fallback_order": [
+      "native_tool_carrier",
+      "tool_message",
+      "text_fallback_with_tool_id",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.tool_demoted"
+  },
+  {
+    "id": "role_fallback.tool_result.dashscope.conversation.chat_completions.create",
+    "source_role": "tool_result",
+    "target_sdk": "dashscope",
+    "target_request_format": "DashScope Generation",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.chat_completions.create",
+    "fallback_order": [
+      "native_tool_carrier",
+      "tool_message",
+      "text_fallback_with_tool_id",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.tool_result_demoted"
+  },
+  {
+    "id": "role_fallback.assistant.hunyuan.conversation.chat_completions.create",
+    "source_role": "assistant",
+    "target_sdk": "hunyuan",
+    "target_request_format": "Hunyuan Chat",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.chat_completions.create",
+    "fallback_order": [
+      "assistant_role",
+      "model_role",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.assistant_demoted"
+  },
+  {
+    "id": "role_fallback.developer.hunyuan.conversation.chat_completions.create",
+    "source_role": "developer",
+    "target_sdk": "hunyuan",
+    "target_request_format": "Hunyuan Chat",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.chat_completions.create",
+    "fallback_order": [
+      "developer_role",
+      "system_instruction",
+      "system_role",
+      "prepend_to_first_user_message",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.developer_demoted"
+  },
+  {
+    "id": "role_fallback.function.hunyuan.conversation.chat_completions.create",
+    "source_role": "function",
+    "target_sdk": "hunyuan",
+    "target_request_format": "Hunyuan Chat",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.chat_completions.create",
+    "fallback_order": [
+      "native_tool_carrier",
+      "tool_message",
+      "text_fallback_with_tool_id",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.function_demoted"
+  },
+  {
+    "id": "role_fallback.model.hunyuan.conversation.chat_completions.create",
+    "source_role": "model",
+    "target_sdk": "hunyuan",
+    "target_request_format": "Hunyuan Chat",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.chat_completions.create",
+    "fallback_order": [
+      "assistant_role",
+      "model_role",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.model_demoted"
+  },
+  {
+    "id": "role_fallback.system.hunyuan.conversation.chat_completions.create",
+    "source_role": "system",
+    "target_sdk": "hunyuan",
+    "target_request_format": "Hunyuan Chat",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.chat_completions.create",
+    "fallback_order": [
+      "native_role",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.system_demoted"
+  },
+  {
+    "id": "role_fallback.system_instruction.hunyuan.conversation.chat_completions.create",
+    "source_role": "system_instruction",
+    "target_sdk": "hunyuan",
+    "target_request_format": "Hunyuan Chat",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.chat_completions.create",
+    "fallback_order": [
+      "native_instruction_carrier",
+      "native_system_or_developer_role",
+      "prepend_to_first_user_message",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.system_instruction_demoted"
+  },
+  {
+    "id": "role_fallback.tool.hunyuan.conversation.chat_completions.create",
+    "source_role": "tool",
+    "target_sdk": "hunyuan",
+    "target_request_format": "Hunyuan Chat",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.chat_completions.create",
+    "fallback_order": [
+      "native_tool_carrier",
+      "tool_message",
+      "text_fallback_with_tool_id",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.tool_demoted"
+  },
+  {
+    "id": "role_fallback.tool_result.hunyuan.conversation.chat_completions.create",
+    "source_role": "tool_result",
+    "target_sdk": "hunyuan",
+    "target_request_format": "Hunyuan Chat",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.chat_completions.create",
+    "fallback_order": [
+      "native_tool_carrier",
+      "tool_message",
+      "text_fallback_with_tool_id",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.tool_result_demoted"
+  },
+  {
+    "id": "role_fallback.assistant.mistral.conversation.chat_completions.create",
+    "source_role": "assistant",
+    "target_sdk": "mistral",
+    "target_request_format": "Mistral Chat",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.chat_completions.create",
+    "fallback_order": [
+      "assistant_role",
+      "model_role",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.assistant_demoted"
+  },
+  {
+    "id": "role_fallback.developer.mistral.conversation.chat_completions.create",
+    "source_role": "developer",
+    "target_sdk": "mistral",
+    "target_request_format": "Mistral Chat",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.chat_completions.create",
+    "fallback_order": [
+      "developer_role",
+      "system_instruction",
+      "system_role",
+      "prepend_to_first_user_message",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.developer_demoted"
+  },
+  {
+    "id": "role_fallback.function.mistral.conversation.chat_completions.create",
+    "source_role": "function",
+    "target_sdk": "mistral",
+    "target_request_format": "Mistral Chat",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.chat_completions.create",
+    "fallback_order": [
+      "native_tool_carrier",
+      "tool_message",
+      "text_fallback_with_tool_id",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.function_demoted"
+  },
+  {
+    "id": "role_fallback.model.mistral.conversation.chat_completions.create",
+    "source_role": "model",
+    "target_sdk": "mistral",
+    "target_request_format": "Mistral Chat",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.chat_completions.create",
+    "fallback_order": [
+      "assistant_role",
+      "model_role",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.model_demoted"
+  },
+  {
+    "id": "role_fallback.system.mistral.conversation.chat_completions.create",
+    "source_role": "system",
+    "target_sdk": "mistral",
+    "target_request_format": "Mistral Chat",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.chat_completions.create",
+    "fallback_order": [
+      "native_role",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.system_demoted"
+  },
+  {
+    "id": "role_fallback.system_instruction.mistral.conversation.chat_completions.create",
+    "source_role": "system_instruction",
+    "target_sdk": "mistral",
+    "target_request_format": "Mistral Chat",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.chat_completions.create",
+    "fallback_order": [
+      "native_instruction_carrier",
+      "native_system_or_developer_role",
+      "prepend_to_first_user_message",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.system_instruction_demoted"
+  },
+  {
+    "id": "role_fallback.tool.mistral.conversation.chat_completions.create",
+    "source_role": "tool",
+    "target_sdk": "mistral",
+    "target_request_format": "Mistral Chat",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.chat_completions.create",
+    "fallback_order": [
+      "native_tool_carrier",
+      "tool_message",
+      "text_fallback_with_tool_id",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.tool_demoted"
+  },
+  {
+    "id": "role_fallback.tool_result.mistral.conversation.chat_completions.create",
+    "source_role": "tool_result",
+    "target_sdk": "mistral",
+    "target_request_format": "Mistral Chat",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.chat_completions.create",
+    "fallback_order": [
+      "native_tool_carrier",
+      "tool_message",
+      "text_fallback_with_tool_id",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.tool_result_demoted"
+  },
+  {
+    "id": "role_fallback.assistant.cohere.conversation.cohere_chat.create",
+    "source_role": "assistant",
+    "target_sdk": "cohere",
+    "target_request_format": "Cohere Chat",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.cohere_chat.create",
+    "fallback_order": [
+      "assistant_role",
+      "model_role",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.assistant_demoted"
+  },
+  {
+    "id": "role_fallback.developer.cohere.conversation.cohere_chat.create",
+    "source_role": "developer",
+    "target_sdk": "cohere",
+    "target_request_format": "Cohere Chat",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.cohere_chat.create",
+    "fallback_order": [
+      "developer_role",
+      "system_instruction",
+      "system_role",
+      "prepend_to_first_user_message",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.developer_demoted"
+  },
+  {
+    "id": "role_fallback.function.cohere.conversation.cohere_chat.create",
+    "source_role": "function",
+    "target_sdk": "cohere",
+    "target_request_format": "Cohere Chat",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.cohere_chat.create",
+    "fallback_order": [
+      "native_tool_carrier",
+      "tool_message",
+      "text_fallback_with_tool_id",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.function_demoted"
+  },
+  {
+    "id": "role_fallback.model.cohere.conversation.cohere_chat.create",
+    "source_role": "model",
+    "target_sdk": "cohere",
+    "target_request_format": "Cohere Chat",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.cohere_chat.create",
+    "fallback_order": [
+      "assistant_role",
+      "model_role",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.model_demoted"
+  },
+  {
+    "id": "role_fallback.system.cohere.conversation.cohere_chat.create",
+    "source_role": "system",
+    "target_sdk": "cohere",
+    "target_request_format": "Cohere Chat",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.cohere_chat.create",
+    "fallback_order": [
+      "native_role",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.system_demoted"
+  },
+  {
+    "id": "role_fallback.system_instruction.cohere.conversation.cohere_chat.create",
+    "source_role": "system_instruction",
+    "target_sdk": "cohere",
+    "target_request_format": "Cohere Chat",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.cohere_chat.create",
+    "fallback_order": [
+      "native_instruction_carrier",
+      "native_system_or_developer_role",
+      "prepend_to_first_user_message",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.system_instruction_demoted"
+  },
+  {
+    "id": "role_fallback.tool.cohere.conversation.cohere_chat.create",
+    "source_role": "tool",
+    "target_sdk": "cohere",
+    "target_request_format": "Cohere Chat",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.cohere_chat.create",
+    "fallback_order": [
+      "native_tool_carrier",
+      "tool_message",
+      "text_fallback_with_tool_id",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.tool_demoted"
+  },
+  {
+    "id": "role_fallback.tool_result.cohere.conversation.cohere_chat.create",
+    "source_role": "tool_result",
+    "target_sdk": "cohere",
+    "target_request_format": "Cohere Chat",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.cohere_chat.create",
+    "fallback_order": [
+      "native_tool_carrier",
+      "tool_message",
+      "text_fallback_with_tool_id",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.tool_result_demoted"
+  },
+  {
+    "id": "role_fallback.assistant.ollama.conversation.ollama_chat.create",
+    "source_role": "assistant",
+    "target_sdk": "ollama",
+    "target_request_format": "Ollama Chat",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.ollama_chat.create",
+    "fallback_order": [
+      "assistant_role",
+      "model_role",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.assistant_demoted"
+  },
+  {
+    "id": "role_fallback.developer.ollama.conversation.ollama_chat.create",
+    "source_role": "developer",
+    "target_sdk": "ollama",
+    "target_request_format": "Ollama Chat",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.ollama_chat.create",
+    "fallback_order": [
+      "developer_role",
+      "system_instruction",
+      "system_role",
+      "prepend_to_first_user_message",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.developer_demoted"
+  },
+  {
+    "id": "role_fallback.function.ollama.conversation.ollama_chat.create",
+    "source_role": "function",
+    "target_sdk": "ollama",
+    "target_request_format": "Ollama Chat",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.ollama_chat.create",
+    "fallback_order": [
+      "native_tool_carrier",
+      "tool_message",
+      "text_fallback_with_tool_id",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.function_demoted"
+  },
+  {
+    "id": "role_fallback.model.ollama.conversation.ollama_chat.create",
+    "source_role": "model",
+    "target_sdk": "ollama",
+    "target_request_format": "Ollama Chat",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.ollama_chat.create",
+    "fallback_order": [
+      "assistant_role",
+      "model_role",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.model_demoted"
+  },
+  {
+    "id": "role_fallback.system.ollama.conversation.ollama_chat.create",
+    "source_role": "system",
+    "target_sdk": "ollama",
+    "target_request_format": "Ollama Chat",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.ollama_chat.create",
+    "fallback_order": [
+      "native_role",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.system_demoted"
+  },
+  {
+    "id": "role_fallback.system_instruction.ollama.conversation.ollama_chat.create",
+    "source_role": "system_instruction",
+    "target_sdk": "ollama",
+    "target_request_format": "Ollama Chat",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.ollama_chat.create",
+    "fallback_order": [
+      "native_instruction_carrier",
+      "native_system_or_developer_role",
+      "prepend_to_first_user_message",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.system_instruction_demoted"
+  },
+  {
+    "id": "role_fallback.tool.ollama.conversation.ollama_chat.create",
+    "source_role": "tool",
+    "target_sdk": "ollama",
+    "target_request_format": "Ollama Chat",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.ollama_chat.create",
+    "fallback_order": [
+      "native_tool_carrier",
+      "tool_message",
+      "text_fallback_with_tool_id",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.tool_demoted"
+  },
+  {
+    "id": "role_fallback.tool_result.ollama.conversation.ollama_chat.create",
+    "source_role": "tool_result",
+    "target_sdk": "ollama",
+    "target_request_format": "Ollama Chat",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.ollama_chat.create",
+    "fallback_order": [
+      "native_tool_carrier",
+      "tool_message",
+      "text_fallback_with_tool_id",
+      "drop_with_warn"
+    ],
+    "warning_reason": "role_fallback.tool_result_demoted"
+  }
+]

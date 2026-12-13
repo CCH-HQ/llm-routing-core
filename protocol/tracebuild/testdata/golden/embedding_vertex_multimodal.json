@@ -1,0 +1,85 @@
+{
+  "schema": "cchp.trace.v1",
+  "operation": "embedding.create",
+  "endpoint": "google.embedding.create~vertex_predict",
+  "format": "gemini",
+  "coverage": "structured",
+  "request": [
+    {
+      "type": "image",
+      "role": "user",
+      "mediaType": "image/png",
+      "path": "request.instances[0].image",
+      "meta": {
+        "base64Bytes": 12,
+        "field": "image",
+        "uri": ""
+      }
+    },
+    {
+      "type": "video",
+      "role": "user",
+      "path": "request.instances[1].video",
+      "meta": {
+        "base64Bytes": 0,
+        "field": "video",
+        "uri": "gs://bucket/clip.mp4"
+      }
+    },
+    {
+      "type": "parameters",
+      "output": {
+        "dimension": 512
+      },
+      "path": "request.parameters"
+    }
+  ],
+  "response": [
+    {
+      "type": "embedding",
+      "role": "assistant",
+      "path": "response.predictions[0].imageEmbedding",
+      "meta": {
+        "dimensions": 4,
+        "preview": [
+          0.0125,
+          -0.0302,
+          0.0441,
+          0.0097
+        ]
+      }
+    },
+    {
+      "type": "embedding",
+      "role": "assistant",
+      "path": "response.predictions[1].videoEmbeddings[0]",
+      "meta": {
+        "dimensions": 4,
+        "endOffsetSec": 8,
+        "preview": [
+          0.0211,
+          0.0034,
+          -0.0158,
+          0.0072
+        ],
+        "startOffsetSec": 0
+      }
+    },
+    {
+      "type": "embedding",
+      "role": "assistant",
+      "path": "response.predictions[1].videoEmbeddings[1]",
+      "meta": {
+        "dimensions": 4,
+        "endOffsetSec": 12,
+        "preview": [
+          0.0186,
+          -0.0091,
+          0.0127,
+          -0.0044
+        ],
+        "startOffsetSec": 8
+      }
+    }
+  ]
+}

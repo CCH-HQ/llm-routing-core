@@ -1,0 +1,14 @@
+--cchpboundary
+Content-Disposition: form-data; name="model"
+
+gpt-4o-transcribe
+--cchpboundary
+Content-Disposition: form-data; name="prompt"
+
+Meeting about the archive.
+--cchpboundary
+Content-Disposition: form-data; name="file"; filename="meeting.wav"
+Content-Type: audio/wav
+
+RIFF$...WAVEfmt binary
+--cchpboundary--

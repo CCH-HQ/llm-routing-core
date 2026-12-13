@@ -1,0 +1,45 @@
+{
+  "schema": "cchp.trace.v1",
+  "operation": "model3d.get",
+  "endpoint": "tripo.model3d.get",
+  "format": "tripo",
+  "coverage": "structured",
+  "request": [],
+  "response": [
+    {
+      "type": "task_status",
+      "role": "assistant",
+      "name": "succeeded",
+      "id": "1ec04ced-4b87-44f6-a296-beee80777941",
+      "path": "response.data.status",
+      "meta": {
+        "credits": 20,
+        "progress": 100,
+        "state": "succeeded",
+        "upstreamStatus": "success"
+      }
+    },
+    {
+      "type": "model3d",
+      "role": "assistant",
+      "name": "glb",
+      "mediaType": "model/gltf-binary",
+      "path": "response.data.output.pbr_model",
+      "meta": {
+        "format": "glb",
+        "source": "url",
+        "url": "https://tripo-data.rg1.data.tripo3d.com/tcli_8d9f/20261020/1ec04ced/tripo_pbr_model.glb"
+      }
+    },
+    {
+      "type": "image",
+      "role": "assistant",
+      "path": "response.data.output.rendered_image",
+      "meta": {
+        "role": "thumbnail",
+        "source": "url",
+        "url": "https://tripo-data.rg1.data.tripo3d.com/tcli_8d9f/20261020/1ec04ced/legacy.webp"
+      }
+    }
+  ]
+}

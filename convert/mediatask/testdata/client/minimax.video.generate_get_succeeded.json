@@ -1,0 +1,15 @@
+{
+  "status": 200,
+  "contentType": "application/json",
+  "body": {
+    "base_resp": {
+      "status_code": 0,
+      "status_msg": "success"
+    },
+    "file_id": "cchp_01JAKQ9V4G8E2N6X5W7Y3Z1T0R",
+    "status": "Success",
+    "task_id": "cchp_01JAKQ9V4G8E2N6X5W7Y3Z1T0R",
+    "video_height": 720,
+    "video_width": 1280
+  }
+}

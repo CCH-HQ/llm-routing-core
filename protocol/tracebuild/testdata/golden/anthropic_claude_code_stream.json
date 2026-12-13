@@ -1,0 +1,717 @@
+{
+  "schema": "cchp.trace.v1",
+  "operation": "conversation.anthropic_messages.create",
+  "endpoint": "anthropic.conversation.anthropic_messages.create",
+  "format": "anthropic",
+  "coverage": "full",
+  "model": "claude-mock-1",
+  "stopReason": "tool_use",
+  "usage": {
+    "inputTokens": 23012,
+    "outputTokens": 187,
+    "totalTokens": 23199,
+    "cacheReadTokens": 20000,
+    "cacheWriteTokens": 3000
+  },
+  "request": [
+    {
+      "type": "parameters",
+      "path": "request",
+      "meta": {
+        "context_management": {
+          "edits": [
+            {
+              "keep": {
+                "type": "thinking_turns",
+                "value": 2
+              },
+              "type": "clear_thinking_20251015"
+            },
+            {
+              "trigger": {
+                "type": "input_tokens",
+                "value": 100000
+              },
+              "type": "clear_tool_uses_20250919"
+            },
+            {
+              "type": "compact_20260112"
+            }
+          ]
+        },
+        "future_top_level_field": {
+          "nested": {
+            "keep": true,
+            "list": [
+              1,
+              2.5,
+              "three"
+            ]
+          }
+        },
+        "max_tokens": 32000,
+        "metadata": {
+          "user_id": "{\"device_id\":\"e2e0000000000000000000000000000000000000000000000000000000000000\",\"account_uuid\":\"\",\"session_id\":\"0b6f3a52-1178-4c1e-9d3e-e2ec0de00001\"}"
+        },
+        "model": "claude-mock-1",
+        "output_config": {
+          "effort": "high",
+          "format": {
+            "schema": {
+              "additionalProperties": false,
+              "properties": {
+                "summary": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "summary"
+              ],
+              "type": "object"
+            },
+            "type": "json_schema"
+          },
+          "task_budget": {
+            "total": 200000,
+            "type": "tokens"
+          }
+        },
+        "safeguards": {
+          "auto_mode": {
+            "enabled": true,
+            "future_option": {
+              "level": 2
+            }
+          }
+        },
+        "service_tier": "auto",
+        "speed": "fast",
+        "stop_sequences": [
+          "\u003c/done\u003e"
+        ],
+        "stream": true,
+        "temperature": 1,
+        "thinking": {
+          "block_binding": {
+            "prefix_mismatch_behavior": "drop_block"
+          },
+          "type": "adaptive"
+        },
+        "tool_choice": {
+          "type": "auto"
+        }
+      }
+    },
+    {
+      "type": "system",
+      "role": "system",
+      "text": "x-anthropic-billing-header: cc_version=2.1.290.e2e; cc_entrypoint=cli; cch=00000;",
+      "path": "request.system[0]"
+    },
+    {
+      "type": "system",
+      "role": "system",
+      "text": "You are Claude Code, Anthropic's official CLI for Claude.",
+      "path": "request.system[1]",
+      "meta": {
+        "cacheControl": {
+          "type": "ephemeral",
+          "ttl": "1h"
+        }
+      }
+    },
+    {
+      "type": "system",
+      "role": "system",
+      "text": "You are an interactive agent that helps users with software engineering tasks.\n\u003cenv\u003e\nWorking directory: /repo\nIs directory a git repo: Yes\nPlatform: linux\n\u003c/env\u003e",
+      "path": "request.system[2]",
+      "meta": {
+        "cacheControl": {
+          "type": "ephemeral",
+          "ttl": "1h"
+        }
+      }
+    },
+    {
+      "type": "tool_definition",
+      "text": "Executes a given bash command and returns its output.",
+      "name": "Bash",
+      "input": {
+        "type": "object",
+        "properties": {
+          "command": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "timeout": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "command"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "output": {
+        "name": "Bash",
+        "description": "Executes a given bash command and returns its output.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "command": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            },
+            "timeout": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "command"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "strict": true
+      },
+      "path": "request.tools[0]"
+    },
+    {
+      "type": "tool_definition",
+      "text": "Reads a file from the local filesystem.",
+      "name": "Read",
+      "input": {
+        "type": "object",
+        "properties": {
+          "file_path": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "file_path"
+        ]
+      },
+      "output": {
+        "name": "Read",
+        "description": "Reads a file from the local filesystem.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "file_path": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "file_path"
+          ]
+        },
+        "cache_control": {
+          "type": "ephemeral",
+          "ttl": "1h"
+        }
+      },
+      "path": "request.tools[1]",
+      "meta": {
+        "cacheControl": {
+          "type": "ephemeral",
+          "ttl": "1h"
+        }
+      }
+    },
+    {
+      "type": "tool_definition",
+      "text": "Create a GitHub issue.",
+      "name": "mcp__github__create_issue",
+      "input": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title"
+        ]
+      },
+      "output": {
+        "name": "mcp__github__create_issue",
+        "description": "Create a GitHub issue.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "title"
+          ]
+        },
+        "defer_loading": true
+      },
+      "path": "request.tools[2]"
+    },
+    {
+      "type": "tool_definition",
+      "text": "Delete a git branch.",
+      "name": "delete_branch",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "output": {
+        "name": "delete_branch",
+        "description": "Delete a git branch.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            }
+          }
+        },
+        "defer_loading": true
+      },
+      "path": "request.tools[3]"
+    },
+    {
+      "type": "tool_definition",
+      "name": "tool_search_tool_regex",
+      "output": {
+        "type": "tool_search_tool_regex_20251119",
+        "name": "tool_search_tool_regex"
+      },
+      "path": "request.tools[4]",
+      "meta": {
+        "toolType": "tool_search_tool_regex_20251119"
+      }
+    },
+    {
+      "type": "tool_definition",
+      "name": "advisor",
+      "output": {
+        "type": "advisor_20260301",
+        "name": "advisor",
+        "model": "claude-opus-5-5"
+      },
+      "path": "request.tools[5]",
+      "meta": {
+        "toolType": "advisor_20260301"
+      }
+    },
+    {
+      "type": "user_input",
+      "role": "user",
+      "text": "\u003csystem-reminder\u003e\nAs you answer the user's questions, you can use the following context:\n# claudeMd\nRun go test before committing.\n\u003c/system-reminder\u003e",
+      "path": "request.messages[0].content[0]"
+    },
+    {
+      "type": "user_input",
+      "role": "user",
+      "text": "Fix the failing test in \u003cfile\u003epkg/auth/token.go\u003c/file\u003e; the handler renders \u003cscript\u003ealert(\"x\")\u003c/script\u003e \u0026 breaks.",
+      "path": "request.messages[0].content[1]",
+      "meta": {
+        "cacheControl": {
+          "type": "ephemeral"
+        }
+      }
+    },
+    {
+      "type": "thinking",
+      "role": "assistant",
+      "encrypted": true,
+      "path": "request.messages[1].content[0]"
+    },
+    {
+      "type": "thinking",
+      "role": "assistant",
+      "redacted": true,
+      "encrypted": true,
+      "path": "request.messages[1].content[1]",
+      "meta": {
+        "dataBytes": 77
+      }
+    },
+    {
+      "type": "assistant_text",
+      "role": "assistant",
+      "text": "I'll read the file first.",
+      "path": "request.messages[1].content[2]"
+    },
+    {
+      "type": "tool_call",
+      "role": "assistant",
+      "name": "Read",
+      "id": "toolu_01E2eCompatReadFile",
+      "input": {
+        "file_path": "/repo/pkg/auth/token.go"
+      },
+      "path": "request.messages[1].content[3]"
+    },
+    {
+      "type": "tool_result",
+      "role": "user",
+      "text": "package auth\n\nfunc Token() string { return \"\u003credacted-in-fixture\u003e\" }",
+      "id": "toolu_01E2eCompatReadFile",
+      "output": [
+        {
+          "type": "text",
+          "text": "package auth\n\nfunc Token() string { return \"\u003credacted-in-fixture\u003e\" }"
+        },
+        {
+          "type": "tool_reference",
+          "tool_name": "mcp__github__create_issue"
+        }
+      ],
+      "path": "request.messages[2].content[0]"
+    },
+    {
+      "type": "message_fields",
+      "role": "system",
+      "path": "request.messages[3]",
+      "meta": {
+        "clear_at": "next_user_message"
+      }
+    },
+    {
+      "type": "system",
+      "role": "system",
+      "text": "Request every independent read in one turn.",
+      "path": "request.messages[3].content"
+    },
+    {
+      "type": "unknown",
+      "role": "system",
+      "output": {
+        "type": "tool_addition",
+        "tool": {
+          "type": "tool_reference",
+          "name": "mcp__github__create_issue"
+        }
+      },
+      "path": "request.messages[4].content[0]",
+      "meta": {
+        "partType": "tool_addition"
+      }
+    },
+    {
+      "type": "unknown",
+      "role": "system",
+      "output": {
+        "type": "tool_removal",
+        "tool": {
+          "type": "tool_reference",
+          "name": "delete_branch"
+        }
+      },
+      "path": "request.messages[4].content[1]",
+      "meta": {
+        "partType": "tool_removal"
+      }
+    },
+    {
+      "type": "unknown",
+      "role": "system",
+      "output": {
+        "type": "tool_addition",
+        "tool": {
+          "type": "tool_definition",
+          "definition": {
+            "name": "db_query",
+            "description": "Run a read-only SQL query against the analytics database.",
+            "input_schema": {
+              "type": "object",
+              "properties": {
+                "sql": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "sql"
+              ]
+            }
+          }
+        }
+      },
+      "path": "request.messages[4].content[2]",
+      "meta": {
+        "partType": "tool_addition"
+      }
+    },
+    {
+      "type": "unknown",
+      "role": "system",
+      "output": {
+        "type": "tool_addition",
+        "tool": {
+          "type": "tool_definition",
+          "definition": {
+            "type": "mcp_toolset",
+            "mcp_server_name": "github"
+          }
+        }
+      },
+      "path": "request.messages[4].content[3]",
+      "meta": {
+        "partType": "tool_addition"
+      }
+    },
+    {
+      "type": "system",
+      "role": "system",
+      "text": "Branch deletion is disabled for the rest of this session.",
+      "path": "request.messages[4].content[4]",
+      "meta": {
+        "cacheControl": {
+          "type": "ephemeral"
+        }
+      }
+    },
+    {
+      "type": "message_fields",
+      "role": "system",
+      "path": "request.messages[5]",
+      "meta": {
+        "output_config": {
+          "effort": "low"
+        }
+      }
+    },
+    {
+      "type": "unknown",
+      "role": "assistant",
+      "output": {
+        "type": "mcp_tool_listing",
+        "server_name": "github",
+        "tools": [
+          {
+            "name": "create_issue",
+            "description": "Create a GitHub issue."
+          }
+        ]
+      },
+      "path": "request.messages[6].content[0]",
+      "meta": {
+        "partType": "mcp_tool_listing"
+      }
+    },
+    {
+      "type": "thinking",
+      "role": "assistant",
+      "encrypted": true,
+      "path": "request.messages[6].content[1]"
+    },
+    {
+      "type": "tool_call",
+      "role": "assistant",
+      "name": "Bash",
+      "id": "toolu_01E2eCompatBashRun",
+      "input": {
+        "command": "go test ./pkg/auth/...",
+        "description": "Run the auth tests"
+      },
+      "path": "request.messages[6].content[2]"
+    },
+    {
+      "type": "tool_result",
+      "role": "user",
+      "text": "--- FAIL: TestToken (0.00s)\n    token_test.go:12: got \"\", want \"\u003ctoken\u003e\"",
+      "id": "toolu_01E2eCompatBashRun",
+      "output": "--- FAIL: TestToken (0.00s)\n    token_test.go:12: got \"\", want \"\u003ctoken\u003e\"",
+      "path": "request.messages[7].content[0]",
+      "meta": {
+        "cacheControl": {
+          "type": "ephemeral",
+          "ttl": "5m"
+        },
+        "isError": true
+      }
+    }
+  ],
+  "response": [
+    {
+      "type": "thinking",
+      "role": "assistant",
+      "encrypted": true,
+      "path": "merged.content[0]"
+    },
+    {
+      "type": "assistant_text",
+      "role": "assistant",
+      "text": "The token is empty; running the tests again \u003cafter\u003e the fix \u0026 checking.",
+      "path": "merged.content[1]"
+    },
+    {
+      "type": "tool_call",
+      "role": "assistant",
+      "name": "Bash",
+      "id": "toolu_01E2eCompatStreamBash",
+      "input": {
+        "command": "go test ./pkg/auth/...",
+        "timeout": 120000
+      },
+      "path": "merged.content[2]"
+    },
+    {
+      "type": "response_fields",
+      "role": "assistant",
+      "path": "merged",
+      "meta": {
+        "context_management": {
+          "applied_edits": [
+            {
+              "cleared_input_tokens": 1500,
+              "cleared_thinking_turns": 2,
+              "type": "clear_thinking_20251015"
+            },
+            {
+              "cleared_input_tokens": 4000,
+              "cleared_tool_uses": 3,
+              "type": "clear_tool_uses_20250919"
+            }
+          ]
+        },
+        "diagnostics": {
+          "cache": {
+            "future_detail": [
+              1,
+              2
+            ],
+            "prefix_hash": "e2e"
+          }
+        },
+        "id": "msg_01E2eCompatStreamFull",
+        "input_transformations": [
+          {
+            "path": "messages.1.content.0",
+            "reason": "organization_binding_mismatch",
+            "type": "thinking_dropped"
+          }
+        ],
+        "model": "claude-mock-1",
+        "safeguard_results": [
+          {
+            "future_detail": {
+              "rule": "e2e"
+            },
+            "tool_use_id": "toolu_01E2eCompatStreamBash",
+            "verdict": "allow"
+          }
+        ],
+        "stop_details": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 2000,
+            "ephemeral_5m_input_tokens": 1000
+          },
+          "cache_creation_input_tokens": 3000,
+          "cache_read_input_tokens": 20000,
+          "input_tokens": 12,
+          "output_tokens": 187,
+          "server_tool_use": {
+            "web_search_requests": 0
+          },
+          "service_tier": "standard"
+        }
+      }
+    },
+    {
+      "type": "unknown",
+      "output": {
+        "future_field": {
+          "nested": [
+            1,
+            2.50,
+            "three"
+          ]
+        },
+        "index": 2,
+        "type": "future_stream_event"
+      },
+      "path": "merged.events[15]",
+      "meta": {
+        "eventType": "future_stream_event"
+      }
+    }
+  ],
+  "providerFields": [
+    {
+      "direction": "request",
+      "wirePath": "$.context_management",
+      "mappingName": "provider.anthropic.context_management",
+      "displayName": "Context management",
+      "valueType": "object",
+      "value": {
+        "edits": [
+          {
+            "type": "clear_thinking_20251015",
+            "keep": {
+              "type": "thinking_turns",
+              "value": 2
+            }
+          },
+          {
+            "type": "clear_tool_uses_20250919",
+            "trigger": {
+              "type": "input_tokens",
+              "value": 100000
+            }
+          },
+          {
+            "type": "compact_20260112"
+          }
+        ]
+      }
+    }
+  ],
+  "unknownFields": [
+    {
+      "direction": "request",
+      "wirePath": "$.future_top_level_field",
+      "reason": "sdk_unknown",
+      "valueType": "object",
+      "value": {
+        "nested": {
+          "keep": true,
+          "list": [
+            1,
+            2.50,
+            "three"
+          ]
+        }
+      }
+    },
+    {
+      "direction": "request",
+      "wirePath": "$.safeguards",
+      "reason": "sdk_unknown",
+      "valueType": "object",
+      "value": {
+        "auto_mode": {
+          "enabled": true,
+          "future_option": {
+            "level": 2
+          }
+        }
+      }
+    },
+    {
+      "direction": "request",
+      "wirePath": "$.speed",
+      "reason": "sdk_unknown",
+      "valueType": "string",
+      "value": "fast"
+    }
+  ]
+}

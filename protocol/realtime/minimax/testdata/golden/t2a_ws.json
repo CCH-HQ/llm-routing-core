@@ -1,0 +1,446 @@
+{
+  "sources": [
+    "https://platform.minimax.io/docs/api-reference/speech-t2a-websocket"
+  ],
+  "cases": [
+    {
+      "name": "task_start",
+      "source": "https://platform.minimax.io/docs/api-reference/speech-t2a-websocket",
+      "dir": "client",
+      "init": true,
+      "frame": {
+        "event": "task_start",
+        "model": "speech-2.8-hd",
+        "voice_setting": {
+          "voice_id": "male-qn-qingse",
+          "speed": 1,
+          "vol": 1,
+          "pitch": 0,
+          "english_normalization": false
+        },
+        "audio_setting": {
+          "sample_rate": 32000,
+          "bitrate": 128000,
+          "format": "mp3",
+          "channel": 1
+        }
+      },
+      "events": [
+        {
+          "Config": {
+            "Extras": {
+              "audio_setting": {
+                "bitrate": 128000,
+                "channel": 1,
+                "format": "mp3",
+                "sample_rate": 32000
+              },
+              "voice_setting": {
+                "speed": 1,
+                "voice_id": "male-qn-qingse",
+                "vol": 1
+              }
+            },
+            "Model": "speech-2.8-hd",
+            "OutputAudioFormat": {
+              "Channels": 1,
+              "Encoding": "mp3",
+              "SampleRate": 32000
+            },
+            "OutputModalities": [
+              "audio"
+            ],
+            "SessionKind": "tts",
+            "Voice": "male-qn-qingse"
+          },
+          "Type": "session_update"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "audio_setting": {
+                  "bitrate": 128000,
+                  "channel": 1,
+                  "format": "mp3",
+                  "sample_rate": 32000
+                },
+                "event": "task_start",
+                "model": "speech-2.8-hd",
+                "voice_setting": {
+                  "english_normalization": false,
+                  "pitch": 0,
+                  "speed": 1,
+                  "voice_id": "male-qn-qingse",
+                  "vol": 1
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "task_continue",
+      "source": "https://platform.minimax.io/docs/api-reference/speech-t2a-websocket",
+      "dir": "client",
+      "frame": {
+        "event": "task_continue",
+        "text": "真正的危险不是计算机开始像人一样思考,而是人开始像计算机一样思考。"
+      },
+      "events": [
+        {
+          "Item": {
+            "Role": "user",
+            "Text": "真正的危险不是计算机开始像人一样思考,而是人开始像计算机一样思考。"
+          },
+          "Type": "conversation_item_create"
+        },
+        {
+          "Type": "response_create"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "event": "task_continue",
+                "text": "真正的危险不是计算机开始像人一样思考,而是人开始像计算机一样思考。"
+              }
+            }
+          ]
+        },
+        {
+          "event": 1,
+          "unrepresentable": true
+        }
+      ]
+    },
+    {
+      "name": "task_finish",
+      "source": "https://platform.minimax.io/docs/api-reference/speech-t2a-websocket",
+      "dir": "client",
+      "frame": {
+        "event": "task_finish"
+      },
+      "events": [
+        {
+          "Type": "activity_end"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "event": "task_finish"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "connected_success",
+      "source": "https://platform.minimax.io/docs/api-reference/speech-t2a-websocket",
+      "dir": "server",
+      "frame": {
+        "session_id": "xxxx",
+        "event": "connected_success",
+        "trace_id": "0303a2882bf18235ae7a809ae0f3cca7",
+        "base_resp": {
+          "status_code": 0,
+          "status_msg": "success"
+        }
+      },
+      "lossy": "连接问候由网关接受客户端连接时以客户端格式发出,上游的问候不转写",
+      "events": [
+        {
+          "EventID": "0303a2882bf18235ae7a809ae0f3cca7",
+          "Type": "unknown"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "unrepresentable": true
+        }
+      ],
+      "redecoded": []
+    },
+    {
+      "name": "task_started",
+      "source": "https://platform.minimax.io/docs/api-reference/speech-t2a-websocket",
+      "dir": "server",
+      "frame": {
+        "session_id": "xxxx",
+        "event": "task_started",
+        "trace_id": "0303a2882bf18235ae7a809ae0f3cca7",
+        "base_resp": {
+          "status_code": 0,
+          "status_msg": "success"
+        }
+      },
+      "events": [
+        {
+          "EventID": "0303a2882bf18235ae7a809ae0f3cca7",
+          "Type": "session_ready"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "base_resp": {
+                  "status_code": 0,
+                  "status_msg": "success"
+                },
+                "event": "task_started",
+                "session_id": "session_cchp_\u003cgenerated\u003e",
+                "trace_id": "trace_cchp_\u003cgenerated\u003e"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "task_continued chunk",
+      "source": "https://platform.minimax.io/docs/api-reference/speech-t2a-websocket",
+      "dir": "server",
+      "frame": {
+        "data": {
+          "audio": "000102030405060708090a0b0c0d0e0f"
+        },
+        "event": "task_continued",
+        "is_final": false,
+        "session_id": "301871346491491",
+        "trace_id": "04ee3794e2c9e4a6d5f99e77742f06fd",
+        "base_resp": {
+          "status_code": 0,
+          "status_msg": ""
+        }
+      },
+      "events": [
+        {
+          "Audio": "AAECAwQFBgcICQoLDA0ODw==",
+          "AudioFormat": {
+            "Channels": 1,
+            "Encoding": "mp3",
+            "SampleRate": 32000
+          },
+          "EventID": "04ee3794e2c9e4a6d5f99e77742f06fd",
+          "Type": "audio_delta"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "base_resp": {
+                  "status_code": 0,
+                  "status_msg": "success"
+                },
+                "data": {
+                  "audio": "000102030405060708090a0b0c0d0e0f"
+                },
+                "event": "task_continued",
+                "is_final": false,
+                "session_id": "session_cchp_\u003cgenerated\u003e",
+                "trace_id": "trace_cchp_\u003cgenerated\u003e"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "task_continued final",
+      "source": "https://platform.minimax.io/docs/api-reference/speech-t2a-websocket",
+      "dir": "server",
+      "frame": {
+        "data": {
+          "audio": "0f0e0d0c0b0a09080706050403020100"
+        },
+        "extra_info": {
+          "audio_channel": 1,
+          "audio_format": "mp3",
+          "audio_length": 9914,
+          "audio_sample_rate": 32000,
+          "audio_size": 157869,
+          "bitrate": 128000,
+          "invisible_character_ratio": 0,
+          "usage_characters": 158,
+          "word_count": 158
+        },
+        "is_final": true,
+        "session_id": "301871346491491",
+        "trace_id": "04ee3794e2c9e4a6d5f99e77742f06fd",
+        "base_resp": {
+          "status_code": 0,
+          "status_msg": "success"
+        }
+      },
+      "events": [
+        {
+          "Audio": "Dw4NDAsKCQgHBgUEAwIBAA==",
+          "AudioFormat": {
+            "Channels": 1,
+            "Encoding": "mp3",
+            "SampleRate": 32000
+          },
+          "EventID": "04ee3794e2c9e4a6d5f99e77742f06fd",
+          "Type": "audio_delta"
+        },
+        {
+          "EventID": "04ee3794e2c9e4a6d5f99e77742f06fd",
+          "HasUsage": true,
+          "Status": "completed",
+          "Type": "response_done",
+          "Usage": {
+            "AudioOutputMillis": 9914,
+            "SpeechInputChars": 158
+          }
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "base_resp": {
+                  "status_code": 0,
+                  "status_msg": "success"
+                },
+                "data": {
+                  "audio": "0f0e0d0c0b0a09080706050403020100"
+                },
+                "event": "task_continued",
+                "is_final": false,
+                "session_id": "session_cchp_\u003cgenerated\u003e",
+                "trace_id": "trace_cchp_\u003cgenerated\u003e"
+              }
+            }
+          ]
+        },
+        {
+          "event": 1,
+          "frames": [
+            {
+              "frame": {
+                "base_resp": {
+                  "status_code": 0,
+                  "status_msg": "success"
+                },
+                "data": {
+                  "audio": ""
+                },
+                "event": "task_continued",
+                "extra_info": {
+                  "audio_channel": 1,
+                  "audio_format": "mp3",
+                  "audio_length": 9914,
+                  "audio_sample_rate": 32000,
+                  "usage_characters": 158
+                },
+                "is_final": true,
+                "session_id": "session_cchp_\u003cgenerated\u003e",
+                "trace_id": "trace_cchp_\u003cgenerated\u003e"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "task_finished",
+      "source": "https://platform.minimax.io/docs/api-reference/speech-t2a-websocket",
+      "dir": "server",
+      "frame": {
+        "session_id": "xxxx",
+        "event": "task_finished",
+        "trace_id": "0303a2882bf18235ae7a809ae0f3cca7",
+        "base_resp": {
+          "status_code": 0,
+          "status_msg": "success"
+        }
+      },
+      "events": [
+        {
+          "EventID": "0303a2882bf18235ae7a809ae0f3cca7",
+          "Type": "session_closed"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "base_resp": {
+                  "status_code": 0,
+                  "status_msg": "success"
+                },
+                "event": "task_finished",
+                "session_id": "session_cchp_\u003cgenerated\u003e",
+                "trace_id": "trace_cchp_\u003cgenerated\u003e"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "task_failed",
+      "source": "https://platform.minimax.io/docs/api-reference/speech-t2a-websocket",
+      "dir": "server",
+      "frame": {
+        "session_id": "xxxx",
+        "event": "task_failed",
+        "trace_id": "0303a2882bf18235ae7a809ae0f3cca7",
+        "base_resp": {
+          "status_code": 1004,
+          "status_msg": "authentication failed"
+        }
+      },
+      "events": [
+        {
+          "ErrorCode": "1004",
+          "ErrorMessage": "authentication failed",
+          "EventID": "0303a2882bf18235ae7a809ae0f3cca7",
+          "Fatal": true,
+          "Type": "error"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "base_resp": {
+                  "status_code": 1004,
+                  "status_msg": "authentication failed"
+                },
+                "event": "task_failed",
+                "session_id": "session_cchp_\u003cgenerated\u003e",
+                "trace_id": "trace_cchp_\u003cgenerated\u003e"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

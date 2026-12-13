@@ -1,0 +1,47 @@
+{
+  "schema": "cchp.trace.v1",
+  "operation": "evaluation.create",
+  "endpoint": "typesafe.evaluation.create",
+  "format": "typesafe",
+  "coverage": "structured",
+  "model": "jev-latest",
+  "request": [
+    {
+      "type": "parameters",
+      "path": "request",
+      "meta": {
+        "model": "jev-latest"
+      }
+    },
+    {
+      "type": "evaluation_question",
+      "role": "user",
+      "text": "Is this message spam?",
+      "name": "spam",
+      "path": "request.questions.spam",
+      "meta": {
+        "questionType": "noul"
+      }
+    }
+  ],
+  "response": [
+    {
+      "type": "error",
+      "text": "body.state: Field required",
+      "output": [
+        {
+          "loc": [
+            "body",
+            "state"
+          ],
+          "msg": "Field required",
+          "type": "missing"
+        }
+      ],
+      "path": "response.detail",
+      "meta": {
+        "status": 422
+      }
+    }
+  ]
+}

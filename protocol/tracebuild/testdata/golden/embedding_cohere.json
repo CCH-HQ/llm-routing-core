@@ -1,0 +1,113 @@
+{
+  "schema": "cchp.trace.v1",
+  "operation": "embedding.create",
+  "endpoint": "cohere.embedding.create",
+  "format": "cohere",
+  "coverage": "structured",
+  "model": "embed-v4.0",
+  "usage": {
+    "inputTokens": 1035,
+    "outputTokens": 0,
+    "totalTokens": 1035
+  },
+  "request": [
+    {
+      "type": "parameters",
+      "path": "request",
+      "meta": {
+        "embedding_types": [
+          "float",
+          "int8"
+        ],
+        "input_type": "search_document",
+        "model": "embed-v4.0",
+        "output_dimension": 256
+      }
+    },
+    {
+      "type": "user_input",
+      "role": "user",
+      "text": "A cat on a sofa",
+      "path": "request.inputs[0].content[0]"
+    },
+    {
+      "type": "image",
+      "role": "user",
+      "mediaType": "image/png",
+      "path": "request.inputs[0].content[1]",
+      "meta": {
+        "base64Bytes": 12,
+        "mediaType": "image/png",
+        "source": "data_url"
+      }
+    },
+    {
+      "type": "user_input",
+      "role": "user",
+      "text": "A dog in the park",
+      "path": "request.inputs[1].content[0]"
+    }
+  ],
+  "response": [
+    {
+      "type": "embedding",
+      "role": "assistant",
+      "path": "response.embeddings.float[0]",
+      "meta": {
+        "dimensions": 4,
+        "preview": [
+          0.0123,
+          -0.0456,
+          0.0789,
+          0.0234
+        ],
+        "valueType": "float"
+      }
+    },
+    {
+      "type": "embedding",
+      "role": "assistant",
+      "path": "response.embeddings.float[1]",
+      "meta": {
+        "dimensions": 4,
+        "preview": [
+          0.0567,
+          -0.0891,
+          0.0345,
+          -0.0678
+        ],
+        "valueType": "float"
+      }
+    },
+    {
+      "type": "embedding",
+      "role": "assistant",
+      "path": "response.embeddings.int8[0]",
+      "meta": {
+        "dimensions": 4,
+        "preview": [
+          12,
+          -46,
+          79,
+          23
+        ],
+        "valueType": "int8"
+      }
+    },
+    {
+      "type": "embedding",
+      "role": "assistant",
+      "path": "response.embeddings.int8[1]",
+      "meta": {
+        "dimensions": 4,
+        "preview": [
+          57,
+          -89,
+          35,
+          -68
+        ],
+        "valueType": "int8"
+      }
+    }
+  ]
+}

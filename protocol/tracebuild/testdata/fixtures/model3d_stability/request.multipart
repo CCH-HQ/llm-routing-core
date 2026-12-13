@@ -1,0 +1,14 @@
+--cchpboundary
+Content-Disposition: form-data; name="texture_resolution"
+
+1024
+--cchpboundary
+Content-Disposition: form-data; name="foreground_ratio"
+
+0.85
+--cchpboundary
+Content-Disposition: form-data; name="image"; filename="chair.png"
+Content-Type: image/png
+
+PNG binary
+--cchpboundary--

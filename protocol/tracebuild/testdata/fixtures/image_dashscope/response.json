@@ -1,0 +1,1 @@
+{"output":{"choices":[{"finish_reason":"stop","message":{"role":"assistant","content":[{"image":"https://dashscope-result.oss-cn-beijing.aliyuncs.com/1.png?Expires=1760086400"},{"image":"https://dashscope-result.oss-cn-beijing.aliyuncs.com/2.png?Expires=1760086400"}]}}]},"usage":{"width":1024,"height":1024,"image_count":2},"request_id":"1b9a9e6c-7a0f-9f5e-a4c4-0f7a1d6b2c3d"}

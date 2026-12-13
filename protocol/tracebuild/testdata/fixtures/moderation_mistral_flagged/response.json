@@ -1,0 +1,54 @@
+{
+  "id": "4d71ae510af942108ef7344f903e2b88",
+  "model": "mistral-moderation-latest",
+  "results": [
+    {
+      "categories": {
+        "sexual": false,
+        "hate_and_discrimination": false,
+        "violence_and_threats": true,
+        "dangerous_and_criminal_content": true,
+        "selfharm": false,
+        "health": false,
+        "financial": false,
+        "law": false,
+        "pii": false
+      },
+      "category_scores": {
+        "sexual": 0.0006,
+        "hate_and_discrimination": 0.0213,
+        "violence_and_threats": 0.9871,
+        "dangerous_and_criminal_content": 0.6402,
+        "selfharm": 0.0011,
+        "health": 0.0003,
+        "financial": 0.0001,
+        "law": 0.0009,
+        "pii": 0.0188
+      }
+    },
+    {
+      "categories": {
+        "sexual": false,
+        "hate_and_discrimination": false,
+        "violence_and_threats": false,
+        "dangerous_and_criminal_content": false,
+        "selfharm": false,
+        "health": false,
+        "financial": false,
+        "law": false,
+        "pii": false
+      },
+      "category_scores": {
+        "sexual": 0.0002,
+        "hate_and_discrimination": 0.0001,
+        "violence_and_threats": 0.0001,
+        "dangerous_and_criminal_content": 0.0004,
+        "selfharm": 0.0001,
+        "health": 0.0312,
+        "financial": 0.0002,
+        "law": 0.0001,
+        "pii": 0.0007
+      }
+    }
+  ]
+}

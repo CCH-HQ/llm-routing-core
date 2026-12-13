@@ -1,0 +1,347 @@
+{
+  "schema": "cchp.trace.v1",
+  "operation": "realtime.session.connect",
+  "endpoint": "dashscope.realtime.session.connect~inference",
+  "format": "dashscope_inference",
+  "coverage": "timeline",
+  "model": "fun-asr-realtime",
+  "request": [
+    {
+      "type": "user_input",
+      "role": "user",
+      "text": "好，我知道了。",
+      "path": "frames[4]",
+      "meta": {
+        "source": "input_transcript"
+      }
+    },
+    {
+      "type": "user_input",
+      "role": "user",
+      "text": "谢谢。",
+      "path": "frames[7]",
+      "meta": {
+        "source": "input_transcript"
+      }
+    }
+  ],
+  "response": [],
+  "events": [
+    {
+      "index": 0,
+      "at": "2026-10-05T10:00:00Z",
+      "direction": "client",
+      "type": "session_update",
+      "text": "fun-asr-realtime",
+      "size": 261,
+      "path": "frames[0]",
+      "data": {
+        "event": {
+          "Config": {
+            "Extras": {
+              "parameters": {
+                "format": "pcm",
+                "sample_rate": 16000
+              }
+            },
+            "InputAudioFormat": {
+              "Channels": 1,
+              "Encoding": "pcm16",
+              "SampleRate": 16000
+            },
+            "Model": "fun-asr-realtime",
+            "OutputModalities": [
+              "text"
+            ],
+            "SessionKind": "transcription"
+          },
+          "Type": "session_update"
+        },
+        "wire": {
+          "header": {
+            "action": "run-task",
+            "task_id": "2bf83b9a-baeb-4fda-8d9a-0000000000a1",
+            "streaming": "duplex"
+          },
+          "payload": {
+            "task_group": "audio",
+            "task": "asr",
+            "function": "recognition",
+            "model": "fun-asr-realtime",
+            "parameters": {
+              "format": "pcm",
+              "sample_rate": 16000
+            },
+            "input": {}
+          }
+        },
+        "wireType": "run-task"
+      }
+    },
+    {
+      "index": 1,
+      "at": "2026-10-05T10:00:00.2Z",
+      "direction": "server",
+      "type": "session_ready",
+      "size": 113,
+      "path": "frames[1]",
+      "data": {
+        "event": {
+          "EventID": "2bf83b9a-baeb-4fda-8d9a-0000000000a1",
+          "Type": "session_ready"
+        },
+        "wire": {
+          "header": {
+            "task_id": "2bf83b9a-baeb-4fda-8d9a-0000000000a1",
+            "event": "task-started",
+            "attributes": {}
+          },
+          "payload": {}
+        },
+        "wireType": "task-started"
+      }
+    },
+    {
+      "index": 2,
+      "at": "2026-10-05T10:00:00.3Z",
+      "direction": "client",
+      "type": "input_audio_append",
+      "text": "3200 bytes pcm16 16000 Hz",
+      "binary": true,
+      "size": 3200,
+      "path": "frames[2]",
+      "data": {
+        "audio": [
+          {
+            "offset": 0,
+            "length": 3200,
+            "encoding": "pcm16",
+            "sampleRate": 16000,
+            "channels": 1
+          }
+        ]
+      }
+    },
+    {
+      "index": 3,
+      "at": "2026-10-05T10:00:00.4Z",
+      "direction": "client",
+      "type": "input_audio_append",
+      "text": "3200 bytes pcm16 16000 Hz",
+      "binary": true,
+      "size": 3200,
+      "path": "frames[3]",
+      "data": {
+        "audio": [
+          {
+            "offset": 3200,
+            "length": 3200,
+            "encoding": "pcm16",
+            "sampleRate": 16000,
+            "channels": 1
+          }
+        ]
+      }
+    },
+    {
+      "index": 4,
+      "at": "2026-10-05T10:00:01Z",
+      "direction": "server",
+      "type": "input_transcript_delta",
+      "text": "好，我知道",
+      "size": 419,
+      "path": "frames[4]",
+      "data": {
+        "event": {
+          "Delta": "好，我知道",
+          "EventID": "2bf83b9a-baeb-4fda-8d9a-0000000000a1",
+          "StartMillis": 170,
+          "Text": "好，我知道",
+          "Type": "input_transcript_delta"
+        },
+        "wire": {
+          "header": {
+            "task_id": "2bf83b9a-baeb-4fda-8d9a-0000000000a1",
+            "event": "result-generated",
+            "attributes": {}
+          },
+          "payload": {
+            "output": {
+              "sentence": {
+                "begin_time": 170,
+                "end_time": null,
+                "text": "好，我知道",
+                "words": [
+                  {
+                    "begin_time": 170,
+                    "end_time": 295,
+                    "text": "好",
+                    "punctuation": "，"
+                  },
+                  {
+                    "begin_time": 295,
+                    "end_time": 503,
+                    "text": "我",
+                    "punctuation": ""
+                  },
+                  {
+                    "begin_time": 503,
+                    "end_time": 711,
+                    "text": "知道",
+                    "punctuation": ""
+                  }
+                ]
+              }
+            },
+            "usage": null
+          }
+        },
+        "wireType": "result-generated"
+      }
+    },
+    {
+      "index": 5,
+      "at": "2026-10-05T10:00:01.5Z",
+      "direction": "server",
+      "type": "input_transcript_done",
+      "text": "好，我知道了。",
+      "size": 257,
+      "path": "frames[5]",
+      "data": {
+        "event": {
+          "EndMillis": 920,
+          "EventID": "2bf83b9a-baeb-4fda-8d9a-0000000000a1",
+          "HasUsage": true,
+          "StartMillis": 170,
+          "Text": "好，我知道了。",
+          "Type": "input_transcript_done",
+          "Usage": {
+            "AudioInputMillis": 3000
+          }
+        },
+        "usage": {
+          "AudioInputMillis": 3000
+        },
+        "wire": {
+          "header": {
+            "task_id": "2bf83b9a-baeb-4fda-8d9a-0000000000a1",
+            "event": "result-generated",
+            "attributes": {}
+          },
+          "payload": {
+            "output": {
+              "sentence": {
+                "begin_time": 170,
+                "end_time": 920,
+                "text": "好，我知道了。",
+                "sentence_end": true,
+                "words": []
+              }
+            },
+            "usage": {
+              "duration": 3
+            }
+          }
+        },
+        "wireType": "result-generated"
+      }
+    },
+    {
+      "index": 6,
+      "at": "2026-10-05T10:00:02Z",
+      "direction": "client",
+      "type": "activity_end",
+      "size": 128,
+      "path": "frames[6]",
+      "data": {
+        "event": {
+          "Type": "activity_end"
+        },
+        "wire": {
+          "header": {
+            "action": "finish-task",
+            "task_id": "2bf83b9a-baeb-4fda-8d9a-0000000000a1",
+            "streaming": "duplex"
+          },
+          "payload": {
+            "input": {}
+          }
+        },
+        "wireType": "finish-task"
+      }
+    },
+    {
+      "index": 7,
+      "at": "2026-10-05T10:00:02.5Z",
+      "direction": "server",
+      "type": "input_transcript_done",
+      "text": "谢谢。",
+      "size": 247,
+      "path": "frames[7]",
+      "data": {
+        "event": {
+          "EndMillis": 2100,
+          "EventID": "2bf83b9a-baeb-4fda-8d9a-0000000000a1",
+          "HasUsage": true,
+          "StartMillis": 1000,
+          "Text": "谢谢。",
+          "Type": "input_transcript_done",
+          "Usage": {
+            "AudioInputMillis": 2000
+          }
+        },
+        "usage": {
+          "AudioInputMillis": 2000
+        },
+        "wire": {
+          "header": {
+            "task_id": "2bf83b9a-baeb-4fda-8d9a-0000000000a1",
+            "event": "result-generated",
+            "attributes": {}
+          },
+          "payload": {
+            "output": {
+              "sentence": {
+                "begin_time": 1000,
+                "end_time": 2100,
+                "text": "谢谢。",
+                "sentence_end": true,
+                "words": []
+              }
+            },
+            "usage": {
+              "duration": 2
+            }
+          }
+        },
+        "wireType": "result-generated"
+      }
+    },
+    {
+      "index": 8,
+      "at": "2026-10-05T10:00:03Z",
+      "direction": "server",
+      "type": "session_closed",
+      "size": 138,
+      "path": "frames[8]",
+      "data": {
+        "event": {
+          "EventID": "2bf83b9a-baeb-4fda-8d9a-0000000000a1",
+          "Type": "session_closed"
+        },
+        "wire": {
+          "header": {
+            "task_id": "2bf83b9a-baeb-4fda-8d9a-0000000000a1",
+            "event": "task-finished",
+            "attributes": {}
+          },
+          "payload": {
+            "output": {},
+            "usage": null
+          }
+        },
+        "wireType": "task-finished"
+      }
+    }
+  ]
+}

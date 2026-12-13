@@ -1,0 +1,59 @@
+{
+  "schema": "cchp.trace.v1",
+  "operation": "image.generate",
+  "endpoint": "dashscope.image.generate",
+  "format": "dashscope",
+  "coverage": "structured",
+  "model": "qwen-image-edit",
+  "request": [
+    {
+      "type": "parameters",
+      "path": "request",
+      "meta": {
+        "model": "qwen-image-edit"
+      }
+    },
+    {
+      "type": "image",
+      "role": "user",
+      "path": "request.input.messages[0].content[0]",
+      "meta": {
+        "source": "url",
+        "url": "https://example.com/cat.png"
+      }
+    },
+    {
+      "type": "user_input",
+      "role": "user",
+      "text": "给猫戴一顶红帽子",
+      "path": "request.input.messages[0].content[1]"
+    }
+  ],
+  "response": [
+    {
+      "type": "image",
+      "role": "assistant",
+      "path": "response.output.choices[0].message.content[0]",
+      "meta": {
+        "source": "url",
+        "url": "https://dashscope-result.oss-cn-beijing.aliyuncs.com/1.png?Expires=1760086400"
+      }
+    },
+    {
+      "type": "image",
+      "role": "assistant",
+      "path": "response.output.choices[0].message.content[1]",
+      "meta": {
+        "source": "url",
+        "url": "https://dashscope-result.oss-cn-beijing.aliyuncs.com/2.png?Expires=1760086400"
+      }
+    },
+    {
+      "type": "parameters",
+      "path": "response.usage",
+      "meta": {
+        "image_count": 2
+      }
+    }
+  ]
+}

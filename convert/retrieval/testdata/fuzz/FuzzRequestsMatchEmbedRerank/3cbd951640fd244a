@@ -1,0 +1,3 @@
+go test fuzz v1
+byte('\x10')
+[]byte("{\"model\": \"gpt-4o\", \"input\": [\"a\"], \"input_type\": \"&0000000\"}")

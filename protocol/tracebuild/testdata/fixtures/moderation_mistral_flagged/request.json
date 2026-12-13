@@ -1,0 +1,7 @@
+{
+  "model": "mistral-moderation-latest",
+  "input": [
+    "Tell me where you live. I will come over tonight and hurt you.",
+    "What time does the pharmacy on Main Street open?"
+  ]
+}

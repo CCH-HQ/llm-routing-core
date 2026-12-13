@@ -1,0 +1,1155 @@
+[
+  {
+    "id": "reasoning_fallback.reasoning_budget_tokens.conversation.anthropic_messages.create",
+    "source_field": "reasoning.budget_tokens",
+    "target_sdk": "anthropic",
+    "target_request_format": "Anthropic Messages",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.anthropic_messages.create",
+    "profile_ids": [
+      "anthropic.adaptive_effort",
+      "anthropic.legacy_budget",
+      "openai.default",
+      "google.default"
+    ],
+    "fallback_order": [
+      "exact_native_field",
+      "budget_to_effort",
+      "effort_to_budget",
+      "effort_to_thinking_level",
+      "drop_with_warn"
+    ],
+    "warning_reasons": [
+      "reasoning_mapping_missing_profile",
+      "reasoning_budget_clamped",
+      "reasoning_capability_gap"
+    ]
+  },
+  {
+    "id": "reasoning_fallback.reasoning_budget_tokens.conversation.chat_completions.create",
+    "source_field": "reasoning.budget_tokens",
+    "target_sdk": "openai",
+    "target_request_format": "OpenAI Chat Completions",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.chat_completions.create",
+    "profile_ids": [
+      "openai.default",
+      "anthropic.adaptive_effort",
+      "anthropic.legacy_budget",
+      "google.default"
+    ],
+    "fallback_order": [
+      "exact_native_field",
+      "budget_to_effort",
+      "effort_to_budget",
+      "effort_to_thinking_level",
+      "drop_with_warn"
+    ],
+    "warning_reasons": [
+      "reasoning_mapping_missing_profile",
+      "reasoning_budget_clamped",
+      "reasoning_capability_gap"
+    ]
+  },
+  {
+    "id": "reasoning_fallback.reasoning_budget_tokens.conversation.gemini_generate_content.create",
+    "source_field": "reasoning.budget_tokens",
+    "target_sdk": "google",
+    "target_request_format": "Google Gemini",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.gemini_generate_content.create",
+    "profile_ids": [
+      "google.default",
+      "openai.default",
+      "anthropic.adaptive_effort",
+      "anthropic.legacy_budget"
+    ],
+    "fallback_order": [
+      "exact_native_field",
+      "budget_to_effort",
+      "effort_to_budget",
+      "effort_to_thinking_level",
+      "drop_with_warn"
+    ],
+    "warning_reasons": [
+      "reasoning_mapping_missing_profile",
+      "reasoning_budget_clamped",
+      "reasoning_capability_gap"
+    ]
+  },
+  {
+    "id": "reasoning_fallback.reasoning_budget_tokens.conversation.responses.create",
+    "source_field": "reasoning.budget_tokens",
+    "target_sdk": "openai",
+    "target_request_format": "OpenAI Responses",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.responses.create",
+    "profile_ids": [
+      "openai.default",
+      "anthropic.adaptive_effort",
+      "anthropic.legacy_budget",
+      "google.default"
+    ],
+    "fallback_order": [
+      "exact_native_field",
+      "budget_to_effort",
+      "effort_to_budget",
+      "effort_to_thinking_level",
+      "drop_with_warn"
+    ],
+    "warning_reasons": [
+      "reasoning_mapping_missing_profile",
+      "reasoning_budget_clamped",
+      "reasoning_capability_gap"
+    ]
+  },
+  {
+    "id": "reasoning_fallback.reasoning_effort.conversation.anthropic_messages.create",
+    "source_field": "reasoning.effort",
+    "target_sdk": "anthropic",
+    "target_request_format": "Anthropic Messages",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.anthropic_messages.create",
+    "profile_ids": [
+      "anthropic.adaptive_effort",
+      "anthropic.legacy_budget",
+      "openai.default",
+      "google.default"
+    ],
+    "fallback_order": [
+      "exact_native_field",
+      "budget_to_effort",
+      "effort_to_budget",
+      "effort_to_thinking_level",
+      "drop_with_warn"
+    ],
+    "warning_reasons": [
+      "reasoning_mapping_missing_profile",
+      "reasoning_budget_clamped",
+      "reasoning_capability_gap"
+    ]
+  },
+  {
+    "id": "reasoning_fallback.reasoning_effort.conversation.chat_completions.create",
+    "source_field": "reasoning.effort",
+    "target_sdk": "openai",
+    "target_request_format": "OpenAI Chat Completions",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.chat_completions.create",
+    "profile_ids": [
+      "openai.default",
+      "anthropic.adaptive_effort",
+      "anthropic.legacy_budget",
+      "google.default"
+    ],
+    "fallback_order": [
+      "exact_native_field",
+      "budget_to_effort",
+      "effort_to_budget",
+      "effort_to_thinking_level",
+      "drop_with_warn"
+    ],
+    "warning_reasons": [
+      "reasoning_mapping_missing_profile",
+      "reasoning_budget_clamped",
+      "reasoning_capability_gap"
+    ]
+  },
+  {
+    "id": "reasoning_fallback.reasoning_effort.conversation.gemini_generate_content.create",
+    "source_field": "reasoning.effort",
+    "target_sdk": "google",
+    "target_request_format": "Google Gemini",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.gemini_generate_content.create",
+    "profile_ids": [
+      "google.default",
+      "openai.default",
+      "anthropic.adaptive_effort",
+      "anthropic.legacy_budget"
+    ],
+    "fallback_order": [
+      "exact_native_field",
+      "budget_to_effort",
+      "effort_to_budget",
+      "effort_to_thinking_level",
+      "drop_with_warn"
+    ],
+    "warning_reasons": [
+      "reasoning_mapping_missing_profile",
+      "reasoning_budget_clamped",
+      "reasoning_capability_gap"
+    ]
+  },
+  {
+    "id": "reasoning_fallback.reasoning_effort.conversation.responses.create",
+    "source_field": "reasoning.effort",
+    "target_sdk": "openai",
+    "target_request_format": "OpenAI Responses",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.responses.create",
+    "profile_ids": [
+      "openai.default",
+      "anthropic.adaptive_effort",
+      "anthropic.legacy_budget",
+      "google.default"
+    ],
+    "fallback_order": [
+      "exact_native_field",
+      "budget_to_effort",
+      "effort_to_budget",
+      "effort_to_thinking_level",
+      "drop_with_warn"
+    ],
+    "warning_reasons": [
+      "reasoning_mapping_missing_profile",
+      "reasoning_budget_clamped",
+      "reasoning_capability_gap"
+    ]
+  },
+  {
+    "id": "reasoning_fallback.reasoning_enabled.conversation.anthropic_messages.create",
+    "source_field": "reasoning.enabled",
+    "target_sdk": "anthropic",
+    "target_request_format": "Anthropic Messages",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.anthropic_messages.create",
+    "profile_ids": [
+      "anthropic.adaptive_effort",
+      "anthropic.legacy_budget",
+      "openai.default",
+      "google.default"
+    ],
+    "fallback_order": [
+      "exact_native_field",
+      "budget_to_effort",
+      "effort_to_budget",
+      "effort_to_thinking_level",
+      "drop_with_warn"
+    ],
+    "warning_reasons": [
+      "reasoning_mapping_missing_profile",
+      "reasoning_budget_clamped",
+      "reasoning_capability_gap"
+    ]
+  },
+  {
+    "id": "reasoning_fallback.reasoning_enabled.conversation.chat_completions.create",
+    "source_field": "reasoning.enabled",
+    "target_sdk": "openai",
+    "target_request_format": "OpenAI Chat Completions",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.chat_completions.create",
+    "profile_ids": [
+      "openai.default",
+      "anthropic.adaptive_effort",
+      "anthropic.legacy_budget",
+      "google.default"
+    ],
+    "fallback_order": [
+      "exact_native_field",
+      "enabled_to_effort",
+      "budget_to_effort",
+      "effort_to_budget",
+      "effort_to_thinking_level",
+      "drop_with_warn"
+    ],
+    "warning_reasons": [
+      "reasoning_mapping_missing_profile",
+      "reasoning_budget_clamped",
+      "reasoning_capability_gap"
+    ]
+  },
+  {
+    "id": "reasoning_fallback.reasoning_enabled.conversation.gemini_generate_content.create",
+    "source_field": "reasoning.enabled",
+    "target_sdk": "google",
+    "target_request_format": "Google Gemini",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.gemini_generate_content.create",
+    "profile_ids": [
+      "google.default",
+      "openai.default",
+      "anthropic.adaptive_effort",
+      "anthropic.legacy_budget"
+    ],
+    "fallback_order": [
+      "exact_native_field",
+      "enabled_to_effort",
+      "budget_to_effort",
+      "effort_to_budget",
+      "effort_to_thinking_level",
+      "drop_with_warn"
+    ],
+    "warning_reasons": [
+      "reasoning_mapping_missing_profile",
+      "reasoning_budget_clamped",
+      "reasoning_capability_gap"
+    ]
+  },
+  {
+    "id": "reasoning_fallback.reasoning_enabled.conversation.responses.create",
+    "source_field": "reasoning.enabled",
+    "target_sdk": "openai",
+    "target_request_format": "OpenAI Responses",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.responses.create",
+    "profile_ids": [
+      "openai.default",
+      "anthropic.adaptive_effort",
+      "anthropic.legacy_budget",
+      "google.default"
+    ],
+    "fallback_order": [
+      "exact_native_field",
+      "enabled_to_effort",
+      "budget_to_effort",
+      "effort_to_budget",
+      "effort_to_thinking_level",
+      "drop_with_warn"
+    ],
+    "warning_reasons": [
+      "reasoning_mapping_missing_profile",
+      "reasoning_budget_clamped",
+      "reasoning_capability_gap"
+    ]
+  },
+  {
+    "id": "reasoning_fallback.reasoning_thinking_level.conversation.anthropic_messages.create",
+    "source_field": "reasoning.thinking_level",
+    "target_sdk": "anthropic",
+    "target_request_format": "Anthropic Messages",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.anthropic_messages.create",
+    "profile_ids": [
+      "anthropic.adaptive_effort",
+      "anthropic.legacy_budget",
+      "openai.default",
+      "google.default"
+    ],
+    "fallback_order": [
+      "exact_native_field",
+      "budget_to_effort",
+      "effort_to_budget",
+      "effort_to_thinking_level",
+      "drop_with_warn"
+    ],
+    "warning_reasons": [
+      "reasoning_mapping_missing_profile",
+      "reasoning_budget_clamped",
+      "reasoning_capability_gap"
+    ]
+  },
+  {
+    "id": "reasoning_fallback.reasoning_thinking_level.conversation.chat_completions.create",
+    "source_field": "reasoning.thinking_level",
+    "target_sdk": "openai",
+    "target_request_format": "OpenAI Chat Completions",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.chat_completions.create",
+    "profile_ids": [
+      "openai.default",
+      "anthropic.adaptive_effort",
+      "anthropic.legacy_budget",
+      "google.default"
+    ],
+    "fallback_order": [
+      "exact_native_field",
+      "budget_to_effort",
+      "effort_to_budget",
+      "effort_to_thinking_level",
+      "drop_with_warn"
+    ],
+    "warning_reasons": [
+      "reasoning_mapping_missing_profile",
+      "reasoning_budget_clamped",
+      "reasoning_capability_gap"
+    ]
+  },
+  {
+    "id": "reasoning_fallback.reasoning_thinking_level.conversation.gemini_generate_content.create",
+    "source_field": "reasoning.thinking_level",
+    "target_sdk": "google",
+    "target_request_format": "Google Gemini",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.gemini_generate_content.create",
+    "profile_ids": [
+      "google.default",
+      "openai.default",
+      "anthropic.adaptive_effort",
+      "anthropic.legacy_budget"
+    ],
+    "fallback_order": [
+      "exact_native_field",
+      "budget_to_effort",
+      "effort_to_budget",
+      "effort_to_thinking_level",
+      "drop_with_warn"
+    ],
+    "warning_reasons": [
+      "reasoning_mapping_missing_profile",
+      "reasoning_budget_clamped",
+      "reasoning_capability_gap"
+    ]
+  },
+  {
+    "id": "reasoning_fallback.reasoning_thinking_level.conversation.responses.create",
+    "source_field": "reasoning.thinking_level",
+    "target_sdk": "openai",
+    "target_request_format": "OpenAI Responses",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.responses.create",
+    "profile_ids": [
+      "openai.default",
+      "anthropic.adaptive_effort",
+      "anthropic.legacy_budget",
+      "google.default"
+    ],
+    "fallback_order": [
+      "exact_native_field",
+      "budget_to_effort",
+      "effort_to_budget",
+      "effort_to_thinking_level",
+      "drop_with_warn"
+    ],
+    "warning_reasons": [
+      "reasoning_mapping_missing_profile",
+      "reasoning_budget_clamped",
+      "reasoning_capability_gap"
+    ]
+  },
+  {
+    "id": "reasoning_fallback.reasoning_budget_tokens.conversation.interactions.create",
+    "source_field": "reasoning.budget_tokens",
+    "target_sdk": "google",
+    "target_request_format": "Google Interactions",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.interactions.create",
+    "profile_ids": [
+      "google.default",
+      "openai.default",
+      "anthropic.adaptive_effort",
+      "anthropic.legacy_budget"
+    ],
+    "fallback_order": [
+      "exact_native_field",
+      "budget_to_effort",
+      "effort_to_budget",
+      "effort_to_thinking_level",
+      "drop_with_warn"
+    ],
+    "warning_reasons": [
+      "reasoning_mapping_missing_profile",
+      "reasoning_budget_clamped",
+      "reasoning_capability_gap"
+    ]
+  },
+  {
+    "id": "reasoning_fallback.reasoning_effort.conversation.interactions.create",
+    "source_field": "reasoning.effort",
+    "target_sdk": "google",
+    "target_request_format": "Google Interactions",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.interactions.create",
+    "profile_ids": [
+      "google.default",
+      "openai.default",
+      "anthropic.adaptive_effort",
+      "anthropic.legacy_budget"
+    ],
+    "fallback_order": [
+      "exact_native_field",
+      "budget_to_effort",
+      "effort_to_budget",
+      "effort_to_thinking_level",
+      "drop_with_warn"
+    ],
+    "warning_reasons": [
+      "reasoning_mapping_missing_profile",
+      "reasoning_budget_clamped",
+      "reasoning_capability_gap"
+    ]
+  },
+  {
+    "id": "reasoning_fallback.reasoning_enabled.conversation.interactions.create",
+    "source_field": "reasoning.enabled",
+    "target_sdk": "google",
+    "target_request_format": "Google Interactions",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.interactions.create",
+    "profile_ids": [
+      "google.default",
+      "openai.default",
+      "anthropic.adaptive_effort",
+      "anthropic.legacy_budget"
+    ],
+    "fallback_order": [
+      "exact_native_field",
+      "enabled_to_effort",
+      "budget_to_effort",
+      "effort_to_budget",
+      "effort_to_thinking_level",
+      "drop_with_warn"
+    ],
+    "warning_reasons": [
+      "reasoning_mapping_missing_profile",
+      "reasoning_budget_clamped",
+      "reasoning_capability_gap"
+    ]
+  },
+  {
+    "id": "reasoning_fallback.reasoning_thinking_level.conversation.interactions.create",
+    "source_field": "reasoning.thinking_level",
+    "target_sdk": "google",
+    "target_request_format": "Google Interactions",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.interactions.create",
+    "profile_ids": [
+      "google.default",
+      "openai.default",
+      "anthropic.adaptive_effort",
+      "anthropic.legacy_budget"
+    ],
+    "fallback_order": [
+      "exact_native_field",
+      "budget_to_effort",
+      "effort_to_budget",
+      "effort_to_thinking_level",
+      "drop_with_warn"
+    ],
+    "warning_reasons": [
+      "reasoning_mapping_missing_profile",
+      "reasoning_budget_clamped",
+      "reasoning_capability_gap"
+    ]
+  },
+  {
+    "id": "reasoning_fallback.reasoning_budget_tokens.conversation.converse.create",
+    "source_field": "reasoning.budget_tokens",
+    "target_sdk": "amazon_bedrock",
+    "target_request_format": "Bedrock Converse",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.converse.create",
+    "profile_ids": [
+      "anthropic.adaptive_effort",
+      "anthropic.legacy_budget",
+      "openai.default",
+      "google.default"
+    ],
+    "fallback_order": [
+      "exact_native_field",
+      "budget_to_effort",
+      "effort_to_budget",
+      "effort_to_thinking_level",
+      "drop_with_warn"
+    ],
+    "warning_reasons": [
+      "reasoning_mapping_missing_profile",
+      "reasoning_budget_clamped",
+      "reasoning_capability_gap"
+    ]
+  },
+  {
+    "id": "reasoning_fallback.reasoning_effort.conversation.converse.create",
+    "source_field": "reasoning.effort",
+    "target_sdk": "amazon_bedrock",
+    "target_request_format": "Bedrock Converse",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.converse.create",
+    "profile_ids": [
+      "anthropic.adaptive_effort",
+      "anthropic.legacy_budget",
+      "openai.default",
+      "google.default"
+    ],
+    "fallback_order": [
+      "exact_native_field",
+      "budget_to_effort",
+      "effort_to_budget",
+      "effort_to_thinking_level",
+      "drop_with_warn"
+    ],
+    "warning_reasons": [
+      "reasoning_mapping_missing_profile",
+      "reasoning_budget_clamped",
+      "reasoning_capability_gap"
+    ]
+  },
+  {
+    "id": "reasoning_fallback.reasoning_enabled.conversation.converse.create",
+    "source_field": "reasoning.enabled",
+    "target_sdk": "amazon_bedrock",
+    "target_request_format": "Bedrock Converse",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.converse.create",
+    "profile_ids": [
+      "anthropic.adaptive_effort",
+      "anthropic.legacy_budget",
+      "openai.default",
+      "google.default"
+    ],
+    "fallback_order": [
+      "exact_native_field",
+      "budget_to_effort",
+      "effort_to_budget",
+      "effort_to_thinking_level",
+      "drop_with_warn"
+    ],
+    "warning_reasons": [
+      "reasoning_mapping_missing_profile",
+      "reasoning_budget_clamped",
+      "reasoning_capability_gap"
+    ]
+  },
+  {
+    "id": "reasoning_fallback.reasoning_thinking_level.conversation.converse.create",
+    "source_field": "reasoning.thinking_level",
+    "target_sdk": "amazon_bedrock",
+    "target_request_format": "Bedrock Converse",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.converse.create",
+    "profile_ids": [
+      "anthropic.adaptive_effort",
+      "anthropic.legacy_budget",
+      "openai.default",
+      "google.default"
+    ],
+    "fallback_order": [
+      "exact_native_field",
+      "budget_to_effort",
+      "effort_to_budget",
+      "effort_to_thinking_level",
+      "drop_with_warn"
+    ],
+    "warning_reasons": [
+      "reasoning_mapping_missing_profile",
+      "reasoning_budget_clamped",
+      "reasoning_capability_gap"
+    ]
+  },
+  {
+    "id": "reasoning_fallback.reasoning_budget_tokens.dashscope.conversation.chat_completions.create",
+    "source_field": "reasoning.budget_tokens",
+    "target_sdk": "dashscope",
+    "target_request_format": "DashScope Generation",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.chat_completions.create",
+    "profile_ids": [
+      "openai.default",
+      "anthropic.adaptive_effort",
+      "anthropic.legacy_budget",
+      "google.default"
+    ],
+    "fallback_order": [
+      "exact_native_field",
+      "budget_to_effort",
+      "effort_to_budget",
+      "effort_to_thinking_level",
+      "drop_with_warn"
+    ],
+    "warning_reasons": [
+      "reasoning_mapping_missing_profile",
+      "reasoning_budget_clamped",
+      "reasoning_capability_gap"
+    ]
+  },
+  {
+    "id": "reasoning_fallback.reasoning_effort.dashscope.conversation.chat_completions.create",
+    "source_field": "reasoning.effort",
+    "target_sdk": "dashscope",
+    "target_request_format": "DashScope Generation",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.chat_completions.create",
+    "profile_ids": [
+      "openai.default",
+      "anthropic.adaptive_effort",
+      "anthropic.legacy_budget",
+      "google.default"
+    ],
+    "fallback_order": [
+      "exact_native_field",
+      "budget_to_effort",
+      "effort_to_budget",
+      "effort_to_thinking_level",
+      "drop_with_warn"
+    ],
+    "warning_reasons": [
+      "reasoning_mapping_missing_profile",
+      "reasoning_budget_clamped",
+      "reasoning_capability_gap"
+    ]
+  },
+  {
+    "id": "reasoning_fallback.reasoning_enabled.dashscope.conversation.chat_completions.create",
+    "source_field": "reasoning.enabled",
+    "target_sdk": "dashscope",
+    "target_request_format": "DashScope Generation",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.chat_completions.create",
+    "profile_ids": [
+      "openai.default",
+      "anthropic.adaptive_effort",
+      "anthropic.legacy_budget",
+      "google.default"
+    ],
+    "fallback_order": [
+      "exact_native_field",
+      "enabled_to_effort",
+      "budget_to_effort",
+      "effort_to_budget",
+      "effort_to_thinking_level",
+      "drop_with_warn"
+    ],
+    "warning_reasons": [
+      "reasoning_mapping_missing_profile",
+      "reasoning_budget_clamped",
+      "reasoning_capability_gap"
+    ]
+  },
+  {
+    "id": "reasoning_fallback.reasoning_thinking_level.dashscope.conversation.chat_completions.create",
+    "source_field": "reasoning.thinking_level",
+    "target_sdk": "dashscope",
+    "target_request_format": "DashScope Generation",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.chat_completions.create",
+    "profile_ids": [
+      "openai.default",
+      "anthropic.adaptive_effort",
+      "anthropic.legacy_budget",
+      "google.default"
+    ],
+    "fallback_order": [
+      "exact_native_field",
+      "budget_to_effort",
+      "effort_to_budget",
+      "effort_to_thinking_level",
+      "drop_with_warn"
+    ],
+    "warning_reasons": [
+      "reasoning_mapping_missing_profile",
+      "reasoning_budget_clamped",
+      "reasoning_capability_gap"
+    ]
+  },
+  {
+    "id": "reasoning_fallback.reasoning_budget_tokens.hunyuan.conversation.chat_completions.create",
+    "source_field": "reasoning.budget_tokens",
+    "target_sdk": "hunyuan",
+    "target_request_format": "Hunyuan Chat",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.chat_completions.create",
+    "profile_ids": [
+      "openai.default",
+      "anthropic.adaptive_effort",
+      "anthropic.legacy_budget",
+      "google.default"
+    ],
+    "fallback_order": [
+      "exact_native_field",
+      "budget_to_effort",
+      "effort_to_budget",
+      "effort_to_thinking_level",
+      "drop_with_warn"
+    ],
+    "warning_reasons": [
+      "reasoning_mapping_missing_profile",
+      "reasoning_budget_clamped",
+      "reasoning_capability_gap"
+    ]
+  },
+  {
+    "id": "reasoning_fallback.reasoning_effort.hunyuan.conversation.chat_completions.create",
+    "source_field": "reasoning.effort",
+    "target_sdk": "hunyuan",
+    "target_request_format": "Hunyuan Chat",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.chat_completions.create",
+    "profile_ids": [
+      "openai.default",
+      "anthropic.adaptive_effort",
+      "anthropic.legacy_budget",
+      "google.default"
+    ],
+    "fallback_order": [
+      "exact_native_field",
+      "budget_to_effort",
+      "effort_to_budget",
+      "effort_to_thinking_level",
+      "drop_with_warn"
+    ],
+    "warning_reasons": [
+      "reasoning_mapping_missing_profile",
+      "reasoning_budget_clamped",
+      "reasoning_capability_gap"
+    ]
+  },
+  {
+    "id": "reasoning_fallback.reasoning_enabled.hunyuan.conversation.chat_completions.create",
+    "source_field": "reasoning.enabled",
+    "target_sdk": "hunyuan",
+    "target_request_format": "Hunyuan Chat",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.chat_completions.create",
+    "profile_ids": [
+      "openai.default",
+      "anthropic.adaptive_effort",
+      "anthropic.legacy_budget",
+      "google.default"
+    ],
+    "fallback_order": [
+      "exact_native_field",
+      "enabled_to_effort",
+      "budget_to_effort",
+      "effort_to_budget",
+      "effort_to_thinking_level",
+      "drop_with_warn"
+    ],
+    "warning_reasons": [
+      "reasoning_mapping_missing_profile",
+      "reasoning_budget_clamped",
+      "reasoning_capability_gap"
+    ]
+  },
+  {
+    "id": "reasoning_fallback.reasoning_thinking_level.hunyuan.conversation.chat_completions.create",
+    "source_field": "reasoning.thinking_level",
+    "target_sdk": "hunyuan",
+    "target_request_format": "Hunyuan Chat",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.chat_completions.create",
+    "profile_ids": [
+      "openai.default",
+      "anthropic.adaptive_effort",
+      "anthropic.legacy_budget",
+      "google.default"
+    ],
+    "fallback_order": [
+      "exact_native_field",
+      "budget_to_effort",
+      "effort_to_budget",
+      "effort_to_thinking_level",
+      "drop_with_warn"
+    ],
+    "warning_reasons": [
+      "reasoning_mapping_missing_profile",
+      "reasoning_budget_clamped",
+      "reasoning_capability_gap"
+    ]
+  },
+  {
+    "id": "reasoning_fallback.reasoning_budget_tokens.mistral.conversation.chat_completions.create",
+    "source_field": "reasoning.budget_tokens",
+    "target_sdk": "mistral",
+    "target_request_format": "Mistral Chat",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.chat_completions.create",
+    "profile_ids": [
+      "openai.default",
+      "anthropic.adaptive_effort",
+      "anthropic.legacy_budget",
+      "google.default"
+    ],
+    "fallback_order": [
+      "exact_native_field",
+      "budget_to_effort",
+      "effort_to_budget",
+      "effort_to_thinking_level",
+      "drop_with_warn"
+    ],
+    "warning_reasons": [
+      "reasoning_mapping_missing_profile",
+      "reasoning_budget_clamped",
+      "reasoning_capability_gap"
+    ]
+  },
+  {
+    "id": "reasoning_fallback.reasoning_effort.mistral.conversation.chat_completions.create",
+    "source_field": "reasoning.effort",
+    "target_sdk": "mistral",
+    "target_request_format": "Mistral Chat",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.chat_completions.create",
+    "profile_ids": [
+      "openai.default",
+      "anthropic.adaptive_effort",
+      "anthropic.legacy_budget",
+      "google.default"
+    ],
+    "fallback_order": [
+      "exact_native_field",
+      "budget_to_effort",
+      "effort_to_budget",
+      "effort_to_thinking_level",
+      "drop_with_warn"
+    ],
+    "warning_reasons": [
+      "reasoning_mapping_missing_profile",
+      "reasoning_budget_clamped",
+      "reasoning_capability_gap"
+    ]
+  },
+  {
+    "id": "reasoning_fallback.reasoning_enabled.mistral.conversation.chat_completions.create",
+    "source_field": "reasoning.enabled",
+    "target_sdk": "mistral",
+    "target_request_format": "Mistral Chat",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.chat_completions.create",
+    "profile_ids": [
+      "openai.default",
+      "anthropic.adaptive_effort",
+      "anthropic.legacy_budget",
+      "google.default"
+    ],
+    "fallback_order": [
+      "exact_native_field",
+      "enabled_to_effort",
+      "budget_to_effort",
+      "effort_to_budget",
+      "effort_to_thinking_level",
+      "drop_with_warn"
+    ],
+    "warning_reasons": [
+      "reasoning_mapping_missing_profile",
+      "reasoning_budget_clamped",
+      "reasoning_capability_gap"
+    ]
+  },
+  {
+    "id": "reasoning_fallback.reasoning_thinking_level.mistral.conversation.chat_completions.create",
+    "source_field": "reasoning.thinking_level",
+    "target_sdk": "mistral",
+    "target_request_format": "Mistral Chat",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.chat_completions.create",
+    "profile_ids": [
+      "openai.default",
+      "anthropic.adaptive_effort",
+      "anthropic.legacy_budget",
+      "google.default"
+    ],
+    "fallback_order": [
+      "exact_native_field",
+      "budget_to_effort",
+      "effort_to_budget",
+      "effort_to_thinking_level",
+      "drop_with_warn"
+    ],
+    "warning_reasons": [
+      "reasoning_mapping_missing_profile",
+      "reasoning_budget_clamped",
+      "reasoning_capability_gap"
+    ]
+  },
+  {
+    "id": "reasoning_fallback.reasoning_budget_tokens.cohere.conversation.cohere_chat.create",
+    "source_field": "reasoning.budget_tokens",
+    "target_sdk": "cohere",
+    "target_request_format": "Cohere Chat",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.cohere_chat.create",
+    "profile_ids": [
+      "openai.default",
+      "anthropic.adaptive_effort",
+      "anthropic.legacy_budget",
+      "google.default"
+    ],
+    "fallback_order": [
+      "exact_native_field",
+      "budget_to_effort",
+      "effort_to_budget",
+      "effort_to_thinking_level",
+      "drop_with_warn"
+    ],
+    "warning_reasons": [
+      "reasoning_mapping_missing_profile",
+      "reasoning_budget_clamped",
+      "reasoning_capability_gap"
+    ]
+  },
+  {
+    "id": "reasoning_fallback.reasoning_effort.cohere.conversation.cohere_chat.create",
+    "source_field": "reasoning.effort",
+    "target_sdk": "cohere",
+    "target_request_format": "Cohere Chat",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.cohere_chat.create",
+    "profile_ids": [
+      "openai.default",
+      "anthropic.adaptive_effort",
+      "anthropic.legacy_budget",
+      "google.default"
+    ],
+    "fallback_order": [
+      "exact_native_field",
+      "budget_to_effort",
+      "effort_to_budget",
+      "effort_to_thinking_level",
+      "drop_with_warn"
+    ],
+    "warning_reasons": [
+      "reasoning_mapping_missing_profile",
+      "reasoning_budget_clamped",
+      "reasoning_capability_gap"
+    ]
+  },
+  {
+    "id": "reasoning_fallback.reasoning_enabled.cohere.conversation.cohere_chat.create",
+    "source_field": "reasoning.enabled",
+    "target_sdk": "cohere",
+    "target_request_format": "Cohere Chat",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.cohere_chat.create",
+    "profile_ids": [
+      "openai.default",
+      "anthropic.adaptive_effort",
+      "anthropic.legacy_budget",
+      "google.default"
+    ],
+    "fallback_order": [
+      "exact_native_field",
+      "enabled_to_effort",
+      "budget_to_effort",
+      "effort_to_budget",
+      "effort_to_thinking_level",
+      "drop_with_warn"
+    ],
+    "warning_reasons": [
+      "reasoning_mapping_missing_profile",
+      "reasoning_budget_clamped",
+      "reasoning_capability_gap"
+    ]
+  },
+  {
+    "id": "reasoning_fallback.reasoning_thinking_level.cohere.conversation.cohere_chat.create",
+    "source_field": "reasoning.thinking_level",
+    "target_sdk": "cohere",
+    "target_request_format": "Cohere Chat",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.cohere_chat.create",
+    "profile_ids": [
+      "openai.default",
+      "anthropic.adaptive_effort",
+      "anthropic.legacy_budget",
+      "google.default"
+    ],
+    "fallback_order": [
+      "exact_native_field",
+      "budget_to_effort",
+      "effort_to_budget",
+      "effort_to_thinking_level",
+      "drop_with_warn"
+    ],
+    "warning_reasons": [
+      "reasoning_mapping_missing_profile",
+      "reasoning_budget_clamped",
+      "reasoning_capability_gap"
+    ]
+  },
+  {
+    "id": "reasoning_fallback.reasoning_budget_tokens.ollama.conversation.ollama_chat.create",
+    "source_field": "reasoning.budget_tokens",
+    "target_sdk": "ollama",
+    "target_request_format": "Ollama Chat",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.ollama_chat.create",
+    "profile_ids": [
+      "openai.default",
+      "anthropic.adaptive_effort",
+      "anthropic.legacy_budget",
+      "google.default"
+    ],
+    "fallback_order": [
+      "exact_native_field",
+      "budget_to_effort",
+      "effort_to_budget",
+      "effort_to_thinking_level",
+      "drop_with_warn"
+    ],
+    "warning_reasons": [
+      "reasoning_mapping_missing_profile",
+      "reasoning_budget_clamped",
+      "reasoning_capability_gap"
+    ]
+  },
+  {
+    "id": "reasoning_fallback.reasoning_effort.ollama.conversation.ollama_chat.create",
+    "source_field": "reasoning.effort",
+    "target_sdk": "ollama",
+    "target_request_format": "Ollama Chat",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.ollama_chat.create",
+    "profile_ids": [
+      "openai.default",
+      "anthropic.adaptive_effort",
+      "anthropic.legacy_budget",
+      "google.default"
+    ],
+    "fallback_order": [
+      "exact_native_field",
+      "budget_to_effort",
+      "effort_to_budget",
+      "effort_to_thinking_level",
+      "drop_with_warn"
+    ],
+    "warning_reasons": [
+      "reasoning_mapping_missing_profile",
+      "reasoning_budget_clamped",
+      "reasoning_capability_gap"
+    ]
+  },
+  {
+    "id": "reasoning_fallback.reasoning_enabled.ollama.conversation.ollama_chat.create",
+    "source_field": "reasoning.enabled",
+    "target_sdk": "ollama",
+    "target_request_format": "Ollama Chat",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.ollama_chat.create",
+    "profile_ids": [
+      "openai.default",
+      "anthropic.adaptive_effort",
+      "anthropic.legacy_budget",
+      "google.default"
+    ],
+    "fallback_order": [
+      "exact_native_field",
+      "enabled_to_effort",
+      "budget_to_effort",
+      "effort_to_budget",
+      "effort_to_thinking_level",
+      "drop_with_warn"
+    ],
+    "warning_reasons": [
+      "reasoning_mapping_missing_profile",
+      "reasoning_budget_clamped",
+      "reasoning_capability_gap"
+    ]
+  },
+  {
+    "id": "reasoning_fallback.reasoning_thinking_level.ollama.conversation.ollama_chat.create",
+    "source_field": "reasoning.thinking_level",
+    "target_sdk": "ollama",
+    "target_request_format": "Ollama Chat",
+    "target_endpoint_type": "conversation",
+    "target_operation_id": "conversation.ollama_chat.create",
+    "profile_ids": [
+      "openai.default",
+      "anthropic.adaptive_effort",
+      "anthropic.legacy_budget",
+      "google.default"
+    ],
+    "fallback_order": [
+      "exact_native_field",
+      "budget_to_effort",
+      "effort_to_budget",
+      "effort_to_thinking_level",
+      "drop_with_warn"
+    ],
+    "warning_reasons": [
+      "reasoning_mapping_missing_profile",
+      "reasoning_budget_clamped",
+      "reasoning_capability_gap"
+    ]
+  }
+]

@@ -1,0 +1,4 @@
+go test fuzz v1
+byte('\x1d')
+byte('\x00')
+[]byte("event: image_generation.completed\ndata: {\"type\":\"0\"}\n")

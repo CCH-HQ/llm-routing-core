@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": 400,
+    "message": "Invalid value at 'input[0].content[1].mime_type': image/heic is not supported.",
+    "status": "INVALID_ARGUMENT"
+  }
+}

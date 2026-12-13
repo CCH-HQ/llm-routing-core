@@ -1,0 +1,38 @@
+{
+  "prompt1": "CCHP-RECORD inter00000000001 TURN-1",
+  "prompt2": "CCHP-RECORD inter00000000001 TURN-2",
+  "exchanges": [
+    {
+      "endpointId": "google.conversation.interactions.create",
+      "method": "POST",
+      "path": "/v1beta/interactions",
+      "headers": [
+        {"name": "X-Goog-Api-Key", "value": "AIzaSyDummyKey1234567890123456789012345"},
+        {"name": "Content-Type", "value": "application/json"},
+        {"name": "X-Goog-Api-Client", "value": "google-interactions-sdk/0.5.0"}
+      ],
+      "body": "{\"model\":\"gemini-2.5-pro\",\"system_instruction\":\"Be exact.\",\"input\":[{\"type\":\"user_input\",\"content\":[{\"type\":\"text\",\"text\":\"CCHP-RECORD inter00000000001 TURN-1\"}]}]}",
+      "response": {
+        "statusCode": 200,
+        "contentType": "text/event-stream",
+        "frames": "event: interaction.created\ndata: {\"event_type\":\"interaction.created\",\"interaction\":{\"id\":\"inter_001\",\"status\":\"in_progress\"}}\n\nevent: step.start\ndata: {\"event_type\":\"step.start\",\"index\":0,\"step\":{\"type\":\"thought\"}}\n\nevent: step.delta\ndata: {\"event_type\":\"step.delta\",\"index\":0,\"delta\":{\"type\":\"thought_summary\",\"content\":{\"text\":\"Analyzing turn 1\"}}}\n\nevent: step.delta\ndata: {\"event_type\":\"step.delta\",\"index\":0,\"delta\":{\"type\":\"thought_signature\",\"signature\":\"sig_inter_001\"}}\n\nevent: step.start\ndata: {\"event_type\":\"step.start\",\"index\":1,\"step\":{\"type\":\"model_output\"}}\n\nevent: step.delta\ndata: {\"event_type\":\"step.delta\",\"index\":1,\"delta\":{\"type\":\"text\",\"text\":\"CCHP-REPLY inter00000000001 TURN-1\"}}\n\nevent: interaction.completed\ndata: {\"event_type\":\"interaction.completed\",\"interaction\":{\"id\":\"inter_001\",\"status\":\"completed\"}}\n\n"
+      }
+    },
+    {
+      "endpointId": "google.conversation.interactions.create",
+      "method": "POST",
+      "path": "/v1beta/interactions",
+      "headers": [
+        {"name": "X-Goog-Api-Key", "value": "AIzaSyDummyKey1234567890123456789012345"},
+        {"name": "Content-Type", "value": "application/json"},
+        {"name": "X-Goog-Api-Client", "value": "google-interactions-sdk/0.5.0"}
+      ],
+      "body": "{\"model\":\"gemini-2.5-pro\",\"system_instruction\":\"Be exact.\",\"input\":[{\"type\":\"user_input\",\"content\":[{\"type\":\"text\",\"text\":\"CCHP-RECORD inter00000000001 TURN-1\"}]},{\"type\":\"thought\",\"summary\":[{\"type\":\"text\",\"text\":\"Analyzing turn 1\"}],\"signature\":\"sig_inter_001\"},{\"type\":\"model_output\",\"content\":[{\"type\":\"text\",\"text\":\"CCHP-REPLY inter00000000001 TURN-1\"}]},{\"type\":\"user_input\",\"content\":[{\"type\":\"text\",\"text\":\"CCHP-RECORD inter00000000001 TURN-2\"}]}]}",
+      "response": {
+        "statusCode": 200,
+        "contentType": "application/json",
+        "body": "{\"id\":\"inter_002\",\"status\":\"completed\",\"steps\":[{\"type\":\"model_output\",\"content\":[{\"type\":\"text\",\"text\":\"CCHP-REPLY inter00000000001 TURN-2\"}]}]}"
+      }
+    }
+  ]
+}

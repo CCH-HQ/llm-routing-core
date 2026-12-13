@@ -1,0 +1,1420 @@
+{
+  "sources": [
+    "https://help.aliyun.com/zh/model-studio/client-events",
+    "https://help.aliyun.com/zh/model-studio/server-events",
+    "https://www.alibabacloud.com/help/zh/model-studio/realtime",
+    "https://help.aliyun.com/zh/model-studio/qwen-asr-realtime-client-events",
+    "https://help.aliyun.com/zh/model-studio/qwen-asr-realtime-server-events"
+  ],
+  "cases": [
+    {
+      "name": "session.update Omni",
+      "source": "https://help.aliyun.com/zh/model-studio/client-events",
+      "dir": "client",
+      "init": true,
+      "frame": {
+        "event_id": "event_ToPZqeobitzUJnt3QqtWg",
+        "type": "session.update",
+        "session": {
+          "modalities": [
+            "text",
+            "audio"
+          ],
+          "voice": "Cherry",
+          "input_audio_format": "pcm",
+          "output_audio_format": "pcm",
+          "instructions": "你是一个友好的助手。",
+          "turn_detection": {
+            "type": "server_vad",
+            "threshold": 0.5,
+            "silence_duration_ms": 800
+          },
+          "input_audio_transcription": {
+            "model": "qwen3-asr-flash-realtime"
+          },
+          "temperature": 0.9,
+          "top_p": 1.0,
+          "top_k": 50,
+          "max_tokens": 16384,
+          "repetition_penalty": 1.05,
+          "presence_penalty": 0.0,
+          "seed": 1314,
+          "enable_search": false,
+          "tools": [
+            {
+              "type": "function",
+              "function": {
+                "name": "get_current_weather",
+                "parameters": {
+                  "type": "object",
+                  "properties": {
+                    "location": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "location"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      },
+      "events": [
+        {
+          "Config": {
+            "Extras": {
+              "presence_penalty": 0.0,
+              "repetition_penalty": 1.05,
+              "seed": 1314,
+              "top_k": 50,
+              "top_p": 1.0
+            },
+            "InputAudioFormat": {
+              "Channels": 1,
+              "Encoding": "pcm16",
+              "SampleRate": 16000
+            },
+            "InputTranscription": {
+              "Model": "qwen3-asr-flash-realtime"
+            },
+            "Instructions": "你是一个友好的助手。",
+            "MaxOutputTokens": 16384,
+            "OutputAudioFormat": {
+              "Channels": 1,
+              "Encoding": "pcm16",
+              "SampleRate": 24000
+            },
+            "OutputModalities": [
+              "text",
+              "audio"
+            ],
+            "Temperature": 0.9,
+            "Tools": [
+              {
+                "Name": "get_current_weather",
+                "Parameters": {
+                  "properties": {
+                    "location": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "location"
+                  ],
+                  "type": "object"
+                },
+                "Type": "function"
+              }
+            ],
+            "TurnDetection": {
+              "Mode": "server_vad",
+              "SilenceMillis": 800,
+              "Threshold": 0.5
+            },
+            "Voice": "Cherry"
+          },
+          "EventID": "event_ToPZqeobitzUJnt3QqtWg",
+          "Type": "session_update"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "type": "session.update",
+                "event_id": "event_cchp_\u003cgenerated\u003e",
+                "session": {
+                  "enable_search": false,
+                  "input_audio_format": "pcm16",
+                  "input_audio_transcription": {
+                    "model": "qwen3-asr-flash-realtime"
+                  },
+                  "instructions": "你是一个友好的助手。",
+                  "max_tokens": 16384,
+                  "modalities": [
+                    "text",
+                    "audio"
+                  ],
+                  "output_audio_format": "pcm16",
+                  "presence_penalty": 0.0,
+                  "repetition_penalty": 1.05,
+                  "seed": 1314,
+                  "temperature": 0.9,
+                  "tools": [
+                    {
+                      "type": "function",
+                      "function": {
+                        "name": "get_current_weather",
+                        "parameters": {
+                          "properties": {
+                            "location": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "location"
+                          ],
+                          "type": "object"
+                        }
+                      }
+                    }
+                  ],
+                  "top_k": 50,
+                  "top_p": 1.0,
+                  "turn_detection": {
+                    "type": "server_vad",
+                    "threshold": 0.5,
+                    "silence_duration_ms": 800
+                  },
+                  "voice": "Cherry"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "session.update Qwen-ASR",
+      "source": "https://help.aliyun.com/zh/model-studio/qwen-asr-realtime-client-events",
+      "dir": "client",
+      "frame": {
+        "event_id": "event_123",
+        "type": "session.update",
+        "session": {
+          "input_audio_format": "pcm",
+          "sample_rate": 16000,
+          "input_audio_transcription": {
+            "language": "zh"
+          },
+          "turn_detection": {
+            "type": "server_vad",
+            "threshold": 0.0,
+            "silence_duration_ms": 400
+          }
+        }
+      },
+      "events": [
+        {
+          "Config": {
+            "InputAudioFormat": {
+              "Channels": 1,
+              "Encoding": "pcm16",
+              "SampleRate": 16000
+            },
+            "InputTranscription": {
+              "Language": "zh"
+            },
+            "OutputAudioFormat": {
+              "Channels": 1,
+              "Encoding": "pcm16",
+              "SampleRate": 24000
+            },
+            "TurnDetection": {
+              "Mode": "server_vad",
+              "SilenceMillis": 400
+            }
+          },
+          "EventID": "event_123",
+          "Type": "session_update"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "type": "session.update",
+                "event_id": "event_123",
+                "session": {
+                  "input_audio_format": "pcm16",
+                  "output_audio_format": "pcm16",
+                  "input_audio_transcription": {
+                    "language": "zh"
+                  },
+                  "turn_detection": {
+                    "type": "server_vad",
+                    "silence_duration_ms": 400
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "input_audio_buffer.append",
+      "source": "https://help.aliyun.com/zh/model-studio/client-events",
+      "dir": "client",
+      "frame": {
+        "event_id": "event_A1",
+        "type": "input_audio_buffer.append",
+        "audio": "AAECAwQF"
+      },
+      "events": [
+        {
+          "Audio": "AAECAwQF",
+          "EventID": "event_A1",
+          "Type": "input_audio_append"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "type": "input_audio_buffer.append",
+                "event_id": "event_A1",
+                "audio": "AAECAwQF"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "input_audio_buffer.commit",
+      "source": "https://help.aliyun.com/zh/model-studio/client-events",
+      "dir": "client",
+      "frame": {
+        "event_id": "event_A2",
+        "type": "input_audio_buffer.commit"
+      },
+      "events": [
+        {
+          "EventID": "event_A2",
+          "Type": "input_audio_commit"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "type": "input_audio_buffer.commit",
+                "event_id": "event_A2"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "input_image_buffer.append",
+      "source": "https://help.aliyun.com/zh/model-studio/client-events",
+      "dir": "client",
+      "frame": {
+        "event_id": "event_A3",
+        "type": "input_image_buffer.append",
+        "image": "/9j/4AAQSkZJRg=="
+      },
+      "events": [
+        {
+          "EventID": "event_A3",
+          "Image": "/9j/4AAQSkZJRg==",
+          "ImageMIME": "image/jpeg",
+          "Type": "input_image_append"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "type": "input_image_buffer.append",
+                "event_id": "event_A3",
+                "image": "/9j/4AAQSkZJRg=="
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "conversation.item.create function_call_output",
+      "source": "https://help.aliyun.com/zh/model-studio/client-events",
+      "dir": "client",
+      "frame": {
+        "event_id": "event_A4",
+        "type": "conversation.item.create",
+        "item": {
+          "id": "item_fco_1",
+          "type": "function_call_output",
+          "call_id": "call_2be200f4cafe419b9530dd",
+          "output": "{\"temperature\": \"25°C\"}"
+        }
+      },
+      "events": [
+        {
+          "EventID": "event_A4",
+          "Item": {
+            "ID": "item_fco_1",
+            "Role": "user",
+            "ToolCallID": "call_2be200f4cafe419b9530dd",
+            "ToolOutput": "{\"temperature\": \"25°C\"}"
+          },
+          "Type": "conversation_item_create"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "type": "conversation.item.create",
+                "event_id": "event_A4",
+                "item": {
+                  "id": "item_fco_1",
+                  "type": "function_call_output",
+                  "call_id": "call_2be200f4cafe419b9530dd",
+                  "output": "{\"temperature\": \"25°C\"}"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "response.create",
+      "source": "https://help.aliyun.com/zh/model-studio/client-events",
+      "dir": "client",
+      "frame": {
+        "event_id": "event_A5",
+        "type": "response.create"
+      },
+      "events": [
+        {
+          "EventID": "event_A5",
+          "Type": "response_create"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "type": "response.create",
+                "event_id": "event_A5"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "response.cancel",
+      "source": "https://help.aliyun.com/zh/model-studio/client-events",
+      "dir": "client",
+      "frame": {
+        "event_id": "event_A6",
+        "type": "response.cancel"
+      },
+      "events": [
+        {
+          "EventID": "event_A6",
+          "Type": "response_cancel"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "type": "response.cancel",
+                "event_id": "event_A6"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "session.finish",
+      "source": "https://help.aliyun.com/zh/model-studio/qwen-asr-realtime-client-events",
+      "dir": "client",
+      "frame": {
+        "event_id": "event_A7",
+        "type": "session.finish"
+      },
+      "lossy": "session.finish 只在 Qwen-ASR-Realtime 与 Qwen-TTS-Realtime 会话里有(输入结束);上游一侧没有说明会话用途时按对话会话编码输入结束(提交缓冲并请求回应),转写会话写回 session.finish(TestTranscriptionTask*)",
+      "events": [
+        {
+          "EventID": "event_A7",
+          "Type": "activity_end"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "type": "input_audio_buffer.commit",
+                "event_id": "event_cchp_\u003cgenerated\u003e"
+              }
+            },
+            {
+              "frame": {
+                "type": "response.create",
+                "event_id": "event_cchp_\u003cgenerated\u003e"
+              }
+            }
+          ]
+        }
+      ],
+      "redecoded": [
+        {
+          "EventID": "event_cchp_\u003cgenerated\u003e",
+          "Type": "input_audio_commit"
+        },
+        {
+          "EventID": "event_cchp_\u003cgenerated\u003e",
+          "Type": "response_create"
+        }
+      ]
+    },
+    {
+      "name": "session.created",
+      "source": "https://help.aliyun.com/zh/model-studio/qwen-asr-realtime-server-events",
+      "dir": "server",
+      "frame": {
+        "event_id": "event_1234",
+        "type": "session.created",
+        "session": {
+          "id": "sess_001",
+          "object": "realtime.session",
+          "model": "qwen3-asr-flash-realtime",
+          "modalities": [
+            "text"
+          ],
+          "input_audio_format": "pcm16",
+          "input_audio_transcription": null,
+          "turn_detection": {
+            "type": "server_vad",
+            "threshold": 0.5,
+            "silence_duration_ms": 200
+          }
+        }
+      },
+      "events": [
+        {
+          "Config": {
+            "InputAudioFormat": {
+              "Channels": 1,
+              "Encoding": "pcm16",
+              "SampleRate": 16000
+            },
+            "Model": "qwen3-asr-flash-realtime",
+            "OutputAudioFormat": {
+              "Channels": 1,
+              "Encoding": "pcm16",
+              "SampleRate": 24000
+            },
+            "OutputModalities": [
+              "text"
+            ],
+            "TurnDetection": {
+              "Mode": "server_vad",
+              "SilenceMillis": 200,
+              "Threshold": 0.5
+            }
+          },
+          "EventID": "event_1234",
+          "Type": "session_ready"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "event_id": "event_cchp_\u003cgenerated\u003e",
+                "session": {
+                  "model": "qwen3-asr-flash-realtime",
+                  "modalities": [
+                    "text"
+                  ],
+                  "input_audio_format": "pcm16",
+                  "output_audio_format": "pcm16",
+                  "turn_detection": {
+                    "type": "server_vad",
+                    "threshold": 0.5,
+                    "silence_duration_ms": 200
+                  },
+                  "id": "sess_cchp_\u003cgenerated\u003e",
+                  "object": "realtime.session"
+                },
+                "type": "session.created"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "session.updated GA audio shape",
+      "source": "https://help.aliyun.com/zh/model-studio/server-events",
+      "dir": "server",
+      "frame": {
+        "event_id": "event_S2",
+        "type": "session.updated",
+        "session": {
+          "id": "sess_002",
+          "object": "realtime.session",
+          "model": "qwen3.5-omni-flash-realtime",
+          "modalities": [
+            "text",
+            "audio"
+          ],
+          "voice": "Tina",
+          "audio": {
+            "input": {
+              "format": {
+                "type": "pcm",
+                "sample_rate": 16000
+              }
+            },
+            "output": {
+              "format": {
+                "type": "wav",
+                "sample_rate": 24000
+              }
+            }
+          },
+          "turn_detection": {
+            "type": "server_vad",
+            "threshold": 0.5,
+            "silence_duration_ms": 800
+          }
+        }
+      },
+      "events": [
+        {
+          "Config": {
+            "InputAudioFormat": {
+              "Channels": 1,
+              "Encoding": "pcm16",
+              "SampleRate": 16000
+            },
+            "Model": "qwen3.5-omni-flash-realtime",
+            "OutputAudioFormat": {
+              "Channels": 1,
+              "Encoding": "pcm16",
+              "SampleRate": 24000
+            },
+            "OutputModalities": [
+              "text",
+              "audio"
+            ],
+            "TurnDetection": {
+              "Mode": "server_vad",
+              "SilenceMillis": 800,
+              "Threshold": 0.5
+            },
+            "Voice": "Tina"
+          },
+          "EventID": "event_S2",
+          "Type": "session_updated"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "event_id": "event_cchp_\u003cgenerated\u003e",
+                "session": {
+                  "model": "qwen3.5-omni-flash-realtime",
+                  "modalities": [
+                    "text",
+                    "audio"
+                  ],
+                  "voice": "Tina",
+                  "input_audio_format": "pcm16",
+                  "output_audio_format": "pcm16",
+                  "turn_detection": {
+                    "type": "server_vad",
+                    "threshold": 0.5,
+                    "silence_duration_ms": 800
+                  },
+                  "id": "sess_cchp_\u003cgenerated\u003e",
+                  "object": "realtime.session"
+                },
+                "type": "session.updated"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "input_audio_buffer.speech_started",
+      "source": "https://help.aliyun.com/zh/model-studio/qwen-asr-realtime-server-events",
+      "dir": "server",
+      "frame": {
+        "event_id": "event_B1lV7FPbgTv9qGxPI1tH4",
+        "type": "input_audio_buffer.speech_started",
+        "audio_start_ms": 64,
+        "item_id": "item_B1lV7jWLscp4mMV8hSs8c"
+      },
+      "events": [
+        {
+          "EventID": "event_B1lV7FPbgTv9qGxPI1tH4",
+          "ItemID": "item_B1lV7jWLscp4mMV8hSs8c",
+          "Type": "speech_started"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "event_id": "event_cchp_\u003cgenerated\u003e",
+                "item_id": "item_B1lV7jWLscp4mMV8hSs8c",
+                "type": "input_audio_buffer.speech_started"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "input_audio_buffer.speech_stopped",
+      "source": "https://help.aliyun.com/zh/model-studio/qwen-asr-realtime-server-events",
+      "dir": "server",
+      "frame": {
+        "event_id": "event_B3GGEYh2orwNIdhUagZPz",
+        "type": "input_audio_buffer.speech_stopped",
+        "audio_end_ms": 28128,
+        "item_id": "item_B1lV7jWLscp4mMV8hSs8c"
+      },
+      "events": [
+        {
+          "EventID": "event_B3GGEYh2orwNIdhUagZPz",
+          "ItemID": "item_B1lV7jWLscp4mMV8hSs8c",
+          "Type": "speech_stopped"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "event_id": "event_cchp_\u003cgenerated\u003e",
+                "item_id": "item_B1lV7jWLscp4mMV8hSs8c",
+                "type": "input_audio_buffer.speech_stopped"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "conversation.item.input_audio_transcription.text first",
+      "source": "https://help.aliyun.com/zh/model-studio/qwen-asr-realtime-server-events",
+      "dir": "server",
+      "frame": {
+        "event_id": "event_R7Pfu8QVBfP5HmpcbEFSd",
+        "type": "conversation.item.input_audio_transcription.text",
+        "item_id": "item_MpJQPNQzqVRc9aC9zMwSj",
+        "content_index": 0,
+        "language": "zh",
+        "emotion": "neutral",
+        "text": "",
+        "stash": "北京的"
+      },
+      "events": [
+        {
+          "Delta": "北京的",
+          "EventID": "event_R7Pfu8QVBfP5HmpcbEFSd",
+          "ItemID": "item_MpJQPNQzqVRc9aC9zMwSj",
+          "Text": "北京的",
+          "Type": "input_transcript_delta"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "content_index": 0,
+                "event_id": "event_cchp_\u003cgenerated\u003e",
+                "item_id": "item_MpJQPNQzqVRc9aC9zMwSj",
+                "stash": "北京的",
+                "text": "",
+                "type": "conversation.item.input_audio_transcription.delta"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "conversation.item.input_audio_transcription.text next",
+      "source": "https://help.aliyun.com/zh/model-studio/qwen-asr-realtime-server-events",
+      "dir": "server",
+      "frame": {
+        "event_id": "event_R7Pfu8QVBfP5HmpcbEFSe",
+        "type": "conversation.item.input_audio_transcription.text",
+        "item_id": "item_MpJQPNQzqVRc9aC9zMwSj",
+        "content_index": 0,
+        "language": "zh",
+        "emotion": "neutral",
+        "text": "北京的",
+        "stash": "天气"
+      },
+      "events": [
+        {
+          "Delta": "天气",
+          "EventID": "event_R7Pfu8QVBfP5HmpcbEFSe",
+          "ItemID": "item_MpJQPNQzqVRc9aC9zMwSj",
+          "Text": "北京的天气",
+          "Type": "input_transcript_delta"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "content_index": 0,
+                "event_id": "event_cchp_\u003cgenerated\u003e",
+                "item_id": "item_MpJQPNQzqVRc9aC9zMwSj",
+                "stash": "北京的天气",
+                "text": "",
+                "type": "conversation.item.input_audio_transcription.delta"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "conversation.item.input_audio_transcription.delta Omni",
+      "source": "https://help.aliyun.com/zh/model-studio/server-events",
+      "dir": "server",
+      "frame": {
+        "event_id": "event_D1",
+        "type": "conversation.item.input_audio_transcription.delta",
+        "item_id": "item_O1",
+        "content_index": 0,
+        "text": "",
+        "stash": "今天天气怎么样？",
+        "language": "zh",
+        "emotion": "neutral",
+        "obfuscation": "ABEXGYmxdmc97u"
+      },
+      "events": [
+        {
+          "Delta": "今天天气怎么样？",
+          "EventID": "event_D1",
+          "ItemID": "item_O1",
+          "Text": "今天天气怎么样？",
+          "Type": "input_transcript_delta"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "content_index": 0,
+                "event_id": "event_cchp_\u003cgenerated\u003e",
+                "item_id": "item_O1",
+                "stash": "今天天气怎么样？",
+                "text": "",
+                "type": "conversation.item.input_audio_transcription.delta"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "conversation.item.input_audio_transcription.completed",
+      "source": "https://help.aliyun.com/zh/model-studio/qwen-asr-realtime-server-events",
+      "dir": "server",
+      "frame": {
+        "event_id": "event_B3GGEjPT2sLzjBM74W6kB",
+        "type": "conversation.item.input_audio_transcription.completed",
+        "item_id": "item_B3GGC53jGOuIFcjZkmEQ9",
+        "content_index": 0,
+        "language": "zh",
+        "emotion": "neutral",
+        "transcript": "今天天气怎么样"
+      },
+      "events": [
+        {
+          "EventID": "event_B3GGEjPT2sLzjBM74W6kB",
+          "ItemID": "item_B3GGC53jGOuIFcjZkmEQ9",
+          "Text": "今天天气怎么样",
+          "Type": "input_transcript_done"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "content_index": 0,
+                "event_id": "event_cchp_\u003cgenerated\u003e",
+                "item_id": "item_B3GGC53jGOuIFcjZkmEQ9",
+                "transcript": "今天天气怎么样",
+                "type": "conversation.item.input_audio_transcription.completed"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "response.created",
+      "source": "https://help.aliyun.com/zh/model-studio/server-events",
+      "dir": "server",
+      "frame": {
+        "event_id": "event_R1",
+        "type": "response.created",
+        "response": {
+          "id": "resp_HaVOPdbmX6vifiV5pAfJY",
+          "object": "realtime.response",
+          "conversation_id": "conv_FjJaccpnvwHNo9cPVuzGc",
+          "status": "in_progress",
+          "modalities": [
+            "text",
+            "audio"
+          ],
+          "voice": "Cherry",
+          "output_audio_format": "pcm",
+          "output": []
+        }
+      },
+      "events": [
+        {
+          "EventID": "event_R1",
+          "ResponseID": "resp_HaVOPdbmX6vifiV5pAfJY",
+          "Type": "response_created"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "event_id": "event_cchp_\u003cgenerated\u003e",
+                "response": {
+                  "id": "resp_HaVOPdbmX6vifiV5pAfJY",
+                  "object": "realtime.response",
+                  "output": [],
+                  "status": "in_progress"
+                },
+                "type": "response.created"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "response.audio_transcript.delta",
+      "source": "https://help.aliyun.com/zh/model-studio/server-events",
+      "dir": "server",
+      "frame": {
+        "event_id": "event_R2",
+        "type": "response.audio_transcript.delta",
+        "response_id": "resp_HaVOPdbmX6vifiV5pAfJY",
+        "item_id": "item_Ls6MtCUWO7LM4E59QziNv",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": "你好呀！"
+      },
+      "events": [
+        {
+          "Delta": "你好呀！",
+          "EventID": "event_R2",
+          "ItemID": "item_Ls6MtCUWO7LM4E59QziNv",
+          "ResponseID": "resp_HaVOPdbmX6vifiV5pAfJY",
+          "Type": "output_transcript_delta"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "content_index": 0,
+                "delta": "你好呀！",
+                "event_id": "event_cchp_\u003cgenerated\u003e",
+                "item_id": "item_Ls6MtCUWO7LM4E59QziNv",
+                "output_index": 0,
+                "response_id": "resp_HaVOPdbmX6vifiV5pAfJY",
+                "type": "response.audio_transcript.delta"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "response.audio.delta",
+      "source": "https://help.aliyun.com/zh/model-studio/server-events",
+      "dir": "server",
+      "frame": {
+        "event_id": "event_R3",
+        "type": "response.audio.delta",
+        "response_id": "resp_HaVOPdbmX6vifiV5pAfJY",
+        "item_id": "item_Ls6MtCUWO7LM4E59QziNv",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": "AAECAwQFBgc="
+      },
+      "events": [
+        {
+          "Audio": "AAECAwQFBgc=",
+          "AudioFormat": {
+            "Channels": 1,
+            "Encoding": "pcm16",
+            "SampleRate": 24000
+          },
+          "EventID": "event_R3",
+          "ItemID": "item_Ls6MtCUWO7LM4E59QziNv",
+          "ResponseID": "resp_HaVOPdbmX6vifiV5pAfJY",
+          "Type": "audio_delta"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "content_index": 0,
+                "delta": "AAECAwQFBgc=",
+                "event_id": "event_cchp_\u003cgenerated\u003e",
+                "item_id": "item_Ls6MtCUWO7LM4E59QziNv",
+                "output_index": 0,
+                "response_id": "resp_HaVOPdbmX6vifiV5pAfJY",
+                "type": "response.audio.delta"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "response.audio.done",
+      "source": "https://help.aliyun.com/zh/model-studio/server-events",
+      "dir": "server",
+      "frame": {
+        "event_id": "event_R4",
+        "type": "response.audio.done",
+        "response_id": "resp_HaVOPdbmX6vifiV5pAfJY",
+        "item_id": "item_Ls6MtCUWO7LM4E59QziNv",
+        "output_index": 0,
+        "content_index": 0
+      },
+      "events": [
+        {
+          "EventID": "event_R4",
+          "ItemID": "item_Ls6MtCUWO7LM4E59QziNv",
+          "ResponseID": "resp_HaVOPdbmX6vifiV5pAfJY",
+          "Type": "audio_done"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "content_index": 0,
+                "event_id": "event_cchp_\u003cgenerated\u003e",
+                "item_id": "item_Ls6MtCUWO7LM4E59QziNv",
+                "output_index": 0,
+                "response_id": "resp_HaVOPdbmX6vifiV5pAfJY",
+                "type": "response.audio.done"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "response.audio_transcript.done",
+      "source": "https://help.aliyun.com/zh/model-studio/server-events",
+      "dir": "server",
+      "frame": {
+        "event_id": "event_R5",
+        "type": "response.audio_transcript.done",
+        "response_id": "resp_HaVOPdbmX6vifiV5pAfJY",
+        "item_id": "item_Ls6MtCUWO7LM4E59QziNv",
+        "output_index": 0,
+        "content_index": 0,
+        "transcript": "你好呀！有什么我可以帮你的吗？"
+      },
+      "events": [
+        {
+          "EventID": "event_R5",
+          "ItemID": "item_Ls6MtCUWO7LM4E59QziNv",
+          "ResponseID": "resp_HaVOPdbmX6vifiV5pAfJY",
+          "Text": "你好呀！有什么我可以帮你的吗？",
+          "Type": "output_transcript_done"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "content_index": 0,
+                "event_id": "event_cchp_\u003cgenerated\u003e",
+                "item_id": "item_Ls6MtCUWO7LM4E59QziNv",
+                "output_index": 0,
+                "response_id": "resp_HaVOPdbmX6vifiV5pAfJY",
+                "transcript": "你好呀！有什么我可以帮你的吗？",
+                "type": "response.audio_transcript.done"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "response.text.delta",
+      "source": "https://help.aliyun.com/zh/model-studio/server-events",
+      "dir": "server",
+      "frame": {
+        "event_id": "event_R6",
+        "type": "response.text.delta",
+        "response_id": "resp_T1",
+        "item_id": "item_T1",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": "你好"
+      },
+      "events": [
+        {
+          "Delta": "你好",
+          "EventID": "event_R6",
+          "ItemID": "item_T1",
+          "ResponseID": "resp_T1",
+          "Type": "text_delta"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "content_index": 0,
+                "delta": "你好",
+                "event_id": "event_cchp_\u003cgenerated\u003e",
+                "item_id": "item_T1",
+                "output_index": 0,
+                "response_id": "resp_T1",
+                "type": "response.text.delta"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "response.function_call_arguments.done",
+      "source": "https://help.aliyun.com/zh/model-studio/server-events",
+      "dir": "server",
+      "frame": {
+        "event_id": "event_X6suLyuL5agdH7r6koesM",
+        "type": "response.function_call_arguments.done",
+        "response_id": "resp_JnTOsWXlFhKcFohZbtfz6",
+        "item_id": "item_Rhcms7CauTNsQprV5S4Hr",
+        "output_index": 0,
+        "name": "get_current_weather",
+        "call_id": "call_2be200f4cafe419b9530dd",
+        "arguments": " {\"location\": \"北京\"}"
+      },
+      "lossy": "a tool call is encoded as response.function_call_arguments.done followed by response.output_item.done",
+      "events": [
+        {
+          "EventID": "event_X6suLyuL5agdH7r6koesM",
+          "ItemID": "item_Rhcms7CauTNsQprV5S4Hr",
+          "ResponseID": "resp_JnTOsWXlFhKcFohZbtfz6",
+          "ToolCalls": [
+            {
+              "Arguments": " {\"location\": \"北京\"}",
+              "ID": "call_2be200f4cafe419b9530dd",
+              "Name": "get_current_weather"
+            }
+          ],
+          "Type": "tool_call"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "arguments": " {\"location\": \"北京\"}",
+                "call_id": "call_2be200f4cafe419b9530dd",
+                "event_id": "event_cchp_\u003cgenerated\u003e",
+                "item_id": "call_2be200f4cafe419b9530dd",
+                "name": "get_current_weather",
+                "output_index": 0,
+                "response_id": "resp_JnTOsWXlFhKcFohZbtfz6",
+                "type": "response.function_call_arguments.done"
+              }
+            },
+            {
+              "frame": {
+                "event_id": "event_cchp_\u003cgenerated\u003e",
+                "item": {
+                  "id": "call_2be200f4cafe419b9530dd",
+                  "type": "function_call",
+                  "object": "realtime.item",
+                  "status": "completed",
+                  "call_id": "call_2be200f4cafe419b9530dd",
+                  "name": "get_current_weather",
+                  "arguments": " {\"location\": \"北京\"}"
+                },
+                "output_index": 0,
+                "response_id": "resp_JnTOsWXlFhKcFohZbtfz6",
+                "type": "response.output_item.done"
+              }
+            }
+          ]
+        }
+      ],
+      "redecoded": [
+        {
+          "EventID": "event_cchp_\u003cgenerated\u003e",
+          "ItemID": "call_2be200f4cafe419b9530dd",
+          "ResponseID": "resp_JnTOsWXlFhKcFohZbtfz6",
+          "ToolCalls": [
+            {
+              "Arguments": " {\"location\": \"北京\"}",
+              "ID": "call_2be200f4cafe419b9530dd",
+              "Name": "get_current_weather"
+            }
+          ],
+          "Type": "tool_call"
+        },
+        {
+          "EventID": "event_cchp_\u003cgenerated\u003e",
+          "ResponseID": "resp_JnTOsWXlFhKcFohZbtfz6",
+          "Type": "unknown"
+        }
+      ]
+    },
+    {
+      "name": "response.done with search plugin usage",
+      "source": "https://help.aliyun.com/zh/model-studio/server-events",
+      "dir": "server",
+      "frame": {
+        "event_id": "event_CSaxRRYLvbrfexDXAEuDG",
+        "type": "response.done",
+        "response": {
+          "id": "resp_HaVOPdbmX6vifiV5pAfJY",
+          "object": "realtime.response",
+          "conversation_id": "conv_FjJaccpnvwHNo9cPVuzGc",
+          "status": "completed",
+          "modalities": [
+            "text",
+            "audio"
+          ],
+          "voice": "Cherry",
+          "output_audio_format": "pcm",
+          "output": [
+            {
+              "id": "item_Ls6MtCUWO7LM4E59QziNv",
+              "object": "realtime.item",
+              "type": "message",
+              "status": "completed",
+              "role": "assistant",
+              "content": [
+                {
+                  "type": "audio",
+                  "transcript": "你好呀！有什么我可以帮你的吗？"
+                }
+              ]
+            }
+          ],
+          "usage": {
+            "total_tokens": 377,
+            "input_tokens": 336,
+            "output_tokens": 41,
+            "input_tokens_details": {
+              "text_tokens": 228,
+              "audio_tokens": 108
+            },
+            "output_tokens_details": {
+              "text_tokens": 9,
+              "audio_tokens": 32
+            },
+            "plugins": {
+              "search": {
+                "count": 1,
+                "strategy": "agent"
+              }
+            }
+          }
+        }
+      },
+      "events": [
+        {
+          "EventID": "event_CSaxRRYLvbrfexDXAEuDG",
+          "HasUsage": true,
+          "ResponseID": "resp_HaVOPdbmX6vifiV5pAfJY",
+          "Status": "completed",
+          "Type": "response_done",
+          "Usage": {
+            "InputAudioTokens": 108,
+            "InputTokens": 336,
+            "OutputAudioTokens": 32,
+            "OutputTokens": 41,
+            "TotalTokens": 377,
+            "WebSearchCalls": 1
+          }
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "event_id": "event_cchp_\u003cgenerated\u003e",
+                "response": {
+                  "id": "resp_HaVOPdbmX6vifiV5pAfJY",
+                  "object": "realtime.response",
+                  "output": [],
+                  "status": "completed",
+                  "usage": {
+                    "input_tokens": 336,
+                    "input_tokens_details": {
+                      "audio_tokens": 108,
+                      "cached_tokens": 0,
+                      "cached_tokens_details": {
+                        "audio_tokens": 0,
+                        "image_tokens": 0,
+                        "text_tokens": 0
+                      },
+                      "image_tokens": 0,
+                      "text_tokens": 228
+                    },
+                    "output_tokens": 41,
+                    "output_tokens_details": {
+                      "audio_tokens": 32,
+                      "text_tokens": 9
+                    },
+                    "plugins": {
+                      "search": {
+                        "count": 1
+                      }
+                    },
+                    "total_tokens": 377
+                  }
+                },
+                "type": "response.done"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "session.finished",
+      "source": "https://help.aliyun.com/zh/model-studio/qwen-asr-realtime-server-events",
+      "dir": "server",
+      "frame": {
+        "event_id": "event_2239",
+        "type": "session.finished"
+      },
+      "events": [
+        {
+          "EventID": "event_2239",
+          "Type": "session_closed"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "event_id": "event_cchp_\u003cgenerated\u003e",
+                "type": "session.finished"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "error",
+      "source": "https://help.aliyun.com/zh/model-studio/qwen-asr-realtime-server-events",
+      "dir": "server",
+      "frame": {
+        "type": "error",
+        "event_id": "event_B2uoU7VOt1AAITsPRPH9n",
+        "error": {
+          "type": "invalid_request_error",
+          "code": "invalid_value",
+          "message": "Invalid value: session.input_audio_transcription.model",
+          "param": "session.input_audio_transcription.model",
+          "event_id": "event_123"
+        }
+      },
+      "events": [
+        {
+          "ErrorCode": "invalid_value",
+          "ErrorMessage": "Invalid value: session.input_audio_transcription.model",
+          "EventID": "event_B2uoU7VOt1AAITsPRPH9n",
+          "Type": "error"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "error": {
+                  "code": "invalid_value",
+                  "message": "Invalid value: session.input_audio_transcription.model",
+                  "type": "server_error"
+                },
+                "event_id": "event_cchp_\u003cgenerated\u003e",
+                "type": "error"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

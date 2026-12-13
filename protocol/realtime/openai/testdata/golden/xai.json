@@ -1,0 +1,1126 @@
+{
+  "sources": [
+    "https://docs.x.ai/developers/model-capabilities/audio/voice-agent",
+    "https://docs.x.ai/developers/model-capabilities/audio/speech-to-speech",
+    "https://docs.x.ai/voice-realtime.ws.json"
+  ],
+  "cases": [
+    {
+      "name": "session.update",
+      "source": "https://docs.x.ai/voice-realtime.ws.json",
+      "dir": "client",
+      "init": true,
+      "frame": {
+        "type": "session.update",
+        "session": {
+          "voice": "Eve",
+          "instructions": "You are a helpful assistant.",
+          "replace": {
+            "Acme Mobile": "Acme Mobull"
+          },
+          "turn_detection": {
+            "type": "server_vad"
+          },
+          "audio": {
+            "input": {
+              "format": {
+                "type": "audio/pcm",
+                "rate": 24000
+              },
+              "transcription": {
+                "language_hint": "en",
+                "keyterms": [
+                  "xAI",
+                  "Grok",
+                  "Understand The Universe"
+                ]
+              }
+            },
+            "output": {
+              "format": {
+                "type": "audio/pcm",
+                "rate": 24000
+              }
+            }
+          }
+        }
+      },
+      "events": [
+        {
+          "Config": {
+            "Extras": {
+              "replace": {
+                "Acme Mobile": "Acme Mobull"
+              }
+            },
+            "InputAudioFormat": {
+              "Channels": 1,
+              "Encoding": "pcm16",
+              "SampleRate": 24000
+            },
+            "InputTranscription": {
+              "Language": "en"
+            },
+            "Instructions": "You are a helpful assistant.",
+            "OutputAudioFormat": {
+              "Channels": 1,
+              "Encoding": "pcm16",
+              "SampleRate": 24000
+            },
+            "TurnDetection": {
+              "Mode": "server_vad"
+            },
+            "Voice": "Eve"
+          },
+          "Type": "session_update"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "type": "session.update",
+                "session": {
+                  "audio": {
+                    "input": {
+                      "format": {
+                        "type": "audio/pcm",
+                        "rate": 24000
+                      },
+                      "transcription": {
+                        "language_hint": "en"
+                      }
+                    },
+                    "output": {
+                      "format": {
+                        "type": "audio/pcm",
+                        "rate": 24000
+                      }
+                    }
+                  },
+                  "instructions": "You are a helpful assistant.",
+                  "replace": {
+                    "Acme Mobile": "Acme Mobull"
+                  },
+                  "turn_detection": {
+                    "type": "server_vad"
+                  },
+                  "voice": "Eve"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "input_audio_buffer.append",
+      "source": "https://docs.x.ai/voice-realtime.ws.json",
+      "dir": "client",
+      "frame": {
+        "type": "input_audio_buffer.append",
+        "audio": "AAECAwQF"
+      },
+      "events": [
+        {
+          "Audio": "AAECAwQF",
+          "Type": "input_audio_append"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "type": "input_audio_buffer.append",
+                "audio": "AAECAwQF"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "input_audio_buffer.commit",
+      "source": "https://docs.x.ai/voice-realtime.ws.json",
+      "dir": "client",
+      "frame": {
+        "type": "input_audio_buffer.commit"
+      },
+      "events": [
+        {
+          "Type": "input_audio_commit"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "type": "input_audio_buffer.commit"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "conversation.item.create",
+      "source": "https://docs.x.ai/voice-realtime.ws.json",
+      "dir": "client",
+      "frame": {
+        "type": "conversation.item.create",
+        "item": {
+          "type": "message",
+          "role": "user",
+          "content": [
+            {
+              "type": "input_text",
+              "text": "Hello, how are you?"
+            }
+          ]
+        }
+      },
+      "events": [
+        {
+          "Item": {
+            "Role": "user",
+            "Text": "Hello, how are you?"
+          },
+          "Type": "conversation_item_create"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "type": "conversation.item.create",
+                "item": {
+                  "type": "message",
+                  "role": "user",
+                  "content": [
+                    {
+                      "type": "input_text",
+                      "text": "Hello, how are you?"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "input_audio_buffer.clear",
+      "source": "https://docs.x.ai/voice-realtime.ws.json",
+      "dir": "client",
+      "frame": {
+        "type": "input_audio_buffer.clear"
+      },
+      "events": [
+        {
+          "Type": "input_audio_clear"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "type": "input_audio_buffer.clear"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "conversation.item.delete",
+      "source": "https://docs.x.ai/voice-realtime.ws.json",
+      "dir": "client",
+      "frame": {
+        "type": "conversation.item.delete",
+        "item_id": "msg_003"
+      },
+      "events": [
+        {
+          "ItemID": "msg_003",
+          "Type": "conversation_item_delete"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "type": "conversation.item.delete",
+                "item_id": "msg_003"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "conversation.item.truncate",
+      "source": "https://docs.x.ai/voice-realtime.ws.json",
+      "dir": "client",
+      "frame": {
+        "type": "conversation.item.truncate",
+        "item_id": "msg_004",
+        "content_index": 0,
+        "audio_end_ms": 1500
+      },
+      "events": [
+        {
+          "AudioEndMillis": 1500,
+          "ItemID": "msg_004",
+          "Type": "conversation_item_truncate"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "type": "conversation.item.truncate",
+                "item_id": "msg_004",
+                "content_index": 0,
+                "audio_end_ms": 1500
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "response.create with metadata",
+      "source": "https://docs.x.ai/voice-realtime.ws.json",
+      "dir": "client",
+      "frame": {
+        "type": "response.create",
+        "response": {
+          "metadata": {
+            "my_trigger_id": "btn-checkout-42"
+          }
+        }
+      },
+      "events": [
+        {
+          "Type": "response_create"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "type": "response.create",
+                "response": {}
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "response.cancel",
+      "source": "https://docs.x.ai/voice-realtime.ws.json",
+      "dir": "client",
+      "frame": {
+        "type": "response.cancel"
+      },
+      "events": [
+        {
+          "Type": "response_cancel"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "type": "response.cancel"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "session.created",
+      "source": "https://docs.x.ai/voice-realtime.ws.json",
+      "dir": "server",
+      "frame": {
+        "event_id": "event_001",
+        "type": "session.created",
+        "session": {
+          "id": "sess_001",
+          "object": "realtime.session",
+          "model": "grok-voice-latest"
+        }
+      },
+      "events": [
+        {
+          "Config": {
+            "InputAudioFormat": {
+              "Channels": 1,
+              "Encoding": "pcm16",
+              "SampleRate": 24000
+            },
+            "Model": "grok-voice-latest",
+            "OutputAudioFormat": {
+              "Channels": 1,
+              "Encoding": "pcm16",
+              "SampleRate": 24000
+            },
+            "SessionKind": "conversation"
+          },
+          "EventID": "event_001",
+          "Type": "session_ready"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "event_id": "event_cchp_\u003cgenerated\u003e",
+                "session": {
+                  "model": "grok-voice-latest",
+                  "audio": {
+                    "input": {
+                      "format": {
+                        "type": "audio/pcm",
+                        "rate": 24000
+                      }
+                    },
+                    "output": {
+                      "format": {
+                        "type": "audio/pcm",
+                        "rate": 24000
+                      }
+                    }
+                  },
+                  "id": "sess_cchp_\u003cgenerated\u003e",
+                  "object": "realtime.session",
+                  "type": "realtime"
+                },
+                "type": "session.created"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "session.updated",
+      "source": "https://docs.x.ai/voice-realtime.ws.json",
+      "dir": "server",
+      "frame": {
+        "event_id": "event_123",
+        "type": "session.updated",
+        "session": {
+          "model": "grok-voice-latest",
+          "instructions": "You are a helpful assistant.",
+          "voice": "Eve",
+          "replace": {
+            "Acme Mobile": "Acme Mobull"
+          },
+          "turn_detection": {
+            "type": "server_vad"
+          }
+        }
+      },
+      "events": [
+        {
+          "Config": {
+            "Extras": {
+              "replace": {
+                "Acme Mobile": "Acme Mobull"
+              }
+            },
+            "InputAudioFormat": {
+              "Channels": 1,
+              "Encoding": "pcm16",
+              "SampleRate": 24000
+            },
+            "Instructions": "You are a helpful assistant.",
+            "Model": "grok-voice-latest",
+            "OutputAudioFormat": {
+              "Channels": 1,
+              "Encoding": "pcm16",
+              "SampleRate": 24000
+            },
+            "SessionKind": "conversation",
+            "TurnDetection": {
+              "Mode": "server_vad"
+            },
+            "Voice": "Eve"
+          },
+          "EventID": "event_123",
+          "Type": "session_updated"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "event_id": "event_cchp_\u003cgenerated\u003e",
+                "session": {
+                  "audio": {
+                    "input": {
+                      "format": {
+                        "type": "audio/pcm",
+                        "rate": 24000
+                      }
+                    },
+                    "output": {
+                      "format": {
+                        "type": "audio/pcm",
+                        "rate": 24000
+                      }
+                    }
+                  },
+                  "instructions": "You are a helpful assistant.",
+                  "model": "grok-voice-latest",
+                  "replace": {
+                    "Acme Mobile": "Acme Mobull"
+                  },
+                  "turn_detection": {
+                    "type": "server_vad"
+                  },
+                  "voice": "Eve",
+                  "id": "sess_cchp_\u003cgenerated\u003e",
+                  "object": "realtime.session",
+                  "type": "realtime"
+                },
+                "type": "session.updated"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "input_audio_buffer.speech_started",
+      "source": "https://docs.x.ai/voice-realtime.ws.json",
+      "dir": "server",
+      "frame": {
+        "event_id": "event_1516",
+        "type": "input_audio_buffer.speech_started",
+        "item_id": "msg_003"
+      },
+      "events": [
+        {
+          "EventID": "event_1516",
+          "ItemID": "msg_003",
+          "Type": "speech_started"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "event_id": "event_cchp_\u003cgenerated\u003e",
+                "item_id": "msg_003",
+                "type": "input_audio_buffer.speech_started"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "conversation.item.input_audio_transcription.updated first",
+      "source": "https://docs.x.ai/voice-realtime.ws.json",
+      "dir": "server",
+      "frame": {
+        "event_id": "event_2123",
+        "type": "conversation.item.input_audio_transcription.updated",
+        "item_id": "msg_003",
+        "transcript": "Hello, how are"
+      },
+      "lossy": "the cumulative transcript becomes an increment; a GA client reads only the delta",
+      "events": [
+        {
+          "Delta": "Hello, how are",
+          "EventID": "event_2123",
+          "ItemID": "msg_003",
+          "Text": "Hello, how are",
+          "Type": "input_transcript_delta"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "content_index": 0,
+                "delta": "Hello, how are",
+                "event_id": "event_cchp_\u003cgenerated\u003e",
+                "item_id": "msg_003",
+                "type": "conversation.item.input_audio_transcription.delta"
+              }
+            }
+          ]
+        }
+      ],
+      "redecoded": [
+        {
+          "Delta": "Hello, how are",
+          "EventID": "event_cchp_\u003cgenerated\u003e",
+          "ItemID": "msg_003",
+          "Type": "input_transcript_delta"
+        }
+      ]
+    },
+    {
+      "name": "conversation.item.input_audio_transcription.updated next",
+      "source": "https://docs.x.ai/developers/model-capabilities/audio/speech-to-speech",
+      "dir": "server",
+      "frame": {
+        "event_id": "event_2124",
+        "type": "conversation.item.input_audio_transcription.updated",
+        "item_id": "msg_003",
+        "transcript": "Hello, how are you?"
+      },
+      "lossy": "the cumulative transcript becomes an increment; a GA client reads only the delta",
+      "events": [
+        {
+          "Delta": " you?",
+          "EventID": "event_2124",
+          "ItemID": "msg_003",
+          "Text": "Hello, how are you?",
+          "Type": "input_transcript_delta"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "content_index": 0,
+                "delta": " you?",
+                "event_id": "event_cchp_\u003cgenerated\u003e",
+                "item_id": "msg_003",
+                "type": "conversation.item.input_audio_transcription.delta"
+              }
+            }
+          ]
+        }
+      ],
+      "redecoded": [
+        {
+          "Delta": " you?",
+          "EventID": "event_cchp_\u003cgenerated\u003e",
+          "ItemID": "msg_003",
+          "Type": "input_transcript_delta"
+        }
+      ]
+    },
+    {
+      "name": "conversation.item.input_audio_transcription.updated revised",
+      "source": "https://docs.x.ai/developers/model-capabilities/audio/speech-to-speech",
+      "dir": "server",
+      "frame": {
+        "event_id": "event_2125",
+        "type": "conversation.item.input_audio_transcription.updated",
+        "item_id": "msg_003",
+        "transcript": "Hello, who are you?"
+      },
+      "lossy": "a revised cumulative transcript (no longer a prefix) is sent whole as the delta",
+      "events": [
+        {
+          "Delta": "Hello, who are you?",
+          "EventID": "event_2125",
+          "ItemID": "msg_003",
+          "Text": "Hello, who are you?",
+          "Type": "input_transcript_delta"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "content_index": 0,
+                "delta": "Hello, who are you?",
+                "event_id": "event_cchp_\u003cgenerated\u003e",
+                "item_id": "msg_003",
+                "type": "conversation.item.input_audio_transcription.delta"
+              }
+            }
+          ]
+        }
+      ],
+      "redecoded": [
+        {
+          "Delta": "Hello, who are you?",
+          "EventID": "event_cchp_\u003cgenerated\u003e",
+          "ItemID": "msg_003",
+          "Type": "input_transcript_delta"
+        }
+      ]
+    },
+    {
+      "name": "conversation.item.input_audio_transcription.completed",
+      "source": "https://docs.x.ai/voice-realtime.ws.json",
+      "dir": "server",
+      "frame": {
+        "event_id": "event_2122",
+        "type": "conversation.item.input_audio_transcription.completed",
+        "item_id": "msg_003",
+        "transcript": "Hello, who are you?"
+      },
+      "events": [
+        {
+          "EventID": "event_2122",
+          "ItemID": "msg_003",
+          "Text": "Hello, who are you?",
+          "Type": "input_transcript_done"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "content_index": 0,
+                "event_id": "event_cchp_\u003cgenerated\u003e",
+                "item_id": "msg_003",
+                "transcript": "Hello, who are you?",
+                "type": "conversation.item.input_audio_transcription.completed"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "response.created",
+      "source": "https://docs.x.ai/voice-realtime.ws.json",
+      "dir": "server",
+      "frame": {
+        "event_id": "event_2930",
+        "type": "response.created",
+        "response": {
+          "id": "resp_001",
+          "object": "realtime.response",
+          "status": "in_progress",
+          "output": [],
+          "metadata": {
+            "my_trigger_id": "btn-checkout-42"
+          }
+        }
+      },
+      "events": [
+        {
+          "EventID": "event_2930",
+          "ResponseID": "resp_001",
+          "Type": "response_created"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "event_id": "event_cchp_\u003cgenerated\u003e",
+                "response": {
+                  "id": "resp_001",
+                  "object": "realtime.response",
+                  "output": [],
+                  "status": "in_progress"
+                },
+                "type": "response.created"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "response.output_audio_transcript.delta",
+      "source": "https://docs.x.ai/voice-realtime.ws.json",
+      "dir": "server",
+      "frame": {
+        "event_id": "event_4950",
+        "type": "response.output_audio_transcript.delta",
+        "response_id": "resp_001",
+        "item_id": "msg_008",
+        "delta": "Hello! I'm doing"
+      },
+      "events": [
+        {
+          "Delta": "Hello! I'm doing",
+          "EventID": "event_4950",
+          "ItemID": "msg_008",
+          "ResponseID": "resp_001",
+          "Type": "output_transcript_delta"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "content_index": 0,
+                "delta": "Hello! I'm doing",
+                "event_id": "event_cchp_\u003cgenerated\u003e",
+                "item_id": "msg_008",
+                "output_index": 0,
+                "response_id": "resp_001",
+                "type": "response.output_audio_transcript.delta"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "response.output_audio.delta",
+      "source": "https://docs.x.ai/voice-realtime.ws.json",
+      "dir": "server",
+      "frame": {
+        "event_id": "event_4951",
+        "type": "response.output_audio.delta",
+        "response_id": "resp_001",
+        "item_id": "msg_008",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": "AAECAwQFBgc="
+      },
+      "events": [
+        {
+          "Audio": "AAECAwQFBgc=",
+          "AudioFormat": {
+            "Channels": 1,
+            "Encoding": "pcm16",
+            "SampleRate": 24000
+          },
+          "EventID": "event_4951",
+          "ItemID": "msg_008",
+          "ResponseID": "resp_001",
+          "Type": "audio_delta"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "content_index": 0,
+                "delta": "AAECAwQFBgc=",
+                "event_id": "event_cchp_\u003cgenerated\u003e",
+                "item_id": "msg_008",
+                "output_index": 0,
+                "response_id": "resp_001",
+                "type": "response.output_audio.delta"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "response.output_audio.done",
+      "source": "https://docs.x.ai/voice-realtime.ws.json",
+      "dir": "server",
+      "frame": {
+        "event_id": "event_5152",
+        "type": "response.output_audio.done",
+        "response_id": "resp_001",
+        "item_id": "msg_008"
+      },
+      "events": [
+        {
+          "EventID": "event_5152",
+          "ItemID": "msg_008",
+          "ResponseID": "resp_001",
+          "Type": "audio_done"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "content_index": 0,
+                "event_id": "event_cchp_\u003cgenerated\u003e",
+                "item_id": "msg_008",
+                "output_index": 0,
+                "response_id": "resp_001",
+                "type": "response.output_audio.done"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "response.output_audio_transcript.done",
+      "source": "https://docs.x.ai/voice-realtime.ws.json",
+      "dir": "server",
+      "frame": {
+        "event_id": "event_5153",
+        "type": "response.output_audio_transcript.done",
+        "response_id": "resp_001",
+        "item_id": "msg_008"
+      },
+      "events": [
+        {
+          "EventID": "event_5153",
+          "ItemID": "msg_008",
+          "ResponseID": "resp_001",
+          "Type": "output_transcript_done"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "content_index": 0,
+                "event_id": "event_cchp_\u003cgenerated\u003e",
+                "item_id": "msg_008",
+                "output_index": 0,
+                "response_id": "resp_001",
+                "transcript": "",
+                "type": "response.output_audio_transcript.done"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "response.function_call_arguments.done",
+      "source": "https://docs.x.ai/voice-realtime.ws.json",
+      "dir": "server",
+      "frame": {
+        "event_id": "event_fc01",
+        "type": "response.function_call_arguments.done",
+        "response_id": "resp_001",
+        "item_id": "msg_009",
+        "output_index": 0,
+        "call_id": "call_001",
+        "name": "get_weather",
+        "arguments": "{\"location\": \"San Francisco\"}"
+      },
+      "lossy": "a tool call is encoded as response.function_call_arguments.done followed by response.output_item.done",
+      "events": [
+        {
+          "EventID": "event_fc01",
+          "ItemID": "msg_009",
+          "ResponseID": "resp_001",
+          "ToolCalls": [
+            {
+              "Arguments": "{\"location\": \"San Francisco\"}",
+              "ID": "call_001",
+              "Name": "get_weather"
+            }
+          ],
+          "Type": "tool_call"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "arguments": "{\"location\": \"San Francisco\"}",
+                "call_id": "call_001",
+                "event_id": "event_cchp_\u003cgenerated\u003e",
+                "item_id": "call_001",
+                "name": "get_weather",
+                "output_index": 0,
+                "response_id": "resp_001",
+                "type": "response.function_call_arguments.done"
+              }
+            },
+            {
+              "frame": {
+                "event_id": "event_cchp_\u003cgenerated\u003e",
+                "item": {
+                  "id": "call_001",
+                  "type": "function_call",
+                  "object": "realtime.item",
+                  "status": "completed",
+                  "call_id": "call_001",
+                  "name": "get_weather",
+                  "arguments": "{\"location\": \"San Francisco\"}"
+                },
+                "output_index": 0,
+                "response_id": "resp_001",
+                "type": "response.output_item.done"
+              }
+            }
+          ]
+        }
+      ],
+      "redecoded": [
+        {
+          "EventID": "event_cchp_\u003cgenerated\u003e",
+          "ItemID": "call_001",
+          "ResponseID": "resp_001",
+          "ToolCalls": [
+            {
+              "Arguments": "{\"location\": \"San Francisco\"}",
+              "ID": "call_001",
+              "Name": "get_weather"
+            }
+          ],
+          "Type": "tool_call"
+        },
+        {
+          "EventID": "event_cchp_\u003cgenerated\u003e",
+          "ResponseID": "resp_001",
+          "Type": "unknown"
+        }
+      ]
+    },
+    {
+      "name": "response.done with usage",
+      "source": "https://docs.x.ai/voice-realtime.ws.json",
+      "dir": "server",
+      "frame": {
+        "event_id": "event_3132",
+        "type": "response.done",
+        "response": {
+          "id": "resp_001",
+          "object": "realtime.response",
+          "status": "completed",
+          "metadata": {
+            "my_trigger_id": "btn-checkout-42"
+          },
+          "usage": {
+            "input_tokens": 120,
+            "output_tokens": 30,
+            "total_tokens": 150
+          }
+        }
+      },
+      "events": [
+        {
+          "EventID": "event_3132",
+          "HasUsage": true,
+          "ResponseID": "resp_001",
+          "Status": "completed",
+          "Type": "response_done",
+          "Usage": {
+            "InputTokens": 120,
+            "OutputTokens": 30,
+            "TotalTokens": 150
+          }
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "event_id": "event_cchp_\u003cgenerated\u003e",
+                "response": {
+                  "id": "resp_001",
+                  "object": "realtime.response",
+                  "output": [],
+                  "status": "completed",
+                  "usage": {
+                    "input_token_details": {
+                      "audio_tokens": 0,
+                      "cached_tokens": 0,
+                      "cached_tokens_details": {
+                        "audio_tokens": 0,
+                        "image_tokens": 0,
+                        "text_tokens": 0
+                      },
+                      "image_tokens": 0,
+                      "text_tokens": 120
+                    },
+                    "input_tokens": 120,
+                    "output_token_details": {
+                      "audio_tokens": 0,
+                      "text_tokens": 30
+                    },
+                    "output_tokens": 30,
+                    "total_tokens": 150
+                  }
+                },
+                "type": "response.done"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "error",
+      "source": "https://docs.x.ai/voice-realtime.ws.json",
+      "dir": "server",
+      "frame": {
+        "event_id": "event_err01",
+        "type": "error",
+        "error": {
+          "type": "invalid_request_error",
+          "code": "invalid_audio_format",
+          "message": "Audio format not supported. Use audio/pcm, audio/pcmu, or audio/pcma."
+        }
+      },
+      "events": [
+        {
+          "ErrorCode": "invalid_audio_format",
+          "ErrorMessage": "Audio format not supported. Use audio/pcm, audio/pcmu, or audio/pcma.",
+          "EventID": "event_err01",
+          "Type": "error"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "error": {
+                  "code": "invalid_audio_format",
+                  "message": "Audio format not supported. Use audio/pcm, audio/pcmu, or audio/pcma.",
+                  "type": "server_error"
+                },
+                "event_id": "event_cchp_\u003cgenerated\u003e",
+                "type": "error"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

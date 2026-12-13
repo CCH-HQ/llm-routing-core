@@ -1,0 +1,11 @@
+{
+  "status": "done",
+  "model": "grok-imagine-video",
+  "progress": 100,
+  "video": {
+    "url": "https://vidgen.x.ai/xai-vidgen-bucket/xai-video-3f2a.mp4",
+    "duration": 6,
+    "respect_moderation": true
+  },
+  "usage": {"cost_in_usd_ticks": 4800000000}
+}

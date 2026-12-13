@@ -1,0 +1,40 @@
+{
+  "schema": "cchp.trace.v1",
+  "operation": "model3d.generate",
+  "endpoint": "stability.model3d.generate",
+  "format": "stability",
+  "coverage": "structured",
+  "request": [
+    {
+      "type": "image",
+      "name": "chair.png",
+      "mediaType": "image/png",
+      "path": "request.multipart[2]",
+      "meta": {
+        "bytes": 10,
+        "field": "image"
+      }
+    },
+    {
+      "type": "parameters",
+      "path": "request.multipart",
+      "meta": {
+        "foreground_ratio": "0.85",
+        "texture_resolution": "1024"
+      }
+    }
+  ],
+  "response": [
+    {
+      "type": "model3d",
+      "role": "assistant",
+      "name": "glb",
+      "mediaType": "model/gltf-binary",
+      "path": "response",
+      "meta": {
+        "bytes": 25,
+        "format": "glb"
+      }
+    }
+  ]
+}

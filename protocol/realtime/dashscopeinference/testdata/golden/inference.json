@@ -1,0 +1,594 @@
+{
+  "sources": [
+    "https://help.aliyun.com/zh/model-studio/fun-asr-client-events",
+    "https://help.aliyun.com/zh/model-studio/fun-asr-server-events",
+    "https://help.aliyun.com/zh/model-studio/paraformer-client-events",
+    "https://help.aliyun.com/en/model-studio/paraformer-server-events",
+    "https://help.aliyun.com/zh/model-studio/websocket-for-paraformer-real-time-service",
+    "https://help.aliyun.com/zh/model-studio/paraformer-in-high-concurrency-scenarios"
+  ],
+  "cases": [
+    {
+      "name": "run-task fun-asr",
+      "source": "https://help.aliyun.com/zh/model-studio/fun-asr-client-events",
+      "dir": "client",
+      "init": true,
+      "frame": {
+        "header": {
+          "action": "run-task",
+          "task_id": "2bf83b9a-baeb-4fda-8d9a-3f1c2d4e5a6b",
+          "streaming": "duplex"
+        },
+        "payload": {
+          "task_group": "audio",
+          "task": "asr",
+          "function": "recognition",
+          "model": "fun-asr-realtime",
+          "parameters": {
+            "format": "pcm",
+            "sample_rate": 16000,
+            "language_hints": [
+              "zh"
+            ],
+            "semantic_punctuation_enabled": false,
+            "max_sentence_silence": 1300,
+            "heartbeat": false
+          },
+          "input": {}
+        }
+      },
+      "events": [
+        {
+          "Config": {
+            "Extras": {
+              "parameters": {
+                "format": "pcm",
+                "language_hints": [
+                  "zh"
+                ],
+                "max_sentence_silence": 1300,
+                "sample_rate": 16000
+              }
+            },
+            "InputAudioFormat": {
+              "Channels": 1,
+              "Encoding": "pcm16",
+              "SampleRate": 16000
+            },
+            "InputTranscription": {
+              "Language": "zh",
+              "Model": "fun-asr-realtime"
+            },
+            "Model": "fun-asr-realtime",
+            "OutputModalities": [
+              "text"
+            ],
+            "SessionKind": "transcription"
+          },
+          "Type": "session_update"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "header": {
+                  "action": "run-task",
+                  "task_id": "\u003cgenerated\u003e",
+                  "streaming": "duplex"
+                },
+                "payload": {
+                  "function": "recognition",
+                  "input": {},
+                  "model": "fun-asr-realtime",
+                  "parameters": {
+                    "format": "pcm",
+                    "heartbeat": false,
+                    "language_hints": [
+                      "zh"
+                    ],
+                    "max_sentence_silence": 1300,
+                    "sample_rate": 16000,
+                    "semantic_punctuation_enabled": false
+                  },
+                  "task": "asr",
+                  "task_group": "audio"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "run-task paraformer 8k",
+      "source": "https://help.aliyun.com/zh/model-studio/paraformer-client-events",
+      "dir": "client",
+      "frame": {
+        "header": {
+          "action": "run-task",
+          "task_id": "7c1f8e2a-0d4b-4c3e-9a8f-112233445566",
+          "streaming": "duplex"
+        },
+        "payload": {
+          "task_group": "audio",
+          "task": "asr",
+          "function": "recognition",
+          "model": "paraformer-realtime-8k-v2",
+          "parameters": {
+            "format": "pcm",
+            "sample_rate": 8000,
+            "disfluency_removal_enabled": false
+          },
+          "input": {}
+        }
+      },
+      "lossy": "run-task opens the task once; a later configuration has no instruction",
+      "events": [
+        {
+          "Config": {
+            "Extras": {
+              "parameters": {
+                "format": "pcm",
+                "sample_rate": 8000
+              }
+            },
+            "InputAudioFormat": {
+              "Channels": 1,
+              "Encoding": "pcm16",
+              "SampleRate": 8000
+            },
+            "Model": "paraformer-realtime-8k-v2",
+            "OutputModalities": [
+              "text"
+            ],
+            "SessionKind": "transcription"
+          },
+          "Type": "session_update"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "unrepresentable": true
+        }
+      ],
+      "redecoded": []
+    },
+    {
+      "name": "audio binary frame",
+      "source": "https://help.aliyun.com/zh/model-studio/paraformer-in-high-concurrency-scenarios",
+      "dir": "client",
+      "frameBase64": "AAECAwQFBgcICQoLDA0ODw==",
+      "events": [
+        {
+          "Audio": "AAECAwQFBgcICQoLDA0ODw==",
+          "Type": "input_audio_append"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "binary": true,
+              "frameBase64": "AAECAwQFBgcICQoLDA0ODw=="
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "continue-task context",
+      "source": "https://help.aliyun.com/zh/model-studio/fun-asr-client-events",
+      "dir": "client",
+      "frame": {
+        "header": {
+          "action": "continue-task",
+          "task_id": "2bf83b9a-baeb-4fda-8d9a-3f1c2d4e5a6b",
+          "streaming": "duplex"
+        },
+        "payload": {
+          "input": {
+            "context": [
+              {
+                "role": "user",
+                "content": [
+                  {
+                    "type": "input_text",
+                    "text": "你好啊"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "lossy": "continue-task context has no canonical event; same-format sessions forward the frame unchanged",
+      "events": [
+        {
+          "Type": "unknown"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "unrepresentable": true
+        }
+      ],
+      "redecoded": []
+    },
+    {
+      "name": "finish-task",
+      "source": "https://help.aliyun.com/zh/model-studio/fun-asr-client-events",
+      "dir": "client",
+      "frame": {
+        "header": {
+          "action": "finish-task",
+          "task_id": "2bf83b9a-baeb-4fda-8d9a-3f1c2d4e5a6b",
+          "streaming": "duplex"
+        },
+        "payload": {
+          "input": {}
+        }
+      },
+      "events": [
+        {
+          "Type": "activity_end"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "header": {
+                  "action": "finish-task",
+                  "task_id": "\u003cgenerated\u003e",
+                  "streaming": "duplex"
+                },
+                "payload": {
+                  "input": {}
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "task-started",
+      "source": "https://help.aliyun.com/zh/model-studio/fun-asr-server-events",
+      "dir": "server",
+      "frame": {
+        "header": {
+          "task_id": "2bf83b9a-baeb-4fda-8d9a-3f1c2d4e5a6b",
+          "event": "task-started",
+          "attributes": {}
+        },
+        "payload": {}
+      },
+      "events": [
+        {
+          "EventID": "2bf83b9a-baeb-4fda-8d9a-3f1c2d4e5a6b",
+          "Type": "session_ready"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "header": {
+                  "attributes": {},
+                  "event": "task-started",
+                  "task_id": "7c1f8e2a-0d4b-4c3e-9a8f-112233445566"
+                },
+                "payload": {}
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "result-generated sentence begin",
+      "source": "https://help.aliyun.com/zh/model-studio/fun-asr-server-events",
+      "dir": "server",
+      "frame": {
+        "header": {
+          "task_id": "2bf83b9a-baeb-4fda-8d9a-3f1c2d4e5a6b",
+          "event": "result-generated",
+          "attributes": {}
+        },
+        "payload": {
+          "output": {
+            "sentence": {
+              "begin_time": 0,
+              "end_time": null,
+              "text": "",
+              "sentence_begin": true,
+              "sentence_end": false,
+              "sentence_id": 1,
+              "words": []
+            }
+          },
+          "usage": null
+        }
+      },
+      "events": [
+        {
+          "EventID": "2bf83b9a-baeb-4fda-8d9a-3f1c2d4e5a6b",
+          "Type": "input_transcript_delta"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "header": {
+                  "attributes": {},
+                  "event": "result-generated",
+                  "task_id": "7c1f8e2a-0d4b-4c3e-9a8f-112233445566"
+                },
+                "payload": {
+                  "output": {
+                    "sentence": {
+                      "begin_time": 0,
+                      "end_time": null,
+                      "sentence_begin": true,
+                      "sentence_end": false,
+                      "sentence_id": 1,
+                      "text": "",
+                      "words": []
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "result-generated partial",
+      "source": "https://help.aliyun.com/zh/model-studio/fun-asr-server-events",
+      "dir": "server",
+      "frame": {
+        "header": {
+          "task_id": "2bf83b9a-baeb-4fda-8d9a-3f1c2d4e5a6b",
+          "event": "result-generated",
+          "attributes": {}
+        },
+        "payload": {
+          "output": {
+            "sentence": {
+              "begin_time": 170,
+              "end_time": null,
+              "text": "好，我知道",
+              "sentence_end": false,
+              "sentence_id": 1,
+              "words": [
+                {
+                  "begin_time": 170,
+                  "end_time": 295,
+                  "text": "好",
+                  "punctuation": "，"
+                }
+              ]
+            }
+          },
+          "usage": null
+        }
+      },
+      "events": [
+        {
+          "Delta": "好，我知道",
+          "EventID": "2bf83b9a-baeb-4fda-8d9a-3f1c2d4e5a6b",
+          "StartMillis": 170,
+          "Text": "好，我知道",
+          "Type": "input_transcript_delta"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "header": {
+                  "attributes": {},
+                  "event": "result-generated",
+                  "task_id": "7c1f8e2a-0d4b-4c3e-9a8f-112233445566"
+                },
+                "payload": {
+                  "output": {
+                    "sentence": {
+                      "begin_time": 170,
+                      "end_time": null,
+                      "sentence_begin": false,
+                      "sentence_end": false,
+                      "sentence_id": 1,
+                      "text": "好，我知道",
+                      "words": []
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "result-generated sentence end",
+      "source": "https://help.aliyun.com/zh/model-studio/fun-asr-server-events",
+      "dir": "server",
+      "frame": {
+        "header": {
+          "task_id": "2bf83b9a-baeb-4fda-8d9a-3f1c2d4e5a6b",
+          "event": "result-generated",
+          "attributes": {}
+        },
+        "payload": {
+          "output": {
+            "sentence": {
+              "begin_time": 170,
+              "end_time": 920,
+              "text": "好，我知道了。",
+              "heartbeat": false,
+              "sentence_end": true,
+              "sentence_id": 1,
+              "words": [
+                {
+                  "begin_time": 170,
+                  "end_time": 920,
+                  "text": "好",
+                  "punctuation": "，"
+                }
+              ]
+            }
+          },
+          "usage": {
+            "duration": 3
+          }
+        }
+      },
+      "events": [
+        {
+          "EndMillis": 920,
+          "EventID": "2bf83b9a-baeb-4fda-8d9a-3f1c2d4e5a6b",
+          "HasUsage": true,
+          "StartMillis": 170,
+          "Text": "好，我知道了。",
+          "Type": "input_transcript_done",
+          "Usage": {
+            "AudioInputMillis": 3000
+          }
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "header": {
+                  "attributes": {},
+                  "event": "result-generated",
+                  "task_id": "7c1f8e2a-0d4b-4c3e-9a8f-112233445566"
+                },
+                "payload": {
+                  "output": {
+                    "sentence": {
+                      "begin_time": 170,
+                      "end_time": 920,
+                      "sentence_begin": false,
+                      "sentence_end": true,
+                      "sentence_id": 1,
+                      "text": "好，我知道了。",
+                      "words": []
+                    }
+                  },
+                  "usage": {
+                    "duration": 3
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "task-finished",
+      "source": "https://help.aliyun.com/zh/model-studio/fun-asr-server-events",
+      "dir": "server",
+      "frame": {
+        "header": {
+          "task_id": "2bf83b9a-baeb-4fda-8d9a-3f1c2d4e5a6b",
+          "event": "task-finished",
+          "attributes": {}
+        },
+        "payload": {
+          "output": {},
+          "usage": null
+        }
+      },
+      "events": [
+        {
+          "EventID": "2bf83b9a-baeb-4fda-8d9a-3f1c2d4e5a6b",
+          "Type": "session_closed"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "header": {
+                  "attributes": {},
+                  "event": "task-finished",
+                  "task_id": "7c1f8e2a-0d4b-4c3e-9a8f-112233445566"
+                },
+                "payload": {
+                  "output": {}
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "task-failed",
+      "source": "https://help.aliyun.com/zh/model-studio/fun-asr-server-events",
+      "dir": "server",
+      "frame": {
+        "header": {
+          "task_id": "2bf83b9a-baeb-4fda-8d9a-3f1c2d4e5a6b",
+          "event": "task-failed",
+          "error_code": "CLIENT_ERROR",
+          "error_message": "request timeout after 23 seconds.",
+          "attributes": {}
+        },
+        "payload": {}
+      },
+      "events": [
+        {
+          "ErrorCode": "CLIENT_ERROR",
+          "ErrorMessage": "request timeout after 23 seconds.",
+          "EventID": "2bf83b9a-baeb-4fda-8d9a-3f1c2d4e5a6b",
+          "Fatal": true,
+          "Type": "error"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "header": {
+                  "attributes": {},
+                  "error_code": "CLIENT_ERROR",
+                  "error_message": "request timeout after 23 seconds.",
+                  "event": "task-failed",
+                  "task_id": "7c1f8e2a-0d4b-4c3e-9a8f-112233445566"
+                },
+                "payload": {}
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

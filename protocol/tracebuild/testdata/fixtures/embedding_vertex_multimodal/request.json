@@ -1,0 +1,1 @@
+{"instances":[{"image":{"bytesBase64Encoded":"iVBORw0KGgo=","mimeType":"image/png"}},{"video":{"gcsUri":"gs://bucket/clip.mp4","videoSegmentConfig":{"intervalSec":8}}}],"parameters":{"dimension":512}}

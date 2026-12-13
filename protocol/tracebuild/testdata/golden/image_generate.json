@@ -1,0 +1,38 @@
+{
+  "schema": "cchp.trace.v1",
+  "operation": "image.generate",
+  "endpoint": "openai.image.generate",
+  "format": "openaicompat",
+  "coverage": "structured",
+  "model": "dall-e-3",
+  "request": [
+    {
+      "type": "parameters",
+      "path": "request",
+      "meta": {
+        "model": "dall-e-3",
+        "n": 1,
+        "quality": "standard",
+        "size": "1024x1024"
+      }
+    },
+    {
+      "type": "user_input",
+      "role": "user",
+      "text": "a serene mountain landscape at sunset",
+      "path": "request.prompt"
+    }
+  ],
+  "response": [
+    {
+      "type": "image",
+      "role": "assistant",
+      "text": "A serene mountain landscape at sunset, with golden light",
+      "path": "response.data[0]",
+      "meta": {
+        "source": "url",
+        "url": "https://example.invalid/redacted-image.png"
+      }
+    }
+  ]
+}

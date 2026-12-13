@@ -1,0 +1,1 @@
+{"model":"embed-v4.0","input_type":"search_document","embedding_types":["float","int8"],"output_dimension":256,"inputs":[{"content":[{"type":"text","text":"A cat on a sofa"},{"type":"image_url","image_url":{"url":"data:image/png;base64,iVBORw0KGgo="}}]},{"content":[{"type":"text","text":"A dog in the park"}]}]}

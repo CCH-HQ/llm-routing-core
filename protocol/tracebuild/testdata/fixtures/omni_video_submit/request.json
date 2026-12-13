@@ -1,0 +1,16 @@
+{
+  "model": "gemini-omni-1.1-flash",
+  "background": true,
+  "store": true,
+  "input": [
+    {
+      "type": "user_input",
+      "content": [
+        {"type": "text", "text": "A paper boat drifting down a rainy street, slow dolly shot."},
+        {"type": "image", "mime_type": "image/jpeg", "uri": "https://example.com/street.jpg"}
+      ]
+    }
+  ],
+  "response_modalities": ["video"],
+  "response_format": {"type": "video", "aspect_ratio": "16:9", "resolution": "720p", "duration": "6s"}
+}

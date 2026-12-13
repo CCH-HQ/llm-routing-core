@@ -1,0 +1,85 @@
+{
+  "schema": "cchp.trace.v1",
+  "operation": "embedding.create",
+  "endpoint": "voyage.embedding.create~contextualized",
+  "format": "voyage",
+  "coverage": "structured",
+  "model": "voyage-context-3",
+  "usage": {
+    "inputTokens": 24,
+    "outputTokens": 0,
+    "totalTokens": 24
+  },
+  "request": [
+    {
+      "type": "parameters",
+      "path": "request",
+      "meta": {
+        "input_type": "document",
+        "model": "voyage-context-3"
+      }
+    },
+    {
+      "type": "user_input",
+      "role": "user",
+      "text": "Section 1: revenue grew 12%.",
+      "path": "request.inputs[0][0]"
+    },
+    {
+      "type": "user_input",
+      "role": "user",
+      "text": "Section 2: costs fell 3%.",
+      "path": "request.inputs[0][1]"
+    },
+    {
+      "type": "user_input",
+      "role": "user",
+      "text": "Appendix A: methodology.",
+      "path": "request.inputs[1][0]"
+    }
+  ],
+  "response": [
+    {
+      "type": "embedding",
+      "role": "assistant",
+      "path": "response.data[0].data[0]",
+      "meta": {
+        "dimensions": 4,
+        "preview": [
+          0.031,
+          -0.012,
+          0.047,
+          0.006
+        ]
+      }
+    },
+    {
+      "type": "embedding",
+      "role": "assistant",
+      "path": "response.data[0].data[1]",
+      "meta": {
+        "dimensions": 4,
+        "preview": [
+          0.028,
+          0.019,
+          -0.033,
+          0.014
+        ]
+      }
+    },
+    {
+      "type": "embedding",
+      "role": "assistant",
+      "path": "response.data[1].data[0]",
+      "meta": {
+        "dimensions": 4,
+        "preview": [
+          -0.009,
+          0.041,
+          0.022,
+          -0.017
+        ]
+      }
+    }
+  ]
+}

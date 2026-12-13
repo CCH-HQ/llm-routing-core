@@ -1,0 +1,163 @@
+{
+  "schema": "cchp.trace.v1",
+  "operation": "evaluation.create",
+  "endpoint": "typesafe.evaluation.create",
+  "format": "typesafe",
+  "coverage": "structured",
+  "model": "jev-latest",
+  "usage": {
+    "inputTokens": 96,
+    "outputTokens": 0,
+    "totalTokens": 96
+  },
+  "request": [
+    {
+      "type": "parameters",
+      "path": "request",
+      "meta": {
+        "model": "jev-latest"
+      }
+    },
+    {
+      "type": "user_input",
+      "role": "user",
+      "text": "{\n  \"subject\": \"Duplicate charge\",\n  \"message\": \"I was charged twice for my October invoice. Please refund one of them today.\"\n}",
+      "path": "request.state",
+      "meta": {
+        "format": "json"
+      }
+    },
+    {
+      "type": "evaluation_question",
+      "role": "user",
+      "text": "Is this message spam?",
+      "name": "spam",
+      "input": {
+        "true": "Unsolicited advertising",
+        "false": "A legitimate conversation"
+      },
+      "path": "request.questions.spam",
+      "meta": {
+        "questionType": "noul"
+      }
+    },
+    {
+      "type": "evaluation_question",
+      "role": "user",
+      "text": "What is the tone of this message?",
+      "name": "tone",
+      "input": {
+        "choices": [
+          {
+            "value": "angry",
+            "description": "An upset or hostile message"
+          },
+          {
+            "value": "calm",
+            "description": "A neutral or polite message"
+          },
+          {
+            "value": "excited",
+            "description": "An enthusiastic or eager message"
+          }
+        ]
+      },
+      "path": "request.questions.tone",
+      "meta": {
+        "questionType": "choice"
+      }
+    },
+    {
+      "type": "evaluation_question",
+      "role": "user",
+      "text": "How urgent is this message?",
+      "name": "urgency",
+      "input": {
+        "levels": [
+          {
+            "value": 0,
+            "description": "Can wait"
+          },
+          {
+            "value": 1,
+            "description": "Needs attention this week"
+          },
+          {
+            "value": 2,
+            "description": "Needs attention today"
+          }
+        ]
+      },
+      "path": "request.questions.urgency",
+      "meta": {
+        "questionType": "score"
+      }
+    }
+  ],
+  "response": [
+    {
+      "type": "evaluation_answer",
+      "role": "assistant",
+      "name": "spam",
+      "path": "response.answers.spam",
+      "meta": {
+        "answerType": "noul",
+        "probability": 0.02
+      }
+    },
+    {
+      "type": "evaluation_answer",
+      "role": "assistant",
+      "text": "calm",
+      "name": "tone",
+      "output": [
+        {
+          "value": "angry",
+          "probability": 0.24
+        },
+        {
+          "value": "calm",
+          "probability": 0.71
+        },
+        {
+          "value": "excited",
+          "probability": 0.05
+        }
+      ],
+      "path": "response.answers.tone",
+      "meta": {
+        "answerType": "choice",
+        "choice": "calm",
+        "confidence": 0.71
+      }
+    },
+    {
+      "type": "evaluation_answer",
+      "role": "assistant",
+      "name": "urgency",
+      "output": [
+        {
+          "value": 0,
+          "label": "Can wait",
+          "probability": 0.1
+        },
+        {
+          "value": 1,
+          "label": "Needs attention this week",
+          "probability": 0.1
+        },
+        {
+          "value": 2,
+          "label": "Needs attention today",
+          "probability": 0.8
+        }
+      ],
+      "path": "response.answers.urgency",
+      "meta": {
+        "answerType": "score",
+        "confidence": 0.8,
+        "score": 1.7
+      }
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "status": 200,
+  "contentType": "application/json",
+  "body": {
+    "code": 0,
+    "data": {
+      "created_at": 1792051200000,
+      "task_id": "cchp_01JAKQ9V4G8E2N6X5W7Y3Z1T0R",
+      "task_info": {},
+      "task_status": "failed",
+      "task_status_msg": "The task was cancelled.",
+      "updated_at": 1792051380000
+    },
+    "message": "SUCCEED",
+    "request_id": "cchp_01JAKQ9V4G8E2N6X5W7Y3Z1T0R"
+  }
+}

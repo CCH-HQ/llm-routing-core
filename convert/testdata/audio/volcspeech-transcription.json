@@ -1,0 +1,24 @@
+{
+  "audio_info": {
+    "duration": 2499
+  },
+  "result": {
+    "additions": {
+      "duration": "2499"
+    },
+    "text": "关闭透传。",
+    "utterances": [
+      {
+        "end_time": 1530,
+        "start_time": 450,
+        "text": "关闭透传。",
+        "words": [
+          {"confidence": 0, "end_time": 770, "start_time": 450, "text": "关"},
+          {"confidence": 0, "end_time": 970, "start_time": 770, "text": "闭"},
+          {"confidence": 0, "end_time": 1210, "start_time": 1130, "text": "透"},
+          {"confidence": 0, "end_time": 1530, "start_time": 1490, "text": "传"}
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "schema": "cchp.trace.v1",
+  "operation": "conversation.chat_completions.create",
+  "endpoint": "openai.conversation.chat_completions.create",
+  "format": "openaicompat",
+  "coverage": "full",
+  "model": "glm-5",
+  "stopReason": "end_turn",
+  "usage": {
+    "inputTokens": 12,
+    "outputTokens": 166,
+    "totalTokens": 178,
+    "reasoningTokens": 163
+  },
+  "request": [
+    {
+      "type": "parameters",
+      "path": "request",
+      "meta": {
+        "model": "glm-5",
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        }
+      }
+    },
+    {
+      "type": "user_input",
+      "role": "user",
+      "text": "Reply with the single word: pong",
+      "path": "request.messages[0].content"
+    }
+  ],
+  "response": [
+    {
+      "type": "thinking",
+      "role": "assistant",
+      "text": "The user wants me to reply with a single word: \"pong\".\n\n1.  **Analyze the request:** The user explicitly asks for a specific response format and content.\n2.  **Identify the content:** The word is \"pong\".\n3.  **Identify the format:** \"single word\".\n4.  **Formulate the response:** The response should be just \"pong\" without punctuation or additional text.\n\nSelf-correction/Verification:\n- Does the user want \"Pong\" or \"pong\"? The prompt says \"pong\" (lowercase). I should stick to the requested casing unless it's a proper noun (which it isn't necessarily here, it's likely a ping-pong game reference).\n- Does the user want punctuation? No, \"single word\".\n\nFinal Output: pong",
+      "path": "merged.choices[0].message.reasoning_content"
+    },
+    {
+      "type": "assistant_text",
+      "role": "assistant",
+      "text": "pong",
+      "path": "merged.choices[0].message.content"
+    }
+  ],
+  "providerFields": [
+    {
+      "direction": "request",
+      "wirePath": "$.stream_options",
+      "mappingName": "provider.openai.stream_options",
+      "displayName": "Stream options",
+      "valueType": "object",
+      "value": {
+        "include_usage": true
+      }
+    }
+  ]
+}

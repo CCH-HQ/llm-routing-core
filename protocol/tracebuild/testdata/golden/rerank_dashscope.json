@@ -1,0 +1,94 @@
+{
+  "schema": "cchp.trace.v1",
+  "operation": "rerank.create",
+  "endpoint": "dashscope.rerank.create",
+  "format": "dashscope",
+  "coverage": "structured",
+  "model": "qwen3-rerank",
+  "usage": {
+    "inputTokens": 79,
+    "outputTokens": 0,
+    "totalTokens": 79
+  },
+  "request": [
+    {
+      "type": "parameters",
+      "path": "request",
+      "meta": {
+        "model": "qwen3-rerank"
+      }
+    },
+    {
+      "type": "user_input",
+      "role": "user",
+      "text": "什么是文本排序模型",
+      "path": "request.input.query",
+      "meta": {
+        "field": "query"
+      }
+    },
+    {
+      "type": "user_input",
+      "role": "user",
+      "text": "文本排序模型广泛用于搜索引擎和推荐系统中,它们根据文本相关性对候选文本进行排序",
+      "path": "request.input.documents[0]",
+      "meta": {
+        "document": 0
+      }
+    },
+    {
+      "type": "user_input",
+      "role": "user",
+      "text": "量子计算是计算科学的一个前沿领域",
+      "path": "request.input.documents[1]",
+      "meta": {
+        "document": 1
+      }
+    },
+    {
+      "type": "user_input",
+      "role": "user",
+      "text": "预训练语言模型的发展给文本排序模型带来了新的进展",
+      "path": "request.input.documents[2]",
+      "meta": {
+        "document": 2
+      }
+    },
+    {
+      "type": "parameters",
+      "path": "request.input.documents",
+      "meta": {
+        "documents": 3
+      }
+    },
+    {
+      "type": "parameters",
+      "output": {
+        "return_documents": false,
+        "top_n": 2,
+        "instruct": "Given a web search query, retrieve relevant passages that answer the query."
+      },
+      "path": "request.parameters"
+    }
+  ],
+  "response": [
+    {
+      "type": "rerank_result",
+      "role": "assistant",
+      "path": "response.output.results[0]",
+      "meta": {
+        "index": 0,
+        "score": 0.9334941
+      }
+    },
+    {
+      "type": "rerank_result",
+      "role": "assistant",
+      "path": "response.output.results[1]",
+      "meta": {
+        "index": 2,
+        "score": 0.7210102
+      }
+    }
+  ]
+}

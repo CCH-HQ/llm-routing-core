@@ -1,0 +1,177 @@
+[
+  {
+    "id": "reasoning.conversation.anthropic_messages.create",
+    "sdk": "anthropic",
+    "request_format": "Anthropic Messages",
+    "endpoint_type": "conversation",
+    "operation_id": "conversation.anthropic_messages.create",
+    "model_profile_key": "anthropic.adaptive_effort",
+    "supported_fields": [
+      "reasoning.budget_tokens",
+      "reasoning.effort",
+      "reasoning.enabled"
+    ],
+    "unsupported_fields": [
+      "reasoning.thinking_level"
+    ]
+  },
+  {
+    "id": "reasoning.conversation.chat_completions.create",
+    "sdk": "openai",
+    "request_format": "OpenAI Chat Completions",
+    "endpoint_type": "conversation",
+    "operation_id": "conversation.chat_completions.create",
+    "model_profile_key": "openai.default",
+    "supported_fields": [
+      "reasoning.effort"
+    ],
+    "unsupported_fields": [
+      "reasoning.budget_tokens",
+      "reasoning.thinking_level",
+      "reasoning.summary"
+    ]
+  },
+  {
+    "id": "reasoning.conversation.gemini_generate_content.create",
+    "sdk": "google",
+    "request_format": "Google Gemini",
+    "endpoint_type": "conversation",
+    "operation_id": "conversation.gemini_generate_content.create",
+    "model_profile_key": "google.default",
+    "supported_fields": [
+      "reasoning.budget_tokens",
+      "reasoning.thinking_level",
+      "reasoning.include_thoughts",
+      "reasoning.effort"
+    ],
+    "unsupported_fields": []
+  },
+  {
+    "id": "reasoning.conversation.responses.create",
+    "sdk": "openai",
+    "request_format": "OpenAI Responses",
+    "endpoint_type": "conversation",
+    "operation_id": "conversation.responses.create",
+    "model_profile_key": "openai.default",
+    "supported_fields": [
+      "reasoning.effort",
+      "reasoning.summary"
+    ],
+    "unsupported_fields": [
+      "reasoning.budget_tokens",
+      "reasoning.thinking_level"
+    ]
+  },
+  {
+    "id": "reasoning.conversation.interactions.create",
+    "sdk": "google",
+    "request_format": "Google Interactions",
+    "endpoint_type": "conversation",
+    "operation_id": "conversation.interactions.create",
+    "model_profile_key": "google.default",
+    "supported_fields": [
+      "reasoning.thinking_level",
+      "reasoning.include_thoughts",
+      "reasoning.effort"
+    ],
+    "unsupported_fields": [
+      "reasoning.budget_tokens"
+    ]
+  },
+  {
+    "id": "reasoning.conversation.converse.create",
+    "sdk": "amazon_bedrock",
+    "request_format": "Bedrock Converse",
+    "endpoint_type": "conversation",
+    "operation_id": "conversation.converse.create",
+    "model_profile_key": "anthropic.adaptive_effort",
+    "supported_fields": [
+      "reasoning.effort",
+      "reasoning.budget_tokens",
+      "reasoning.enabled"
+    ],
+    "unsupported_fields": [
+      "reasoning.thinking_level"
+    ]
+  },
+  {
+    "id": "reasoning.dashscope.conversation.chat_completions.create",
+    "sdk": "dashscope",
+    "request_format": "DashScope Generation",
+    "endpoint_type": "conversation",
+    "operation_id": "conversation.chat_completions.create",
+    "model_profile_key": "openai.default",
+    "supported_fields": [
+      "reasoning.effort",
+      "reasoning.budget_tokens",
+      "reasoning.enabled"
+    ],
+    "unsupported_fields": [
+      "reasoning.thinking_level"
+    ]
+  },
+  {
+    "id": "reasoning.hunyuan.conversation.chat_completions.create",
+    "sdk": "hunyuan",
+    "request_format": "Hunyuan Chat",
+    "endpoint_type": "conversation",
+    "operation_id": "conversation.chat_completions.create",
+    "model_profile_key": "openai.default",
+    "supported_fields": [
+      "reasoning.effort",
+      "reasoning.budget_tokens",
+      "reasoning.enabled"
+    ],
+    "unsupported_fields": [
+      "reasoning.thinking_level"
+    ]
+  },
+  {
+    "id": "reasoning.mistral.conversation.chat_completions.create",
+    "sdk": "mistral",
+    "request_format": "Mistral Chat",
+    "endpoint_type": "conversation",
+    "operation_id": "conversation.chat_completions.create",
+    "model_profile_key": "openai.default",
+    "supported_fields": [
+      "reasoning.effort",
+      "reasoning.budget_tokens",
+      "reasoning.enabled"
+    ],
+    "unsupported_fields": [
+      "reasoning.thinking_level"
+    ]
+  },
+  {
+    "id": "reasoning.cohere.conversation.cohere_chat.create",
+    "sdk": "cohere",
+    "request_format": "Cohere Chat",
+    "endpoint_type": "conversation",
+    "operation_id": "conversation.cohere_chat.create",
+    "model_profile_key": "openai.default",
+    "supported_fields": [
+      "reasoning.effort",
+      "reasoning.budget_tokens",
+      "reasoning.enabled"
+    ],
+    "unsupported_fields": [
+      "reasoning.thinking_level"
+    ]
+  },
+  {
+    "id": "reasoning.ollama.conversation.ollama_chat.create",
+    "sdk": "ollama",
+    "request_format": "Ollama Chat",
+    "endpoint_type": "conversation",
+    "operation_id": "conversation.ollama_chat.create",
+    "model_profile_key": "openai.default",
+    "supported_fields": [
+      "reasoning.effort",
+      "reasoning.budget_tokens",
+      "reasoning.enabled"
+    ],
+    "unsupported_fields": [
+      "reasoning.thinking_level"
+    ]
+  }
+]

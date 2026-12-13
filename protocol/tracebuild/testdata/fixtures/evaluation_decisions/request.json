@@ -1,0 +1,47 @@
+{
+  "model": "gpt-6-luna",
+  "input": [
+    {
+      "type": "message",
+      "role": "user",
+      "content": [
+        {"type": "input_text", "text": "Customer message: I was charged twice for my October invoice and nobody has replied for a week. Fix this today or I am cancelling."},
+        {"type": "input_image", "image_url": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==", "detail": "low"}
+      ]
+    }
+  ],
+  "questions": [
+    {"type": "predicate", "name": "billing_issue", "instructions": "The message is about a billing problem."},
+    {
+      "type": "choice",
+      "name": "tone",
+      "instructions": "What is the tone of the message?",
+      "choices": [
+        {"value": "angry", "description": "Upset or hostile"},
+        {"value": "calm", "description": "Neutral or polite"},
+        {"value": "excited", "description": "Enthusiastic or eager"}
+      ]
+    },
+    {
+      "type": "score",
+      "name": "urgency",
+      "instructions": "How urgent is the message?",
+      "levels": [
+        {"label": "low", "description": "Can wait"},
+        {"label": "medium", "description": "Needs attention this week"},
+        {"label": "high", "description": "Needs attention today"}
+      ]
+    },
+    {
+      "type": "choice",
+      "name": "escalate",
+      "instructions": "Should a human agent take over this conversation?",
+      "choices": [
+        {"value": true, "description": "Hand over to a human agent"},
+        {"value": false, "description": "Keep the automated reply"}
+      ]
+    },
+    {"type": "predicate", "instructions": "The customer is committing payment fraud."}
+  ],
+  "safety_identifier": "user-8842"
+}

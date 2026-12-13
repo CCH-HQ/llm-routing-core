@@ -1,0 +1,23 @@
+{
+  "model": "claude-sonnet-4-6",
+  "max_tokens": 1024,
+  "system": [{"type": "text", "text": "You are a research assistant."}],
+  "tools": [
+    {"type": "web_search_20250305", "name": "web_search", "max_uses": 3},
+    {"name": "get_weather", "description": "Get the weather for a city.", "input_schema": {"type": "object", "properties": {"city": {"type": "string"}}, "required": ["city"]}}
+  ],
+  "messages": [
+    {"role": "user", "content": [
+      {"type": "text", "text": "What happened in Paris today? Also check the weather."},
+      {"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="}}
+    ]},
+    {"role": "assistant", "content": [
+      {"type": "thinking", "thinking": "I should call the weather tool.", "signature": "EqQBCkYIBRgCKkB"},
+      {"type": "redacted_thinking", "data": "EmwKAhgBEgy"},
+      {"type": "tool_use", "id": "toolu_01", "name": "get_weather", "input": {"city": "Paris"}}
+    ]},
+    {"role": "user", "content": [
+      {"type": "tool_result", "tool_use_id": "toolu_01", "content": [{"type": "text", "text": "18°C, cloudy"}]}
+    ]}
+  ]
+}

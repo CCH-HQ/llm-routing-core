@@ -1,0 +1,306 @@
+[
+  {
+    "id": "anthropic_create",
+    "sdk": "anthropic",
+    "request_format": "Anthropic Messages",
+    "endpoint_type": "conversation",
+    "operation_id": "conversation.anthropic_messages.create",
+    "supported_roles": [
+      "system_instruction",
+      "user",
+      "assistant",
+      "tool_result"
+    ],
+    "native_instruction_carriers": [
+      "top_level.system"
+    ],
+    "tool_call_carriers": [
+      "tool_calls",
+      "functionCall",
+      "tool_use"
+    ],
+    "tool_result_carriers": [
+      "tool",
+      "functionResponse",
+      "tool_result"
+    ],
+    "unsupported_role_policy": "fallback_or_warn"
+  },
+  {
+    "id": "google_create",
+    "sdk": "google",
+    "request_format": "Google Gemini",
+    "endpoint_type": "conversation",
+    "operation_id": "conversation.gemini_generate_content.create",
+    "supported_roles": [
+      "system_instruction",
+      "user",
+      "model",
+      "tool_result"
+    ],
+    "native_instruction_carriers": [
+      "systemInstruction"
+    ],
+    "tool_call_carriers": [
+      "tool_calls",
+      "functionCall",
+      "tool_use"
+    ],
+    "tool_result_carriers": [
+      "tool",
+      "functionResponse",
+      "tool_result"
+    ],
+    "unsupported_role_policy": "fallback_or_warn"
+  },
+  {
+    "id": "openai_chat_create",
+    "sdk": "openai",
+    "request_format": "OpenAI Compatible",
+    "endpoint_type": "conversation",
+    "operation_id": "conversation.chat_completions.create",
+    "supported_roles": [
+      "system",
+      "developer",
+      "user",
+      "assistant",
+      "tool",
+      "function"
+    ],
+    "native_instruction_carriers": [
+      "messages[].role=system",
+      "messages[].role=developer"
+    ],
+    "tool_call_carriers": [
+      "tool_calls",
+      "functionCall",
+      "tool_use"
+    ],
+    "tool_result_carriers": [
+      "tool",
+      "functionResponse",
+      "tool_result"
+    ],
+    "unsupported_role_policy": "fallback_or_warn"
+  },
+  {
+    "id": "openai_responses_create",
+    "sdk": "openai",
+    "request_format": "OpenAI Responses",
+    "endpoint_type": "conversation",
+    "operation_id": "conversation.responses.create",
+    "supported_roles": [
+      "system_instruction",
+      "developer",
+      "user",
+      "assistant",
+      "tool",
+      "function"
+    ],
+    "native_instruction_carriers": [
+      "instructions"
+    ],
+    "tool_call_carriers": [
+      "tool_calls",
+      "functionCall",
+      "tool_use"
+    ],
+    "tool_result_carriers": [
+      "tool",
+      "functionResponse",
+      "tool_result"
+    ],
+    "unsupported_role_policy": "fallback_or_warn"
+  },
+  {
+    "id": "google_interactions_create",
+    "sdk": "google",
+    "request_format": "Google Interactions",
+    "endpoint_type": "conversation",
+    "operation_id": "conversation.interactions.create",
+    "supported_roles": [
+      "system_instruction",
+      "user",
+      "assistant",
+      "tool"
+    ],
+    "native_instruction_carriers": [
+      "system_instruction"
+    ],
+    "tool_call_carriers": [
+      "tool_calls",
+      "functionCall",
+      "tool_use"
+    ],
+    "tool_result_carriers": [
+      "tool",
+      "functionResponse",
+      "tool_result"
+    ],
+    "unsupported_role_policy": "fallback_or_warn"
+  },
+  {
+    "id": "bedrock_converse_create",
+    "sdk": "amazon_bedrock",
+    "request_format": "Bedrock Converse",
+    "endpoint_type": "conversation",
+    "operation_id": "conversation.converse.create",
+    "supported_roles": [
+      "system_instruction",
+      "user",
+      "assistant",
+      "tool_result"
+    ],
+    "native_instruction_carriers": [
+      "system"
+    ],
+    "tool_call_carriers": [
+      "toolUse",
+      "tool_calls",
+      "functionCall",
+      "tool_use"
+    ],
+    "tool_result_carriers": [
+      "toolResult",
+      "tool",
+      "functionResponse",
+      "tool_result"
+    ],
+    "unsupported_role_policy": "fallback_or_warn"
+  },
+  {
+    "id": "dashscope_generation_create",
+    "sdk": "dashscope",
+    "request_format": "DashScope Generation",
+    "endpoint_type": "conversation",
+    "operation_id": "conversation.chat_completions.create",
+    "supported_roles": [
+      "system",
+      "user",
+      "assistant",
+      "tool"
+    ],
+    "native_instruction_carriers": [
+      "messages[].role=system"
+    ],
+    "tool_call_carriers": [
+      "tool_calls",
+      "functionCall",
+      "tool_use"
+    ],
+    "tool_result_carriers": [
+      "tool",
+      "functionResponse",
+      "tool_result"
+    ],
+    "unsupported_role_policy": "fallback_or_warn"
+  },
+  {
+    "id": "hunyuan_chat_create",
+    "sdk": "hunyuan",
+    "request_format": "Hunyuan Chat",
+    "endpoint_type": "conversation",
+    "operation_id": "conversation.chat_completions.create",
+    "supported_roles": [
+      "system",
+      "user",
+      "assistant",
+      "tool"
+    ],
+    "native_instruction_carriers": [
+      "messages[].role=system"
+    ],
+    "tool_call_carriers": [
+      "tool_calls",
+      "functionCall",
+      "tool_use"
+    ],
+    "tool_result_carriers": [
+      "tool",
+      "functionResponse",
+      "tool_result"
+    ],
+    "unsupported_role_policy": "fallback_or_warn"
+  },
+  {
+    "id": "mistral_chat_create",
+    "sdk": "mistral",
+    "request_format": "Mistral Chat",
+    "endpoint_type": "conversation",
+    "operation_id": "conversation.chat_completions.create",
+    "supported_roles": [
+      "system",
+      "user",
+      "assistant",
+      "tool"
+    ],
+    "native_instruction_carriers": [
+      "messages[].role=system"
+    ],
+    "tool_call_carriers": [
+      "tool_calls",
+      "functionCall",
+      "tool_use"
+    ],
+    "tool_result_carriers": [
+      "tool",
+      "functionResponse",
+      "tool_result"
+    ],
+    "unsupported_role_policy": "fallback_or_warn"
+  },
+  {
+    "id": "cohere_chat_create",
+    "sdk": "cohere",
+    "request_format": "Cohere Chat",
+    "endpoint_type": "conversation",
+    "operation_id": "conversation.cohere_chat.create",
+    "supported_roles": [
+      "system",
+      "user",
+      "assistant",
+      "tool"
+    ],
+    "native_instruction_carriers": [
+      "messages[].role=system"
+    ],
+    "tool_call_carriers": [
+      "tool_calls",
+      "functionCall",
+      "tool_use"
+    ],
+    "tool_result_carriers": [
+      "tool",
+      "functionResponse",
+      "tool_result"
+    ],
+    "unsupported_role_policy": "fallback_or_warn"
+  },
+  {
+    "id": "ollama_chat_create",
+    "sdk": "ollama",
+    "request_format": "Ollama Chat",
+    "endpoint_type": "conversation",
+    "operation_id": "conversation.ollama_chat.create",
+    "supported_roles": [
+      "system",
+      "user",
+      "assistant",
+      "tool"
+    ],
+    "native_instruction_carriers": [
+      "messages[].role=system"
+    ],
+    "tool_call_carriers": [
+      "tool_calls",
+      "functionCall",
+      "tool_use"
+    ],
+    "tool_result_carriers": [
+      "tool",
+      "functionResponse",
+      "tool_result"
+    ],
+    "unsupported_role_policy": "fallback_or_warn"
+  }
+]

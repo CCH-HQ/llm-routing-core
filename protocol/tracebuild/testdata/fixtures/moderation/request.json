@@ -1,0 +1,1 @@
+{"model": "omni-moderation-latest", "input": [{"type": "text", "text": "some text to check"}, {"type": "image_url", "image_url": {"url": "https://example.org/a.png"}}]}

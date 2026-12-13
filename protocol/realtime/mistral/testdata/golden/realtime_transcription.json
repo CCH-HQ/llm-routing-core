@@ -1,0 +1,531 @@
+{
+  "sources": [
+    "https://docs.mistral.ai/studio/audio/speech_to_text/realtime_transcription",
+    "https://github.com/mistralai/client-python/tree/6229ed96cb5bfcfc9068a11dee5ff357697a8ad9/src/mistralai/client/models",
+    "https://github.com/mistralai/client-python/tree/6229ed96cb5bfcfc9068a11dee5ff357697a8ad9/src/mistralai/extra/realtime",
+    "https://docs.mistral.ai/openapi.yaml"
+  ],
+  "cases": [
+    {
+      "name": "session.update",
+      "source": "https://github.com/mistralai/client-python/blob/6229ed96cb5bfcfc9068a11dee5ff357697a8ad9/src/mistralai/client/models/realtimetranscriptionsessionupdatemessage.py",
+      "dir": "client",
+      "init": true,
+      "frame": {
+        "session": {
+          "audio_format": {
+            "encoding": "pcm_s16le",
+            "sample_rate": 16000
+          },
+          "target_streaming_delay_ms": 1000
+        },
+        "type": "session.update"
+      },
+      "events": [
+        {
+          "Config": {
+            "Extras": {
+              "target_streaming_delay_ms": 1000
+            },
+            "InputAudioFormat": {
+              "Channels": 1,
+              "Encoding": "pcm16",
+              "SampleRate": 16000
+            },
+            "OutputModalities": [
+              "text"
+            ],
+            "SessionKind": "transcription"
+          },
+          "Type": "session_update"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "session": {
+                  "audio_format": {
+                    "encoding": "pcm_s16le",
+                    "sample_rate": 16000
+                  },
+                  "target_streaming_delay_ms": 1000
+                },
+                "type": "session.update"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "session.update mu-law",
+      "source": "https://github.com/mistralai/client-python/blob/6229ed96cb5bfcfc9068a11dee5ff357697a8ad9/src/mistralai/client/models/audioencoding.py",
+      "dir": "client",
+      "frame": {
+        "session": {
+          "audio_format": {
+            "encoding": "pcm_mulaw",
+            "sample_rate": 8000
+          }
+        },
+        "type": "session.update"
+      },
+      "events": [
+        {
+          "Config": {
+            "InputAudioFormat": {
+              "Channels": 1,
+              "Encoding": "g711_ulaw",
+              "SampleRate": 8000
+            },
+            "OutputModalities": [
+              "text"
+            ],
+            "SessionKind": "transcription"
+          },
+          "Type": "session_update"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "session": {
+                  "audio_format": {
+                    "encoding": "pcm_mulaw",
+                    "sample_rate": 8000
+                  }
+                },
+                "type": "session.update"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "input_audio.append",
+      "source": "https://github.com/mistralai/client-python/blob/6229ed96cb5bfcfc9068a11dee5ff357697a8ad9/src/mistralai/client/models/realtimetranscriptioninputaudioappend.py",
+      "dir": "client",
+      "frame": {
+        "audio": "AAECAwQF",
+        "type": "input_audio.append"
+      },
+      "events": [
+        {
+          "Audio": "AAECAwQF",
+          "Type": "input_audio_append"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "audio": "AAECAwQF",
+                "type": "input_audio.append"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "input_audio.flush",
+      "source": "https://github.com/mistralai/client-python/blob/6229ed96cb5bfcfc9068a11dee5ff357697a8ad9/src/mistralai/client/models/realtimetranscriptioninputaudioflush.py",
+      "dir": "client",
+      "frame": {
+        "type": "input_audio.flush"
+      },
+      "events": [
+        {
+          "Type": "input_audio_commit"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "type": "input_audio.flush"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "input_audio.end",
+      "source": "https://github.com/mistralai/client-python/blob/6229ed96cb5bfcfc9068a11dee5ff357697a8ad9/src/mistralai/client/models/realtimetranscriptioninputaudioend.py",
+      "dir": "client",
+      "frame": {
+        "type": "input_audio.end"
+      },
+      "events": [
+        {
+          "Type": "activity_end"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "type": "input_audio.end"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "session.created",
+      "source": "https://github.com/mistralai/client-python/blob/6229ed96cb5bfcfc9068a11dee5ff357697a8ad9/src/mistralai/client/models/realtimetranscriptionsessioncreated.py",
+      "dir": "server",
+      "frame": {
+        "type": "session.created",
+        "session": {
+          "request_id": "req_0001",
+          "model": "voxtral-mini-transcribe-realtime-2602",
+          "audio_format": {
+            "encoding": "pcm_s16le",
+            "sample_rate": 16000
+          },
+          "target_streaming_delay_ms": null
+        }
+      },
+      "events": [
+        {
+          "Config": {
+            "InputAudioFormat": {
+              "Channels": 1,
+              "Encoding": "pcm16",
+              "SampleRate": 16000
+            },
+            "Model": "voxtral-mini-transcribe-realtime-2602",
+            "SessionKind": "transcription"
+          },
+          "Type": "session_ready"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "session": {
+                  "audio_format": {
+                    "encoding": "pcm_s16le",
+                    "sample_rate": 16000
+                  },
+                  "model": "voxtral-mini-transcribe-realtime-2602",
+                  "request_id": "req_cchp_\u003cgenerated\u003e"
+                },
+                "type": "session.created"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "session.updated",
+      "source": "https://github.com/mistralai/client-python/blob/6229ed96cb5bfcfc9068a11dee5ff357697a8ad9/src/mistralai/client/models/realtimetranscriptionsessionupdated.py",
+      "dir": "server",
+      "frame": {
+        "type": "session.updated",
+        "session": {
+          "request_id": "req_0001",
+          "model": "voxtral-mini-transcribe-realtime-2602",
+          "audio_format": {
+            "encoding": "pcm_s16le",
+            "sample_rate": 16000
+          },
+          "target_streaming_delay_ms": 1000
+        }
+      },
+      "events": [
+        {
+          "Config": {
+            "InputAudioFormat": {
+              "Channels": 1,
+              "Encoding": "pcm16",
+              "SampleRate": 16000
+            },
+            "Model": "voxtral-mini-transcribe-realtime-2602",
+            "SessionKind": "transcription"
+          },
+          "Type": "session_updated"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "session": {
+                  "audio_format": {
+                    "encoding": "pcm_s16le",
+                    "sample_rate": 16000
+                  },
+                  "model": "voxtral-mini-transcribe-realtime-2602",
+                  "request_id": "req_cchp_\u003cgenerated\u003e"
+                },
+                "type": "session.updated"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "transcription.language",
+      "source": "https://github.com/mistralai/client-python/blob/6229ed96cb5bfcfc9068a11dee5ff357697a8ad9/src/mistralai/client/models/transcriptionstreamlanguage.py",
+      "dir": "server",
+      "frame": {
+        "type": "transcription.language",
+        "audio_language": "en"
+      },
+      "lossy": "the detected language has no canonical event; same-format sessions forward the frame unchanged",
+      "events": [
+        {
+          "Type": "unknown"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "unrepresentable": true
+        }
+      ],
+      "redecoded": []
+    },
+    {
+      "name": "transcription.text.delta",
+      "source": "https://docs.mistral.ai/studio/audio/speech_to_text/realtime_transcription",
+      "dir": "server",
+      "frame": {
+        "type": "transcription.text.delta",
+        "text": "Hello, "
+      },
+      "events": [
+        {
+          "Delta": "Hello, ",
+          "Type": "input_transcript_delta"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "text": "Hello, ",
+                "type": "transcription.text.delta"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "transcription.segment",
+      "source": "https://github.com/mistralai/client-python/blob/6229ed96cb5bfcfc9068a11dee5ff357697a8ad9/src/mistralai/client/models/transcriptionstreamsegmentdelta.py",
+      "dir": "server",
+      "frame": {
+        "type": "transcription.segment",
+        "text": "Hello, how are you?",
+        "start": 0.0,
+        "end": 1.6
+      },
+      "lossy": "segments have no canonical event; same-format sessions forward the frame unchanged",
+      "events": [
+        {
+          "Type": "unknown"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "unrepresentable": true
+        }
+      ],
+      "redecoded": []
+    },
+    {
+      "name": "transcription.done",
+      "source": "https://github.com/mistralai/client-python/blob/6229ed96cb5bfcfc9068a11dee5ff357697a8ad9/src/mistralai/client/models/transcriptionstreamdone.py",
+      "dir": "server",
+      "frame": {
+        "type": "transcription.done",
+        "model": "voxtral-mini-transcribe-realtime-2602",
+        "text": "Hello, how are you?",
+        "language": "en",
+        "usage": {
+          "prompt_tokens": 0,
+          "completion_tokens": 7,
+          "total_tokens": 7,
+          "prompt_audio_seconds": 2,
+          "service_tier": "standard"
+        },
+        "segments": [
+          {
+            "type": "transcription_segment",
+            "text": "Hello, how are you?",
+            "start": 0.0,
+            "end": 1.6
+          }
+        ]
+      },
+      "lossy": "跨协议会话里来源按句定稿:这一句还没有按增量写出的文字先补成 transcription.text.delta,transcription.done 随任务结束事件写出",
+      "events": [
+        {
+          "HasUsage": true,
+          "Text": "Hello, how are you?",
+          "Type": "input_transcript_done",
+          "Usage": {
+            "AudioInputMillis": 2000,
+            "OutputTokens": 7,
+            "TotalTokens": 7
+          }
+        },
+        {
+          "Type": "session_closed"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "text": "how are you?",
+                "type": "transcription.text.delta"
+              }
+            }
+          ]
+        },
+        {
+          "event": 1,
+          "frames": [
+            {
+              "frame": {
+                "language": null,
+                "model": "voxtral-mini-transcribe-realtime-2602",
+                "text": "Hello, how are you?",
+                "type": "transcription.done",
+                "usage": {
+                  "completion_tokens": 7,
+                  "prompt_audio_seconds": 2,
+                  "prompt_tokens": 0,
+                  "total_tokens": 7
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "redecoded": [
+        {
+          "Delta": "how are you?",
+          "Type": "input_transcript_delta"
+        },
+        {
+          "HasUsage": true,
+          "Text": "Hello, how are you?",
+          "Type": "input_transcript_done",
+          "Usage": {
+            "AudioInputMillis": 2000,
+            "OutputTokens": 7,
+            "TotalTokens": 7
+          }
+        },
+        {
+          "Type": "session_closed"
+        }
+      ]
+    },
+    {
+      "name": "error",
+      "source": "https://github.com/mistralai/client-python/blob/6229ed96cb5bfcfc9068a11dee5ff357697a8ad9/src/mistralai/client/models/realtimetranscriptionerrordetail.py",
+      "dir": "server",
+      "frame": {
+        "type": "error",
+        "error": {
+          "message": "Audio format updates are rejected after audio starts.",
+          "code": 1008
+        }
+      },
+      "events": [
+        {
+          "ErrorCode": "1008",
+          "ErrorMessage": "Audio format updates are rejected after audio starts.",
+          "Type": "error"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "error": {
+                  "code": 1008,
+                  "message": "Audio format updates are rejected after audio starts."
+                },
+                "type": "error"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "error with detail object",
+      "source": "https://github.com/mistralai/client-python/blob/6229ed96cb5bfcfc9068a11dee5ff357697a8ad9/src/mistralai/extra/realtime/connection.py",
+      "dir": "server",
+      "frame": {
+        "type": "error",
+        "error": {
+          "message": {
+            "detail": "Invalid model"
+          },
+          "code": 3001
+        }
+      },
+      "events": [
+        {
+          "ErrorCode": "3001",
+          "ErrorMessage": "Invalid model",
+          "Type": "error"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "error": {
+                  "code": 3001,
+                  "message": "Invalid model"
+                },
+                "type": "error"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

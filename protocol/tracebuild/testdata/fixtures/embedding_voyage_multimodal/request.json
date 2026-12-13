@@ -1,0 +1,1 @@
+{"model":"voyage-multimodal-3.5","input_type":"query","inputs":[{"content":[{"type":"text","text":"Quarterly revenue chart"},{"type":"image_url","image_url":"https://example.com/chart.png"}]},{"content":[{"type":"image_base64","image_base64":"data:image/jpeg;base64,/9j/4AAQSkZJRg=="}]}]}

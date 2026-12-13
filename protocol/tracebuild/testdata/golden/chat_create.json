@@ -1,0 +1,38 @@
+{
+  "schema": "cchp.trace.v1",
+  "operation": "conversation.chat_completions.create",
+  "endpoint": "openai.conversation.chat_completions.create",
+  "format": "openaicompat",
+  "coverage": "full",
+  "model": "glm-5",
+  "stopReason": "end_turn",
+  "usage": {
+    "inputTokens": 12,
+    "outputTokens": 1,
+    "totalTokens": 13
+  },
+  "request": [
+    {
+      "type": "parameters",
+      "path": "request",
+      "meta": {
+        "model": "glm-5",
+        "stream": false
+      }
+    },
+    {
+      "type": "user_input",
+      "role": "user",
+      "text": "Reply with the single word: pong",
+      "path": "request.messages[0].content"
+    }
+  ],
+  "response": [
+    {
+      "type": "assistant_text",
+      "role": "assistant",
+      "text": "pong",
+      "path": "response.choices[0].message.content"
+    }
+  ]
+}

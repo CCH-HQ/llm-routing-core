@@ -1,0 +1,22 @@
+{
+  "status": 200,
+  "contentType": "application/json",
+  "body": {
+    "task": {
+      "created_at": 1792051200,
+      "duration": 8,
+      "error": {
+        "code": "internal_error",
+        "message": "The task expired before it finished."
+      },
+      "id": "cchp_01JAKQ9V4G8E2N6X5W7Y3Z1T0R",
+      "modality": "video",
+      "model": "veo-3.1-generate-preview",
+      "ratio": "",
+      "resolution": "720P",
+      "status": "failed",
+      "task_type": "regeneration",
+      "updated_at": 1792051380
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "standardWebhooks": false,
+  "contentType": "application/json",
+  "body": {
+    "task": {
+      "content": {
+        "prompt": "[Shot 1] A lighthouse in a storm, waves breaking over the rocks."
+      },
+      "created_at": 1792051200,
+      "duration": 8,
+      "id": "cchp_01JAKQ9V4G8E2N6X5W7Y3Z1T0R",
+      "modality": "text",
+      "model": "veo-3.1-generate-preview",
+      "ratio": "",
+      "status": "succeeded",
+      "task_type": "h3_context_ir",
+      "updated_at": 1792051380
+    }
+  }
+}

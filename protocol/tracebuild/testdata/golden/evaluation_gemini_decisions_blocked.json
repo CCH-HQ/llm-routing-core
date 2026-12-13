@@ -1,0 +1,114 @@
+{
+  "schema": "cchp.trace.v1",
+  "operation": "evaluation.create",
+  "endpoint": "google.evaluation.create",
+  "format": "google_interactions",
+  "coverage": "structured",
+  "model": "gemini-decision-1",
+  "usage": {
+    "inputTokens": 358,
+    "outputTokens": 0,
+    "totalTokens": 358
+  },
+  "request": [
+    {
+      "type": "parameters",
+      "path": "request",
+      "meta": {
+        "model": "gemini-decision-1"
+      }
+    },
+    {
+      "type": "user_input",
+      "role": "user",
+      "text": "Customer photo for return request #8821.",
+      "path": "request.input[0]"
+    },
+    {
+      "type": "image",
+      "role": "user",
+      "mediaType": "image/png",
+      "path": "request.input[1]",
+      "meta": {
+        "base64Bytes": 12,
+        "source": "base64"
+      }
+    },
+    {
+      "type": "evaluation_question",
+      "role": "user",
+      "text": "Is the customer reporting a product defect?",
+      "name": "is_defect",
+      "input": {
+        "true": "The product itself is broken or faulty.",
+        "false": "Preference, sizing, shipping, or pricing complaint."
+      },
+      "path": "request.questions.is_defect",
+      "meta": {
+        "questionType": "noul"
+      }
+    },
+    {
+      "type": "evaluation_question",
+      "role": "user",
+      "text": "Which department should handle this request?",
+      "name": "department",
+      "input": {
+        "choices": [
+          {
+            "value": "billing",
+            "description": "Payments, invoices, and refunds."
+          },
+          {
+            "value": "shipping",
+            "description": "Delivery and tracking."
+          },
+          {
+            "value": "other"
+          }
+        ]
+      },
+      "path": "request.questions.department",
+      "meta": {
+        "questionType": "choice"
+      }
+    },
+    {
+      "type": "evaluation_question",
+      "role": "user",
+      "text": "How severe is this issue for the user?",
+      "name": "severity",
+      "input": {
+        "levels": [
+          {
+            "value": 0,
+            "description": "Cosmetic: appearance only."
+          },
+          {
+            "value": 1,
+            "description": "Workaround available."
+          },
+          {
+            "value": 2,
+            "description": "Fully blocked."
+          }
+        ]
+      },
+      "path": "request.questions.severity",
+      "meta": {
+        "questionType": "score"
+      }
+    }
+  ],
+  "response": [
+    {
+      "type": "refusal",
+      "role": "assistant",
+      "text": "The input was blocked by the input policy.",
+      "path": "response.prompt_feedback",
+      "meta": {
+        "blockReason": "safety"
+      }
+    }
+  ]
+}

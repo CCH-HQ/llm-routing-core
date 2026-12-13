@@ -1,0 +1,11 @@
+{
+  "status": 200,
+  "contentType": "application/json",
+  "body": {
+    "error": {
+      "code": "internal_error",
+      "message": "The upstream service failed to generate the result."
+    },
+    "status": "failed"
+  }
+}

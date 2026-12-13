@@ -1,0 +1,9 @@
+{
+  "status": 202,
+  "contentType": "application/json",
+  "body": {
+    "model": "veo-3.1-generate-preview",
+    "progress": 0,
+    "status": "pending"
+  }
+}

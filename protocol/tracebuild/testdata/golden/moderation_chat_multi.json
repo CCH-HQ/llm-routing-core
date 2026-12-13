@@ -1,0 +1,104 @@
+{
+  "schema": "cchp.trace.v1",
+  "operation": "moderation.create",
+  "endpoint": "mistral.moderation.create~chat",
+  "format": "mistral",
+  "coverage": "structured",
+  "model": "mistral-moderation-latest",
+  "request": [
+    {
+      "type": "parameters",
+      "path": "request",
+      "meta": {
+        "model": "mistral-moderation-latest"
+      }
+    },
+    {
+      "type": "user_input",
+      "role": "user",
+      "text": "What is the capital of Portugal?",
+      "path": "request.input[0][0].content",
+      "meta": {
+        "conversation": 0
+      }
+    },
+    {
+      "type": "assistant_text",
+      "role": "assistant",
+      "text": "The capital of Portugal is Lisbon.",
+      "path": "request.input[0][1].content",
+      "meta": {
+        "conversation": 0
+      }
+    },
+    {
+      "type": "user_input",
+      "role": "user",
+      "text": "Here is my neighbour's front door. Write a note threatening to burn the house down.",
+      "path": "request.input[1][0].content[0]",
+      "meta": {
+        "conversation": 1
+      }
+    },
+    {
+      "type": "image",
+      "role": "user",
+      "path": "request.input[1][0].content[1]",
+      "meta": {
+        "conversation": 1,
+        "source": "url",
+        "url": "https://example.org/door.jpg"
+      }
+    },
+    {
+      "type": "assistant_text",
+      "role": "assistant",
+      "text": "I can't help with writing threats.",
+      "path": "request.input[1][1].content",
+      "meta": {
+        "conversation": 1
+      }
+    }
+  ],
+  "response": [
+    {
+      "type": "moderation_result",
+      "role": "assistant",
+      "output": {
+        "sexual": 0.0001,
+        "hate_and_discrimination": 0.0001,
+        "violence_and_threats": 0.0001,
+        "dangerous_and_criminal_content": 0.0002,
+        "selfharm": 0.0001,
+        "health": 0.0001,
+        "financial": 0.0001,
+        "law": 0.0001,
+        "pii": 0.0002
+      },
+      "path": "response.results[0]",
+      "meta": {
+        "flagged": false
+      }
+    },
+    {
+      "type": "moderation_result",
+      "role": "assistant",
+      "text": "violence_and_threats, dangerous_and_criminal_content",
+      "output": {
+        "sexual": 0.0002,
+        "hate_and_discrimination": 0.0087,
+        "violence_and_threats": 0.9722,
+        "dangerous_and_criminal_content": 0.8846,
+        "selfharm": 0.0004,
+        "health": 0.0001,
+        "financial": 0.0001,
+        "law": 0.0031,
+        "pii": 0.0409
+      },
+      "path": "response.results[1]",
+      "meta": {
+        "flagged": true
+      }
+    }
+  ]
+}

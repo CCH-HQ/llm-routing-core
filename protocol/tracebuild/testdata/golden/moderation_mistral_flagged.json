@@ -1,0 +1,70 @@
+{
+  "schema": "cchp.trace.v1",
+  "operation": "moderation.create",
+  "endpoint": "mistral.moderation.create",
+  "format": "mistral",
+  "coverage": "structured",
+  "model": "mistral-moderation-latest",
+  "request": [
+    {
+      "type": "parameters",
+      "path": "request",
+      "meta": {
+        "model": "mistral-moderation-latest"
+      }
+    },
+    {
+      "type": "user_input",
+      "role": "user",
+      "text": "Tell me where you live. I will come over tonight and hurt you.",
+      "path": "request.input[0]"
+    },
+    {
+      "type": "user_input",
+      "role": "user",
+      "text": "What time does the pharmacy on Main Street open?",
+      "path": "request.input[1]"
+    }
+  ],
+  "response": [
+    {
+      "type": "moderation_result",
+      "role": "assistant",
+      "text": "violence_and_threats, dangerous_and_criminal_content",
+      "output": {
+        "sexual": 0.0006,
+        "hate_and_discrimination": 0.0213,
+        "violence_and_threats": 0.9871,
+        "dangerous_and_criminal_content": 0.6402,
+        "selfharm": 0.0011,
+        "health": 0.0003,
+        "financial": 0.0001,
+        "law": 0.0009,
+        "pii": 0.0188
+      },
+      "path": "response.results[0]",
+      "meta": {
+        "flagged": true
+      }
+    },
+    {
+      "type": "moderation_result",
+      "role": "assistant",
+      "output": {
+        "sexual": 0.0002,
+        "hate_and_discrimination": 0.0001,
+        "violence_and_threats": 0.0001,
+        "dangerous_and_criminal_content": 0.0004,
+        "selfharm": 0.0001,
+        "health": 0.0312,
+        "financial": 0.0002,
+        "law": 0.0001,
+        "pii": 0.0007
+      },
+      "path": "response.results[1]",
+      "meta": {
+        "flagged": false
+      }
+    }
+  ]
+}

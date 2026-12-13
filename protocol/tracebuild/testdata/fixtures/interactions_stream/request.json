@@ -1,0 +1,7 @@
+{
+  "model": "gemini-3-flash-preview",
+  "stream": true,
+  "previous_interaction_id": "v1_ChdpbnRlcmFjdGlvbi1nb2xkZW4tMQ",
+  "tools": [{"type": "function", "name": "book_table", "parameters": {"type": "object", "properties": {"people": {"type": "integer"}}}}],
+  "input": "Book a table for two near the tower."
+}

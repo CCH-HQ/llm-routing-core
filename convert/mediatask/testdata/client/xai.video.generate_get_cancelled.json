@@ -1,0 +1,11 @@
+{
+  "status": 200,
+  "contentType": "application/json",
+  "body": {
+    "error": {
+      "code": "aborted",
+      "message": "The task was cancelled."
+    },
+    "status": "failed"
+  }
+}

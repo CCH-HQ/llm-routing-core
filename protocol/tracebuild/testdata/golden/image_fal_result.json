@@ -1,0 +1,22 @@
+{
+  "schema": "cchp.trace.v1",
+  "operation": "image.get",
+  "endpoint": "fal.image.get",
+  "format": "fal",
+  "coverage": "structured",
+  "request": [],
+  "response": [
+    {
+      "type": "image",
+      "role": "assistant",
+      "mediaType": "image/jpeg",
+      "path": "response.images[0]",
+      "meta": {
+        "height": 768,
+        "source": "url",
+        "url": "https://v3.fal.media/files/koala/abc123.jpeg",
+        "width": 1024
+      }
+    }
+  ]
+}

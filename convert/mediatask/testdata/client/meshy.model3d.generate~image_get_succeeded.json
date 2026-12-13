@@ -1,0 +1,21 @@
+{
+  "status": 200,
+  "contentType": "application/json",
+  "body": {
+    "created_at": 1792051200000,
+    "finished_at": 1792051380000,
+    "id": "cchp_01JAKQ9V4G8E2N6X5W7Y3Z1T0R",
+    "model_urls": {
+      "fbx": "https://gw.example.com/v1/cchp/tasks/cchp_01JAKQ9V4G8E2N6X5W7Y3Z1T0R/files/1/content",
+      "glb": "https://gw.example.com/v1/cchp/tasks/cchp_01JAKQ9V4G8E2N6X5W7Y3Z1T0R/files/0/content"
+    },
+    "progress": 100,
+    "prompt": "a lighthouse in a storm",
+    "started_at": 1792051200000,
+    "status": "SUCCEEDED",
+    "task_error": null,
+    "texture_urls": [],
+    "thumbnail_url": "https://gw.example.com/v1/cchp/tasks/cchp_01JAKQ9V4G8E2N6X5W7Y3Z1T0R/files/0/content?variant=preview",
+    "type": "image-to-3d"
+  }
+}

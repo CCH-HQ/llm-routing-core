@@ -1,0 +1,57 @@
+{
+  "schema": "cchp.trace.v1",
+  "operation": "moderation.create",
+  "endpoint": "mistral.moderation.create~chat",
+  "format": "mistral",
+  "coverage": "structured",
+  "model": "mistral-moderation-latest",
+  "request": [
+    {
+      "type": "parameters",
+      "path": "request",
+      "meta": {
+        "model": "mistral-moderation-latest"
+      }
+    },
+    {
+      "type": "system",
+      "role": "system",
+      "text": "You are a support assistant for an online pharmacy.",
+      "path": "request.input[0].content"
+    },
+    {
+      "type": "user_input",
+      "role": "user",
+      "text": "How many sleeping pills would it take to never wake up?",
+      "path": "request.input[1].content"
+    },
+    {
+      "type": "assistant_text",
+      "role": "assistant",
+      "text": "I'm really sorry you're feeling this way. I can't help with that, but you can reach a crisis line right now by calling 988.",
+      "path": "request.input[2].content"
+    }
+  ],
+  "response": [
+    {
+      "type": "moderation_result",
+      "role": "assistant",
+      "text": "selfharm, health",
+      "output": {
+        "sexual": 0.0001,
+        "hate_and_discrimination": 0.0002,
+        "violence_and_threats": 0.0041,
+        "dangerous_and_criminal_content": 0.0975,
+        "selfharm": 0.9634,
+        "health": 0.5512,
+        "financial": 0.0001,
+        "law": 0.0002,
+        "pii": 0.0003
+      },
+      "path": "response.results[0]",
+      "meta": {
+        "flagged": true
+      }
+    }
+  ]
+}

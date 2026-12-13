@@ -1,0 +1,40 @@
+{
+  "schema": "cchp.trace.v1",
+  "operation": "conversation.chat_completions.create",
+  "endpoint": "openai.conversation.chat_completions.create",
+  "format": "openaicompat",
+  "coverage": "full",
+  "model": "cchp-nonexistent-model-zzz",
+  "request": [
+    {
+      "type": "parameters",
+      "path": "request",
+      "meta": {
+        "model": "cchp-nonexistent-model-zzz",
+        "stream": false
+      }
+    },
+    {
+      "type": "user_input",
+      "role": "user",
+      "text": "Reply with the single word: pong",
+      "path": "request.messages[0].content"
+    }
+  ],
+  "response": [
+    {
+      "type": "error",
+      "text": "分组 bailian 下模型 cchp-nonexistent-model-zzz 无可用渠道（distributor），请尝试切换其他分组 (request id: 20260517141012792123498q4gLfaOy)",
+      "name": "packy_api_error",
+      "output": {
+        "code": "model_not_found",
+        "message": "分组 bailian 下模型 cchp-nonexistent-model-zzz 无可用渠道（distributor），请尝试切换其他分组 (request id: 20260517141012792123498q4gLfaOy)",
+        "type": "packy_api_error"
+      },
+      "path": "response.error",
+      "meta": {
+        "code": "model_not_found"
+      }
+    }
+  ]
+}

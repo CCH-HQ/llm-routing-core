@@ -1,0 +1,18 @@
+--cchpboundary
+Content-Disposition: form-data; name="model"
+
+dall-e-2
+--cchpboundary
+Content-Disposition: form-data; name="n"
+
+2
+--cchpboundary
+Content-Disposition: form-data; name="size"
+
+512x512
+--cchpboundary
+Content-Disposition: form-data; name="image"; filename="otter.png"
+Content-Type: image/png
+
+PNGBINARY
+--cchpboundary--

@@ -1,0 +1,9 @@
+event: 352
+data: {"code":0,"message":"","data":"AAABAAIAAwA="}
+
+event: 351
+data: {"code":0,"message":"","data":null,"sentence":{"phonemes":[],"text":"你好,world。","words":[]}}
+
+event: 152
+data: {"code":20000000,"message":"OK","data":null,"usage":{"text_words":10}}
+

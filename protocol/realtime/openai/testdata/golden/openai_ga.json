@@ -1,0 +1,2527 @@
+{
+  "sources": [
+    "https://developers.openai.com/api/docs/api-reference/realtime-client-events",
+    "https://developers.openai.com/api/docs/api-reference/realtime-server-events",
+    "https://developers.openai.com/api/docs/guides/realtime-conversations",
+    "https://developers.openai.com/api/docs/guides/realtime-transcription",
+    "https://github.com/openai/openai-go/tree/v3.74.0/realtime"
+  ],
+  "cases": [
+    {
+      "name": "session.update",
+      "source": "https://developers.openai.com/api/docs/guides/realtime-conversations",
+      "dir": "client",
+      "init": true,
+      "frame": {
+        "type": "session.update",
+        "session": {
+          "type": "realtime",
+          "model": "gpt-realtime",
+          "instructions": "Be extra nice today!",
+          "output_modalities": [
+            "audio"
+          ],
+          "audio": {
+            "input": {
+              "format": {
+                "type": "audio/pcm",
+                "rate": 24000
+              },
+              "transcription": {
+                "model": "gpt-4o-transcribe",
+                "language": "en"
+              },
+              "turn_detection": {
+                "type": "semantic_vad",
+                "create_response": true,
+                "interrupt_response": true
+              }
+            },
+            "output": {
+              "format": {
+                "type": "audio/pcm",
+                "rate": 24000
+              },
+              "voice": "marin"
+            }
+          },
+          "tools": [
+            {
+              "type": "function",
+              "name": "generate_horoscope",
+              "description": "Give today's horoscope for an astrological sign.",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "sign": {
+                    "type": "string",
+                    "description": "The sign for the horoscope."
+                  }
+                },
+                "required": [
+                  "sign"
+                ]
+              }
+            }
+          ],
+          "tool_choice": "auto",
+          "max_output_tokens": 4096
+        }
+      },
+      "events": [
+        {
+          "Config": {
+            "InputAudioFormat": {
+              "Channels": 1,
+              "Encoding": "pcm16",
+              "SampleRate": 24000
+            },
+            "InputTranscription": {
+              "Language": "en",
+              "Model": "gpt-4o-transcribe"
+            },
+            "Instructions": "Be extra nice today!",
+            "MaxOutputTokens": 4096,
+            "Model": "gpt-realtime",
+            "OutputAudioFormat": {
+              "Channels": 1,
+              "Encoding": "pcm16",
+              "SampleRate": 24000
+            },
+            "OutputModalities": [
+              "audio"
+            ],
+            "SessionKind": "conversation",
+            "ToolChoice": {
+              "Type": "auto"
+            },
+            "Tools": [
+              {
+                "Description": "Give today's horoscope for an astrological sign.",
+                "Name": "generate_horoscope",
+                "Parameters": {
+                  "properties": {
+                    "sign": {
+                      "description": "The sign for the horoscope.",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "sign"
+                  ],
+                  "type": "object"
+                },
+                "Type": "function"
+              }
+            ],
+            "TurnDetection": {
+              "CreateResponse": true,
+              "InterruptResponse": true,
+              "Mode": "semantic_vad"
+            },
+            "Voice": "marin"
+          },
+          "Type": "session_update"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "type": "session.update",
+                "session": {
+                  "type": "realtime",
+                  "model": "gpt-realtime",
+                  "instructions": "Be extra nice today!",
+                  "output_modalities": [
+                    "audio"
+                  ],
+                  "audio": {
+                    "input": {
+                      "format": {
+                        "type": "audio/pcm",
+                        "rate": 24000
+                      },
+                      "transcription": {
+                        "model": "gpt-4o-transcribe",
+                        "language": "en"
+                      },
+                      "turn_detection": {
+                        "type": "semantic_vad",
+                        "create_response": true,
+                        "interrupt_response": true
+                      }
+                    },
+                    "output": {
+                      "format": {
+                        "type": "audio/pcm",
+                        "rate": 24000
+                      },
+                      "voice": "marin"
+                    }
+                  },
+                  "tools": [
+                    {
+                      "type": "function",
+                      "name": "generate_horoscope",
+                      "description": "Give today's horoscope for an astrological sign.",
+                      "parameters": {
+                        "properties": {
+                          "sign": {
+                            "description": "The sign for the horoscope.",
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "sign"
+                        ],
+                        "type": "object"
+                      }
+                    }
+                  ],
+                  "tool_choice": "auto",
+                  "max_output_tokens": 4096
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "session.update transcription",
+      "source": "https://developers.openai.com/api/docs/guides/realtime-transcription",
+      "dir": "client",
+      "frame": {
+        "type": "session.update",
+        "session": {
+          "type": "transcription",
+          "audio": {
+            "input": {
+              "format": {
+                "type": "audio/pcmu"
+              },
+              "transcription": {
+                "model": "gpt-4o-transcribe",
+                "prompt": "Expect product names"
+              },
+              "turn_detection": {
+                "type": "server_vad",
+                "threshold": 0.5,
+                "prefix_padding_ms": 300,
+                "silence_duration_ms": 500
+              }
+            }
+          }
+        }
+      },
+      "events": [
+        {
+          "Config": {
+            "InputAudioFormat": {
+              "Channels": 1,
+              "Encoding": "g711_ulaw",
+              "SampleRate": 8000
+            },
+            "InputTranscription": {
+              "Model": "gpt-4o-transcribe",
+              "Prompt": "Expect product names"
+            },
+            "OutputAudioFormat": {
+              "Channels": 1,
+              "Encoding": "pcm16",
+              "SampleRate": 24000
+            },
+            "SessionKind": "transcription",
+            "TurnDetection": {
+              "Mode": "server_vad",
+              "PrefixPaddingMillis": 300,
+              "SilenceMillis": 500,
+              "Threshold": 0.5
+            }
+          },
+          "Type": "session_update"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "type": "session.update",
+                "session": {
+                  "type": "transcription",
+                  "audio": {
+                    "input": {
+                      "format": {
+                        "type": "audio/pcmu"
+                      },
+                      "transcription": {
+                        "model": "gpt-4o-transcribe",
+                        "prompt": "Expect product names"
+                      },
+                      "turn_detection": {
+                        "type": "server_vad",
+                        "threshold": 0.5,
+                        "prefix_padding_ms": 300,
+                        "silence_duration_ms": 500
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "input_audio_buffer.append",
+      "source": "https://developers.openai.com/api/docs/guides/realtime-conversations",
+      "dir": "client",
+      "frame": {
+        "type": "input_audio_buffer.append",
+        "audio": "AAECAwQF"
+      },
+      "events": [
+        {
+          "Audio": "AAECAwQF",
+          "Type": "input_audio_append"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "type": "input_audio_buffer.append",
+                "audio": "AAECAwQF"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "input_audio_buffer.commit",
+      "source": "https://developers.openai.com/api/docs/guides/realtime-conversations",
+      "dir": "client",
+      "frame": {
+        "type": "input_audio_buffer.commit"
+      },
+      "events": [
+        {
+          "Type": "input_audio_commit"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "type": "input_audio_buffer.commit"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "input_audio_buffer.clear",
+      "source": "https://developers.openai.com/api/docs/api-reference/realtime-client-events",
+      "dir": "client",
+      "frame": {
+        "event_id": "event_clear_1",
+        "type": "input_audio_buffer.clear"
+      },
+      "events": [
+        {
+          "EventID": "event_clear_1",
+          "Type": "input_audio_clear"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "type": "input_audio_buffer.clear",
+                "event_id": "event_clear_1"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "conversation.item.create text",
+      "source": "https://developers.openai.com/api/docs/guides/realtime-conversations",
+      "dir": "client",
+      "frame": {
+        "type": "conversation.item.create",
+        "item": {
+          "type": "message",
+          "role": "user",
+          "content": [
+            {
+              "type": "input_text",
+              "text": "What is my horoscope? I am an aquarius."
+            }
+          ]
+        }
+      },
+      "events": [
+        {
+          "Item": {
+            "Role": "user",
+            "Text": "What is my horoscope? I am an aquarius."
+          },
+          "Type": "conversation_item_create"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "type": "conversation.item.create",
+                "item": {
+                  "type": "message",
+                  "role": "user",
+                  "content": [
+                    {
+                      "type": "input_text",
+                      "text": "What is my horoscope? I am an aquarius."
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "conversation.item.create input_audio",
+      "source": "https://developers.openai.com/api/docs/guides/realtime-conversations",
+      "dir": "client",
+      "frame": {
+        "type": "conversation.item.create",
+        "item": {
+          "type": "message",
+          "role": "user",
+          "content": [
+            {
+              "type": "input_audio",
+              "audio": "AAECAwQF"
+            }
+          ]
+        }
+      },
+      "events": [
+        {
+          "Item": {
+            "Audio": "AAECAwQF",
+            "Role": "user"
+          },
+          "Type": "conversation_item_create"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "type": "conversation.item.create",
+                "item": {
+                  "type": "message",
+                  "role": "user",
+                  "content": [
+                    {
+                      "type": "input_audio",
+                      "audio": "AAECAwQF"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "conversation.item.create input_image",
+      "source": "https://developers.openai.com/api/docs/guides/realtime-conversations",
+      "dir": "client",
+      "frame": {
+        "type": "conversation.item.create",
+        "item": {
+          "type": "message",
+          "role": "user",
+          "content": [
+            {
+              "type": "input_image",
+              "image_url": "data:image/png;base64,iVBORw0K"
+            }
+          ]
+        }
+      },
+      "events": [
+        {
+          "Item": {
+            "Image": "iVBORw0K",
+            "ImageMIME": "image/png",
+            "Role": "user"
+          },
+          "Type": "conversation_item_create"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "type": "conversation.item.create",
+                "item": {
+                  "type": "message",
+                  "role": "user",
+                  "content": [
+                    {
+                      "type": "input_image",
+                      "image_url": "data:image/png;base64,iVBORw0K"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "conversation.item.create assistant text",
+      "source": "https://developers.openai.com/api/docs/api-reference/realtime-client-events",
+      "dir": "client",
+      "frame": {
+        "type": "conversation.item.create",
+        "previous_item_id": "item_U1",
+        "item": {
+          "id": "item_A0",
+          "type": "message",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "Hello again."
+            }
+          ]
+        }
+      },
+      "events": [
+        {
+          "Item": {
+            "ID": "item_A0",
+            "Role": "assistant",
+            "Text": "Hello again."
+          },
+          "Type": "conversation_item_create"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "type": "conversation.item.create",
+                "item": {
+                  "id": "item_A0",
+                  "type": "message",
+                  "role": "assistant",
+                  "content": [
+                    {
+                      "type": "output_text",
+                      "text": "Hello again."
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "conversation.item.create function_call",
+      "source": "https://developers.openai.com/api/docs/api-reference/realtime-client-events",
+      "dir": "client",
+      "frame": {
+        "type": "conversation.item.create",
+        "item": {
+          "type": "function_call",
+          "call_id": "call_sHlR7iaFwQ2YQOqm",
+          "name": "generate_horoscope",
+          "arguments": "{\"sign\":\"Aquarius\"}"
+        }
+      },
+      "events": [
+        {
+          "Item": {
+            "Role": "assistant",
+            "ToolCall": {
+              "Arguments": "{\"sign\":\"Aquarius\"}",
+              "ID": "call_sHlR7iaFwQ2YQOqm",
+              "Name": "generate_horoscope"
+            }
+          },
+          "Type": "conversation_item_create"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "type": "conversation.item.create",
+                "item": {
+                  "type": "function_call",
+                  "call_id": "call_sHlR7iaFwQ2YQOqm",
+                  "name": "generate_horoscope",
+                  "arguments": "{\"sign\":\"Aquarius\"}"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "conversation.item.create function_call_output",
+      "source": "https://developers.openai.com/api/docs/guides/realtime-conversations",
+      "dir": "client",
+      "frame": {
+        "type": "conversation.item.create",
+        "item": {
+          "type": "function_call_output",
+          "call_id": "call_sHlR7iaFwQ2YQOqm",
+          "output": "{\"horoscope\": \"You will soon meet a new friend.\"}"
+        }
+      },
+      "events": [
+        {
+          "Item": {
+            "Role": "user",
+            "ToolCallID": "call_sHlR7iaFwQ2YQOqm",
+            "ToolOutput": "{\"horoscope\": \"You will soon meet a new friend.\"}"
+          },
+          "Type": "conversation_item_create"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "type": "conversation.item.create",
+                "item": {
+                  "type": "function_call_output",
+                  "call_id": "call_sHlR7iaFwQ2YQOqm",
+                  "output": "{\"horoscope\": \"You will soon meet a new friend.\"}"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "conversation.item.retrieve",
+      "source": "https://developers.openai.com/api/docs/api-reference/realtime-client-events",
+      "dir": "client",
+      "frame": {
+        "event_id": "event_retrieve_1",
+        "type": "conversation.item.retrieve",
+        "item_id": "item_U1"
+      },
+      "lossy": "conversation.item.retrieve has no canonical event; same-format sessions forward the frame unchanged",
+      "events": [
+        {
+          "EventID": "event_retrieve_1",
+          "Type": "unknown"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "unrepresentable": true
+        }
+      ],
+      "redecoded": []
+    },
+    {
+      "name": "conversation.item.truncate",
+      "source": "https://developers.openai.com/api/docs/guides/realtime-conversations",
+      "dir": "client",
+      "frame": {
+        "type": "conversation.item.truncate",
+        "item_id": "item_1234",
+        "content_index": 0,
+        "audio_end_ms": 1500
+      },
+      "events": [
+        {
+          "AudioEndMillis": 1500,
+          "ItemID": "item_1234",
+          "Type": "conversation_item_truncate"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "type": "conversation.item.truncate",
+                "item_id": "item_1234",
+                "content_index": 0,
+                "audio_end_ms": 1500
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "conversation.item.delete",
+      "source": "https://developers.openai.com/api/docs/api-reference/realtime-client-events",
+      "dir": "client",
+      "frame": {
+        "event_id": "event_delete_1",
+        "type": "conversation.item.delete",
+        "item_id": "item_A0"
+      },
+      "events": [
+        {
+          "EventID": "event_delete_1",
+          "ItemID": "item_A0",
+          "Type": "conversation_item_delete"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "type": "conversation.item.delete",
+                "event_id": "event_delete_1",
+                "item_id": "item_A0"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "response.create",
+      "source": "https://developers.openai.com/api/docs/guides/realtime-conversations",
+      "dir": "client",
+      "frame": {
+        "type": "response.create"
+      },
+      "events": [
+        {
+          "Type": "response_create"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "type": "response.create"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "response.create out-of-band",
+      "source": "https://developers.openai.com/api/docs/guides/realtime-conversations",
+      "dir": "client",
+      "frame": {
+        "type": "response.create",
+        "response": {
+          "conversation": "none",
+          "output_modalities": [
+            "text"
+          ],
+          "instructions": "Classify the sentiment of the conversation."
+        }
+      },
+      "events": [
+        {
+          "Response": {
+            "Conversation": "none",
+            "Instructions": "Classify the sentiment of the conversation.",
+            "OutputModalities": [
+              "text"
+            ]
+          },
+          "Type": "response_create"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "type": "response.create",
+                "response": {
+                  "output_modalities": [
+                    "text"
+                  ],
+                  "instructions": "Classify the sentiment of the conversation.",
+                  "conversation": "none"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "response.cancel",
+      "source": "https://developers.openai.com/api/docs/api-reference/realtime-client-events",
+      "dir": "client",
+      "frame": {
+        "type": "response.cancel"
+      },
+      "events": [
+        {
+          "Type": "response_cancel"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "type": "response.cancel"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "output_audio_buffer.clear",
+      "source": "https://developers.openai.com/api/docs/api-reference/realtime-client-events",
+      "dir": "client",
+      "frame": {
+        "type": "output_audio_buffer.clear"
+      },
+      "lossy": "output_audio_buffer.clear (WebRTC and SIP only) has no canonical event; same-format sessions forward the frame unchanged",
+      "events": [
+        {
+          "Type": "unknown"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "unrepresentable": true
+        }
+      ],
+      "redecoded": []
+    },
+    {
+      "name": "session.created",
+      "source": "https://developers.openai.com/api/docs/api-reference/realtime-server-events",
+      "dir": "server",
+      "frame": {
+        "type": "session.created",
+        "event_id": "event_C1",
+        "session": {
+          "type": "realtime",
+          "object": "realtime.session",
+          "id": "sess_C1",
+          "model": "gpt-realtime",
+          "output_modalities": [
+            "audio"
+          ],
+          "instructions": "Be extra nice today!",
+          "audio": {
+            "input": {
+              "format": {
+                "type": "audio/pcm",
+                "rate": 24000
+              },
+              "transcription": null,
+              "turn_detection": {
+                "type": "server_vad",
+                "threshold": 0.5,
+                "prefix_padding_ms": 300,
+                "silence_duration_ms": 200,
+                "create_response": true,
+                "interrupt_response": true
+              }
+            },
+            "output": {
+              "format": {
+                "type": "audio/pcm",
+                "rate": 24000
+              },
+              "voice": "marin",
+              "speed": 1
+            }
+          },
+          "tools": [],
+          "tool_choice": "auto",
+          "max_output_tokens": "inf",
+          "tracing": null,
+          "truncation": "auto",
+          "prompt": null,
+          "expires_at": 1760000000,
+          "include": null
+        }
+      },
+      "events": [
+        {
+          "Config": {
+            "Extras": {
+              "expires_at": 1760000000,
+              "truncation": "auto"
+            },
+            "InputAudioFormat": {
+              "Channels": 1,
+              "Encoding": "pcm16",
+              "SampleRate": 24000
+            },
+            "Instructions": "Be extra nice today!",
+            "Model": "gpt-realtime",
+            "OutputAudioFormat": {
+              "Channels": 1,
+              "Encoding": "pcm16",
+              "SampleRate": 24000
+            },
+            "OutputModalities": [
+              "audio"
+            ],
+            "SessionKind": "conversation",
+            "ToolChoice": {
+              "Type": "auto"
+            },
+            "TurnDetection": {
+              "CreateResponse": true,
+              "InterruptResponse": true,
+              "Mode": "server_vad",
+              "PrefixPaddingMillis": 300,
+              "SilenceMillis": 200,
+              "Threshold": 0.5
+            },
+            "Voice": "marin"
+          },
+          "EventID": "event_C1",
+          "Type": "session_ready"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "event_id": "event_cchp_\u003cgenerated\u003e",
+                "session": {
+                  "audio": {
+                    "input": {
+                      "format": {
+                        "type": "audio/pcm",
+                        "rate": 24000
+                      },
+                      "turn_detection": {
+                        "type": "server_vad",
+                        "threshold": 0.5,
+                        "prefix_padding_ms": 300,
+                        "silence_duration_ms": 200,
+                        "create_response": true,
+                        "interrupt_response": true
+                      }
+                    },
+                    "output": {
+                      "format": {
+                        "type": "audio/pcm",
+                        "rate": 24000
+                      },
+                      "voice": "marin"
+                    }
+                  },
+                  "expires_at": 1760000000,
+                  "include": null,
+                  "instructions": "Be extra nice today!",
+                  "model": "gpt-realtime",
+                  "output_modalities": [
+                    "audio"
+                  ],
+                  "prompt": null,
+                  "tool_choice": "auto",
+                  "tracing": null,
+                  "truncation": "auto",
+                  "type": "realtime",
+                  "id": "sess_cchp_\u003cgenerated\u003e",
+                  "object": "realtime.session"
+                },
+                "type": "session.created"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "session.updated",
+      "source": "https://developers.openai.com/api/docs/api-reference/realtime-server-events",
+      "dir": "server",
+      "frame": {
+        "type": "session.updated",
+        "event_id": "event_C2",
+        "session": {
+          "type": "realtime",
+          "object": "realtime.session",
+          "id": "sess_C1",
+          "model": "gpt-realtime",
+          "output_modalities": [
+            "audio"
+          ],
+          "audio": {
+            "input": {
+              "format": {
+                "type": "audio/pcm",
+                "rate": 24000
+              }
+            },
+            "output": {
+              "format": {
+                "type": "audio/pcm",
+                "rate": 24000
+              },
+              "voice": "marin"
+            }
+          }
+        }
+      },
+      "events": [
+        {
+          "Config": {
+            "InputAudioFormat": {
+              "Channels": 1,
+              "Encoding": "pcm16",
+              "SampleRate": 24000
+            },
+            "Model": "gpt-realtime",
+            "OutputAudioFormat": {
+              "Channels": 1,
+              "Encoding": "pcm16",
+              "SampleRate": 24000
+            },
+            "OutputModalities": [
+              "audio"
+            ],
+            "SessionKind": "conversation",
+            "Voice": "marin"
+          },
+          "EventID": "event_C2",
+          "Type": "session_updated"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "event_id": "event_cchp_\u003cgenerated\u003e",
+                "session": {
+                  "type": "realtime",
+                  "model": "gpt-realtime",
+                  "output_modalities": [
+                    "audio"
+                  ],
+                  "audio": {
+                    "input": {
+                      "format": {
+                        "type": "audio/pcm",
+                        "rate": 24000
+                      }
+                    },
+                    "output": {
+                      "format": {
+                        "type": "audio/pcm",
+                        "rate": 24000
+                      },
+                      "voice": "marin"
+                    }
+                  },
+                  "id": "sess_cchp_\u003cgenerated\u003e",
+                  "object": "realtime.session"
+                },
+                "type": "session.updated"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "conversation.created",
+      "source": "https://developers.openai.com/api/docs/api-reference/realtime-server-events",
+      "dir": "server",
+      "frame": {
+        "type": "conversation.created",
+        "event_id": "event_C3",
+        "conversation": {
+          "id": "conv_C1",
+          "object": "realtime.conversation"
+        }
+      },
+      "lossy": "conversation.created has no canonical event; same-format sessions forward the frame unchanged",
+      "events": [
+        {
+          "EventID": "event_C3",
+          "Type": "unknown"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "unrepresentable": true
+        }
+      ],
+      "redecoded": []
+    },
+    {
+      "name": "input_audio_buffer.speech_started",
+      "source": "https://developers.openai.com/api/docs/api-reference/realtime-server-events",
+      "dir": "server",
+      "frame": {
+        "type": "input_audio_buffer.speech_started",
+        "event_id": "event_C4",
+        "audio_start_ms": 1000,
+        "item_id": "item_U1"
+      },
+      "events": [
+        {
+          "EventID": "event_C4",
+          "ItemID": "item_U1",
+          "Type": "speech_started"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "event_id": "event_cchp_\u003cgenerated\u003e",
+                "item_id": "item_U1",
+                "type": "input_audio_buffer.speech_started"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "input_audio_buffer.speech_stopped",
+      "source": "https://developers.openai.com/api/docs/api-reference/realtime-server-events",
+      "dir": "server",
+      "frame": {
+        "type": "input_audio_buffer.speech_stopped",
+        "event_id": "event_C5",
+        "audio_end_ms": 2000,
+        "item_id": "item_U1"
+      },
+      "events": [
+        {
+          "EventID": "event_C5",
+          "ItemID": "item_U1",
+          "Type": "speech_stopped"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "event_id": "event_cchp_\u003cgenerated\u003e",
+                "item_id": "item_U1",
+                "type": "input_audio_buffer.speech_stopped"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "input_audio_buffer.committed",
+      "source": "https://developers.openai.com/api/docs/api-reference/realtime-server-events",
+      "dir": "server",
+      "frame": {
+        "type": "input_audio_buffer.committed",
+        "event_id": "event_C6",
+        "previous_item_id": null,
+        "item_id": "item_U1"
+      },
+      "events": [
+        {
+          "EventID": "event_C6",
+          "ItemID": "item_U1",
+          "Type": "input_committed"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "event_id": "event_cchp_\u003cgenerated\u003e",
+                "item_id": "item_U1",
+                "previous_item_id": null,
+                "type": "input_audio_buffer.committed"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "input_audio_buffer.cleared",
+      "source": "https://developers.openai.com/api/docs/api-reference/realtime-server-events",
+      "dir": "server",
+      "frame": {
+        "type": "input_audio_buffer.cleared",
+        "event_id": "event_C7"
+      },
+      "lossy": "input_audio_buffer.cleared has no canonical event; same-format sessions forward the frame unchanged",
+      "events": [
+        {
+          "EventID": "event_C7",
+          "Type": "unknown"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "unrepresentable": true
+        }
+      ],
+      "redecoded": []
+    },
+    {
+      "name": "input_audio_buffer.timeout_triggered",
+      "source": "https://developers.openai.com/api/docs/api-reference/realtime-server-events",
+      "dir": "server",
+      "frame": {
+        "type": "input_audio_buffer.timeout_triggered",
+        "event_id": "event_C8",
+        "audio_start_ms": 39100,
+        "audio_end_ms": 49300,
+        "item_id": "item_U2"
+      },
+      "lossy": "input_audio_buffer.timeout_triggered has no canonical event; same-format sessions forward the frame unchanged",
+      "events": [
+        {
+          "EventID": "event_C8",
+          "ItemID": "item_U2",
+          "Type": "unknown"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "unrepresentable": true
+        }
+      ],
+      "redecoded": []
+    },
+    {
+      "name": "conversation.item.added",
+      "source": "https://developers.openai.com/api/docs/api-reference/realtime-server-events",
+      "dir": "server",
+      "frame": {
+        "type": "conversation.item.added",
+        "event_id": "event_C9",
+        "previous_item_id": null,
+        "item": {
+          "id": "item_U1",
+          "object": "realtime.item",
+          "type": "message",
+          "status": "completed",
+          "role": "user",
+          "content": [
+            {
+              "type": "input_audio",
+              "transcript": null
+            }
+          ]
+        }
+      },
+      "lossy": "conversation.item.added has no canonical event; same-format sessions forward the frame unchanged",
+      "events": [
+        {
+          "EventID": "event_C9",
+          "Type": "unknown"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "unrepresentable": true
+        }
+      ],
+      "redecoded": []
+    },
+    {
+      "name": "conversation.item.input_audio_transcription.delta",
+      "source": "https://developers.openai.com/api/docs/guides/realtime-transcription",
+      "dir": "server",
+      "frame": {
+        "type": "conversation.item.input_audio_transcription.delta",
+        "event_id": "event_C10",
+        "item_id": "item_U1",
+        "content_index": 0,
+        "delta": "Hello, "
+      },
+      "events": [
+        {
+          "Delta": "Hello, ",
+          "EventID": "event_C10",
+          "ItemID": "item_U1",
+          "Type": "input_transcript_delta"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "content_index": 0,
+                "delta": "Hello, ",
+                "event_id": "event_cchp_\u003cgenerated\u003e",
+                "item_id": "item_U1",
+                "type": "conversation.item.input_audio_transcription.delta"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "conversation.item.input_audio_transcription.segment",
+      "source": "https://developers.openai.com/api/docs/api-reference/realtime-server-events",
+      "dir": "server",
+      "frame": {
+        "type": "conversation.item.input_audio_transcription.segment",
+        "event_id": "event_C11",
+        "item_id": "item_U1",
+        "content_index": 0,
+        "id": "seg_0001",
+        "text": "Hello, how are you?",
+        "speaker": "spk_1",
+        "start": 0.0,
+        "end": 1.4
+      },
+      "lossy": "transcription segments (diarization) have no canonical event; same-format sessions forward the frame unchanged",
+      "events": [
+        {
+          "EventID": "event_C11",
+          "ItemID": "item_U1",
+          "Type": "unknown"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "unrepresentable": true
+        }
+      ],
+      "redecoded": []
+    },
+    {
+      "name": "conversation.item.input_audio_transcription.completed tokens",
+      "source": "https://developers.openai.com/api/docs/guides/realtime-transcription",
+      "dir": "server",
+      "frame": {
+        "type": "conversation.item.input_audio_transcription.completed",
+        "event_id": "event_C12",
+        "item_id": "item_U1",
+        "content_index": 0,
+        "transcript": "Hello, how are you?",
+        "usage": {
+          "type": "tokens",
+          "total_tokens": 22,
+          "input_tokens": 16,
+          "input_token_details": {
+            "text_tokens": 0,
+            "audio_tokens": 16
+          },
+          "output_tokens": 6
+        }
+      },
+      "events": [
+        {
+          "EventID": "event_C12",
+          "HasUsage": true,
+          "ItemID": "item_U1",
+          "Text": "Hello, how are you?",
+          "Type": "input_transcript_done",
+          "Usage": {
+            "InputTokens": 16,
+            "OutputTokens": 6,
+            "TotalTokens": 22
+          }
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "content_index": 0,
+                "event_id": "event_cchp_\u003cgenerated\u003e",
+                "item_id": "item_U1",
+                "transcript": "Hello, how are you?",
+                "type": "conversation.item.input_audio_transcription.completed",
+                "usage": {
+                  "input_tokens": 16,
+                  "output_tokens": 6,
+                  "total_tokens": 22,
+                  "type": "tokens"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "conversation.item.input_audio_transcription.completed duration",
+      "source": "https://developers.openai.com/api/docs/api-reference/realtime-server-events",
+      "dir": "server",
+      "frame": {
+        "type": "conversation.item.input_audio_transcription.completed",
+        "event_id": "event_C13",
+        "item_id": "item_U2",
+        "content_index": 0,
+        "transcript": "Bonjour, pouvez-vous m'entendre ?",
+        "languages": [
+          {
+            "code": "fr"
+          }
+        ],
+        "usage": {
+          "type": "duration",
+          "seconds": 2.4
+        }
+      },
+      "events": [
+        {
+          "EventID": "event_C13",
+          "HasUsage": true,
+          "ItemID": "item_U2",
+          "Text": "Bonjour, pouvez-vous m'entendre ?",
+          "Type": "input_transcript_done",
+          "Usage": {
+            "AudioInputMillis": 2400
+          }
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "content_index": 0,
+                "event_id": "event_cchp_\u003cgenerated\u003e",
+                "item_id": "item_U2",
+                "transcript": "Bonjour, pouvez-vous m'entendre ?",
+                "type": "conversation.item.input_audio_transcription.completed",
+                "usage": {
+                  "seconds": 2.4,
+                  "type": "duration"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "conversation.item.input_audio_transcription.failed",
+      "source": "https://developers.openai.com/api/docs/api-reference/realtime-server-events",
+      "dir": "server",
+      "frame": {
+        "type": "conversation.item.input_audio_transcription.failed",
+        "event_id": "event_C14",
+        "item_id": "item_U3",
+        "content_index": 0,
+        "error": {
+          "type": "transcription_error",
+          "code": "audio_unintelligible",
+          "message": "The audio could not be transcribed.",
+          "param": null
+        }
+      },
+      "events": [
+        {
+          "ErrorCode": "audio_unintelligible",
+          "ErrorMessage": "The audio could not be transcribed.",
+          "EventID": "event_C14",
+          "ItemID": "item_U3",
+          "Type": "input_transcript_failed"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "content_index": 0,
+                "error": {
+                  "code": "audio_unintelligible",
+                  "message": "The audio could not be transcribed.",
+                  "type": "transcription_error"
+                },
+                "event_id": "event_cchp_\u003cgenerated\u003e",
+                "item_id": "item_U3",
+                "type": "conversation.item.input_audio_transcription.failed"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "conversation.item.retrieved",
+      "source": "https://developers.openai.com/api/docs/api-reference/realtime-server-events",
+      "dir": "server",
+      "frame": {
+        "type": "conversation.item.retrieved",
+        "event_id": "event_C15",
+        "item": {
+          "id": "item_U1",
+          "object": "realtime.item",
+          "type": "message",
+          "status": "completed",
+          "role": "user",
+          "content": [
+            {
+              "type": "input_audio",
+              "transcript": "Hello, how are you?"
+            }
+          ]
+        }
+      },
+      "lossy": "conversation.item.retrieved has no canonical event; same-format sessions forward the frame unchanged",
+      "events": [
+        {
+          "EventID": "event_C15",
+          "Type": "unknown"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "unrepresentable": true
+        }
+      ],
+      "redecoded": []
+    },
+    {
+      "name": "response.created",
+      "source": "https://developers.openai.com/api/docs/api-reference/realtime-server-events",
+      "dir": "server",
+      "frame": {
+        "type": "response.created",
+        "event_id": "event_C16",
+        "response": {
+          "object": "realtime.response",
+          "id": "resp_R1",
+          "status": "in_progress",
+          "status_details": null,
+          "output": [],
+          "conversation_id": "conv_C1",
+          "output_modalities": [
+            "audio"
+          ],
+          "max_output_tokens": "inf",
+          "audio": {
+            "output": {
+              "format": {
+                "type": "audio/pcm",
+                "rate": 24000
+              },
+              "voice": "marin"
+            }
+          },
+          "usage": null,
+          "metadata": null
+        }
+      },
+      "events": [
+        {
+          "EventID": "event_C16",
+          "ResponseID": "resp_R1",
+          "Type": "response_created"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "event_id": "event_cchp_\u003cgenerated\u003e",
+                "response": {
+                  "id": "resp_R1",
+                  "object": "realtime.response",
+                  "output": [],
+                  "status": "in_progress"
+                },
+                "type": "response.created"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "response.output_item.added",
+      "source": "https://developers.openai.com/api/docs/api-reference/realtime-server-events",
+      "dir": "server",
+      "frame": {
+        "type": "response.output_item.added",
+        "event_id": "event_C17",
+        "response_id": "resp_R1",
+        "output_index": 0,
+        "item": {
+          "id": "item_A1",
+          "object": "realtime.item",
+          "type": "message",
+          "status": "in_progress",
+          "role": "assistant",
+          "content": []
+        }
+      },
+      "lossy": "item lifecycle events have no canonical event; same-format sessions forward the frame unchanged",
+      "events": [
+        {
+          "EventID": "event_C17",
+          "ResponseID": "resp_R1",
+          "Type": "unknown"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "unrepresentable": true
+        }
+      ],
+      "redecoded": []
+    },
+    {
+      "name": "response.content_part.added",
+      "source": "https://developers.openai.com/api/docs/api-reference/realtime-server-events",
+      "dir": "server",
+      "frame": {
+        "type": "response.content_part.added",
+        "event_id": "event_C18",
+        "response_id": "resp_R1",
+        "item_id": "item_A1",
+        "output_index": 0,
+        "content_index": 0,
+        "part": {
+          "type": "audio",
+          "transcript": ""
+        }
+      },
+      "lossy": "content part lifecycle events have no canonical event; same-format sessions forward the frame unchanged",
+      "events": [
+        {
+          "EventID": "event_C18",
+          "ItemID": "item_A1",
+          "ResponseID": "resp_R1",
+          "Type": "unknown"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "unrepresentable": true
+        }
+      ],
+      "redecoded": []
+    },
+    {
+      "name": "response.output_audio_transcript.delta",
+      "source": "https://developers.openai.com/api/docs/api-reference/realtime-server-events",
+      "dir": "server",
+      "frame": {
+        "type": "response.output_audio_transcript.delta",
+        "event_id": "event_C19",
+        "response_id": "resp_R1",
+        "item_id": "item_A1",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": "Hello! "
+      },
+      "events": [
+        {
+          "Delta": "Hello! ",
+          "EventID": "event_C19",
+          "ItemID": "item_A1",
+          "ResponseID": "resp_R1",
+          "Type": "output_transcript_delta"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "content_index": 0,
+                "delta": "Hello! ",
+                "event_id": "event_cchp_\u003cgenerated\u003e",
+                "item_id": "item_A1",
+                "output_index": 0,
+                "response_id": "resp_R1",
+                "type": "response.output_audio_transcript.delta"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "response.output_audio.delta",
+      "source": "https://developers.openai.com/api/docs/api-reference/realtime-server-events",
+      "dir": "server",
+      "frame": {
+        "type": "response.output_audio.delta",
+        "event_id": "event_C20",
+        "response_id": "resp_R1",
+        "item_id": "item_A1",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": "AAECAwQFBgc="
+      },
+      "events": [
+        {
+          "Audio": "AAECAwQFBgc=",
+          "AudioFormat": {
+            "Channels": 1,
+            "Encoding": "pcm16",
+            "SampleRate": 24000
+          },
+          "EventID": "event_C20",
+          "ItemID": "item_A1",
+          "ResponseID": "resp_R1",
+          "Type": "audio_delta"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "content_index": 0,
+                "delta": "AAECAwQFBgc=",
+                "event_id": "event_cchp_\u003cgenerated\u003e",
+                "item_id": "item_A1",
+                "output_index": 0,
+                "response_id": "resp_R1",
+                "type": "response.output_audio.delta"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "response.output_audio.done",
+      "source": "https://developers.openai.com/api/docs/api-reference/realtime-server-events",
+      "dir": "server",
+      "frame": {
+        "type": "response.output_audio.done",
+        "event_id": "event_C21",
+        "response_id": "resp_R1",
+        "item_id": "item_A1",
+        "output_index": 0,
+        "content_index": 0
+      },
+      "events": [
+        {
+          "EventID": "event_C21",
+          "ItemID": "item_A1",
+          "ResponseID": "resp_R1",
+          "Type": "audio_done"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "content_index": 0,
+                "event_id": "event_cchp_\u003cgenerated\u003e",
+                "item_id": "item_A1",
+                "output_index": 0,
+                "response_id": "resp_R1",
+                "type": "response.output_audio.done"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "response.output_audio_transcript.done",
+      "source": "https://developers.openai.com/api/docs/api-reference/realtime-server-events",
+      "dir": "server",
+      "frame": {
+        "type": "response.output_audio_transcript.done",
+        "event_id": "event_C22",
+        "response_id": "resp_R1",
+        "item_id": "item_A1",
+        "output_index": 0,
+        "content_index": 0,
+        "transcript": "Hello! I'm doing well."
+      },
+      "events": [
+        {
+          "EventID": "event_C22",
+          "ItemID": "item_A1",
+          "ResponseID": "resp_R1",
+          "Text": "Hello! I'm doing well.",
+          "Type": "output_transcript_done"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "content_index": 0,
+                "event_id": "event_cchp_\u003cgenerated\u003e",
+                "item_id": "item_A1",
+                "output_index": 0,
+                "response_id": "resp_R1",
+                "transcript": "Hello! I'm doing well.",
+                "type": "response.output_audio_transcript.done"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "response.content_part.done",
+      "source": "https://developers.openai.com/api/docs/api-reference/realtime-server-events",
+      "dir": "server",
+      "frame": {
+        "type": "response.content_part.done",
+        "event_id": "event_C23",
+        "response_id": "resp_R1",
+        "item_id": "item_A1",
+        "output_index": 0,
+        "content_index": 0,
+        "part": {
+          "type": "audio",
+          "transcript": "Hello! I'm doing well."
+        }
+      },
+      "lossy": "content part lifecycle events have no canonical event; same-format sessions forward the frame unchanged",
+      "events": [
+        {
+          "EventID": "event_C23",
+          "ItemID": "item_A1",
+          "ResponseID": "resp_R1",
+          "Type": "unknown"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "unrepresentable": true
+        }
+      ],
+      "redecoded": []
+    },
+    {
+      "name": "response.output_item.done",
+      "source": "https://developers.openai.com/api/docs/api-reference/realtime-server-events",
+      "dir": "server",
+      "frame": {
+        "type": "response.output_item.done",
+        "event_id": "event_C24",
+        "response_id": "resp_R1",
+        "output_index": 0,
+        "item": {
+          "id": "item_A1",
+          "object": "realtime.item",
+          "type": "message",
+          "status": "completed",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "output_audio",
+              "transcript": "Hello! I'm doing well."
+            }
+          ]
+        }
+      },
+      "lossy": "item lifecycle events have no canonical event; same-format sessions forward the frame unchanged",
+      "events": [
+        {
+          "EventID": "event_C24",
+          "ResponseID": "resp_R1",
+          "Type": "unknown"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "unrepresentable": true
+        }
+      ],
+      "redecoded": []
+    },
+    {
+      "name": "response.done with usage",
+      "source": "https://developers.openai.com/api/docs/guides/realtime-conversations",
+      "dir": "server",
+      "frame": {
+        "type": "response.done",
+        "event_id": "event_C25",
+        "response": {
+          "object": "realtime.response",
+          "id": "resp_R1",
+          "status": "completed",
+          "status_details": null,
+          "output": [
+            {
+              "object": "realtime.item",
+              "id": "item_A1",
+              "type": "message",
+              "status": "completed",
+              "role": "assistant",
+              "content": [
+                {
+                  "type": "output_audio",
+                  "transcript": "Hello! I'm doing well."
+                }
+              ]
+            }
+          ],
+          "usage": {
+            "total_tokens": 420,
+            "input_tokens": 350,
+            "output_tokens": 70,
+            "input_token_details": {
+              "text_tokens": 290,
+              "audio_tokens": 60,
+              "image_tokens": 0,
+              "cached_tokens": 256,
+              "cached_tokens_details": {
+                "text_tokens": 192,
+                "audio_tokens": 64,
+                "image_tokens": 0
+              }
+            },
+            "output_token_details": {
+              "text_tokens": 10,
+              "audio_tokens": 60
+            }
+          }
+        }
+      },
+      "events": [
+        {
+          "EventID": "event_C25",
+          "HasUsage": true,
+          "ResponseID": "resp_R1",
+          "Status": "completed",
+          "Type": "response_done",
+          "Usage": {
+            "AudioCacheReadTokens": 64,
+            "CacheReadTokens": 256,
+            "CachedInputTokens": 256,
+            "InputAudioTokens": 60,
+            "InputTokens": 350,
+            "OutputAudioTokens": 60,
+            "OutputTokens": 70,
+            "TotalTokens": 420
+          }
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "event_id": "event_cchp_\u003cgenerated\u003e",
+                "response": {
+                  "id": "resp_R1",
+                  "object": "realtime.response",
+                  "output": [],
+                  "status": "completed",
+                  "usage": {
+                    "input_token_details": {
+                      "audio_tokens": 60,
+                      "cached_tokens": 256,
+                      "cached_tokens_details": {
+                        "audio_tokens": 64,
+                        "image_tokens": 0,
+                        "text_tokens": 192
+                      },
+                      "image_tokens": 0,
+                      "text_tokens": 290
+                    },
+                    "input_tokens": 350,
+                    "output_token_details": {
+                      "audio_tokens": 60,
+                      "text_tokens": 10
+                    },
+                    "output_tokens": 70,
+                    "total_tokens": 420
+                  }
+                },
+                "type": "response.done"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "response.created text",
+      "source": "https://developers.openai.com/api/docs/api-reference/realtime-server-events",
+      "dir": "server",
+      "frame": {
+        "type": "response.created",
+        "event_id": "event_C26",
+        "response": {
+          "object": "realtime.response",
+          "id": "resp_R2",
+          "status": "in_progress",
+          "output": []
+        }
+      },
+      "events": [
+        {
+          "EventID": "event_C26",
+          "ResponseID": "resp_R2",
+          "Type": "response_created"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "event_id": "event_cchp_\u003cgenerated\u003e",
+                "response": {
+                  "id": "resp_R2",
+                  "object": "realtime.response",
+                  "output": [],
+                  "status": "in_progress"
+                },
+                "type": "response.created"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "response.output_text.delta",
+      "source": "https://developers.openai.com/api/docs/api-reference/realtime-server-events",
+      "dir": "server",
+      "frame": {
+        "type": "response.output_text.delta",
+        "event_id": "event_C27",
+        "response_id": "resp_R2",
+        "item_id": "item_A2",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": "Positive"
+      },
+      "events": [
+        {
+          "Delta": "Positive",
+          "EventID": "event_C27",
+          "ItemID": "item_A2",
+          "ResponseID": "resp_R2",
+          "Type": "text_delta"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "content_index": 0,
+                "delta": "Positive",
+                "event_id": "event_cchp_\u003cgenerated\u003e",
+                "item_id": "item_A2",
+                "output_index": 0,
+                "response_id": "resp_R2",
+                "type": "response.output_text.delta"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "response.output_text.done",
+      "source": "https://developers.openai.com/api/docs/api-reference/realtime-server-events",
+      "dir": "server",
+      "frame": {
+        "type": "response.output_text.done",
+        "event_id": "event_C28",
+        "response_id": "resp_R2",
+        "item_id": "item_A2",
+        "output_index": 0,
+        "content_index": 0,
+        "text": "Positive"
+      },
+      "events": [
+        {
+          "EventID": "event_C28",
+          "ItemID": "item_A2",
+          "ResponseID": "resp_R2",
+          "Text": "Positive",
+          "Type": "text_done"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "content_index": 0,
+                "event_id": "event_cchp_\u003cgenerated\u003e",
+                "item_id": "item_A2",
+                "output_index": 0,
+                "response_id": "resp_R2",
+                "text": "Positive",
+                "type": "response.output_text.done"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "response.function_call_arguments.delta",
+      "source": "https://developers.openai.com/api/docs/api-reference/realtime-server-events",
+      "dir": "server",
+      "frame": {
+        "type": "response.function_call_arguments.delta",
+        "event_id": "event_C29",
+        "response_id": "resp_R2",
+        "item_id": "item_F1",
+        "output_index": 1,
+        "call_id": "call_sHlR7iaFwQ2YQOqm",
+        "delta": "{\"sign\":"
+      },
+      "lossy": "argument deltas have no canonical event; the gateway emits the tool call once from response.function_call_arguments.done",
+      "events": [
+        {
+          "EventID": "event_C29",
+          "ItemID": "item_F1",
+          "ResponseID": "resp_R2",
+          "Type": "unknown"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "unrepresentable": true
+        }
+      ],
+      "redecoded": []
+    },
+    {
+      "name": "response.function_call_arguments.done",
+      "source": "https://developers.openai.com/api/docs/guides/realtime-conversations",
+      "dir": "server",
+      "frame": {
+        "type": "response.function_call_arguments.done",
+        "event_id": "event_C30",
+        "response_id": "resp_R2",
+        "item_id": "item_F1",
+        "output_index": 1,
+        "call_id": "call_sHlR7iaFwQ2YQOqm",
+        "name": "generate_horoscope",
+        "arguments": "{\"sign\":\"Aquarius\"}"
+      },
+      "lossy": "a tool call is encoded as response.function_call_arguments.done followed by response.output_item.done",
+      "events": [
+        {
+          "EventID": "event_C30",
+          "ItemID": "item_F1",
+          "ResponseID": "resp_R2",
+          "ToolCalls": [
+            {
+              "Arguments": "{\"sign\":\"Aquarius\"}",
+              "ID": "call_sHlR7iaFwQ2YQOqm",
+              "Name": "generate_horoscope"
+            }
+          ],
+          "Type": "tool_call"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "arguments": "{\"sign\":\"Aquarius\"}",
+                "call_id": "call_sHlR7iaFwQ2YQOqm",
+                "event_id": "event_cchp_\u003cgenerated\u003e",
+                "item_id": "call_sHlR7iaFwQ2YQOqm",
+                "name": "generate_horoscope",
+                "output_index": 0,
+                "response_id": "resp_R2",
+                "type": "response.function_call_arguments.done"
+              }
+            },
+            {
+              "frame": {
+                "event_id": "event_cchp_\u003cgenerated\u003e",
+                "item": {
+                  "id": "call_sHlR7iaFwQ2YQOqm",
+                  "type": "function_call",
+                  "object": "realtime.item",
+                  "status": "completed",
+                  "call_id": "call_sHlR7iaFwQ2YQOqm",
+                  "name": "generate_horoscope",
+                  "arguments": "{\"sign\":\"Aquarius\"}"
+                },
+                "output_index": 0,
+                "response_id": "resp_R2",
+                "type": "response.output_item.done"
+              }
+            }
+          ]
+        }
+      ],
+      "redecoded": [
+        {
+          "EventID": "event_cchp_\u003cgenerated\u003e",
+          "ItemID": "call_sHlR7iaFwQ2YQOqm",
+          "ResponseID": "resp_R2",
+          "ToolCalls": [
+            {
+              "Arguments": "{\"sign\":\"Aquarius\"}",
+              "ID": "call_sHlR7iaFwQ2YQOqm",
+              "Name": "generate_horoscope"
+            }
+          ],
+          "Type": "tool_call"
+        },
+        {
+          "EventID": "event_cchp_\u003cgenerated\u003e",
+          "ResponseID": "resp_R2",
+          "Type": "unknown"
+        }
+      ]
+    },
+    {
+      "name": "response.mcp_call.completed",
+      "source": "https://developers.openai.com/api/docs/api-reference/realtime-server-events",
+      "dir": "server",
+      "frame": {
+        "type": "response.mcp_call.completed",
+        "event_id": "event_C31",
+        "item_id": "item_M1",
+        "output_index": 2
+      },
+      "lossy": "MCP call events have no canonical event; same-format sessions forward the frame unchanged",
+      "events": [
+        {
+          "EventID": "event_C31",
+          "ItemID": "item_M1",
+          "Type": "unknown"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "unrepresentable": true
+        }
+      ],
+      "redecoded": []
+    },
+    {
+      "name": "response.done cancelled",
+      "source": "https://developers.openai.com/api/docs/api-reference/realtime-server-events",
+      "dir": "server",
+      "frame": {
+        "type": "response.done",
+        "event_id": "event_C32",
+        "response": {
+          "object": "realtime.response",
+          "id": "resp_R2",
+          "status": "cancelled",
+          "status_details": {
+            "type": "cancelled",
+            "reason": "turn_detected"
+          },
+          "output": [],
+          "usage": null
+        }
+      },
+      "events": [
+        {
+          "EventID": "event_C32",
+          "ResponseID": "resp_R2",
+          "Status": "cancelled",
+          "StatusReason": "turn_detected",
+          "Type": "response_done"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "event_id": "event_cchp_\u003cgenerated\u003e",
+                "response": {
+                  "id": "resp_R2",
+                  "object": "realtime.response",
+                  "output": [],
+                  "status": "cancelled",
+                  "status_details": {
+                    "reason": "turn_detected",
+                    "type": "cancelled"
+                  }
+                },
+                "type": "response.done"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "output_audio_buffer.started",
+      "source": "https://developers.openai.com/api/docs/api-reference/realtime-server-events",
+      "dir": "server",
+      "frame": {
+        "type": "output_audio_buffer.started",
+        "event_id": "event_C33",
+        "response_id": "resp_R1"
+      },
+      "lossy": "output_audio_buffer events (WebRTC and SIP only) have no canonical event",
+      "events": [
+        {
+          "EventID": "event_C33",
+          "ResponseID": "resp_R1",
+          "Type": "unknown"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "unrepresentable": true
+        }
+      ],
+      "redecoded": []
+    },
+    {
+      "name": "conversation.item.truncated",
+      "source": "https://developers.openai.com/api/docs/api-reference/realtime-server-events",
+      "dir": "server",
+      "frame": {
+        "type": "conversation.item.truncated",
+        "event_id": "event_C34",
+        "item_id": "item_A1",
+        "content_index": 0,
+        "audio_end_ms": 1500
+      },
+      "lossy": "conversation.item.truncated has no canonical event; same-format sessions forward the frame unchanged",
+      "events": [
+        {
+          "EventID": "event_C34",
+          "ItemID": "item_A1",
+          "Type": "unknown"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "unrepresentable": true
+        }
+      ],
+      "redecoded": []
+    },
+    {
+      "name": "conversation.item.deleted",
+      "source": "https://developers.openai.com/api/docs/api-reference/realtime-server-events",
+      "dir": "server",
+      "frame": {
+        "type": "conversation.item.deleted",
+        "event_id": "event_C35",
+        "item_id": "item_A0"
+      },
+      "lossy": "conversation.item.deleted has no canonical event; same-format sessions forward the frame unchanged",
+      "events": [
+        {
+          "EventID": "event_C35",
+          "ItemID": "item_A0",
+          "Type": "unknown"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "unrepresentable": true
+        }
+      ],
+      "redecoded": []
+    },
+    {
+      "name": "rate_limits.updated",
+      "source": "https://developers.openai.com/api/docs/api-reference/realtime-server-events",
+      "dir": "server",
+      "frame": {
+        "type": "rate_limits.updated",
+        "event_id": "event_C36",
+        "rate_limits": [
+          {
+            "name": "requests",
+            "limit": 1000,
+            "remaining": 999,
+            "reset_seconds": 60
+          },
+          {
+            "name": "tokens",
+            "limit": 50000,
+            "remaining": 49950,
+            "reset_seconds": 60
+          }
+        ]
+      },
+      "events": [
+        {
+          "EventID": "event_C36",
+          "Type": "rate_limits"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "type": "rate_limits.updated",
+                "event_id": "event_C36",
+                "rate_limits": [
+                  {
+                    "name": "requests",
+                    "limit": 1000,
+                    "remaining": 999,
+                    "reset_seconds": 60
+                  },
+                  {
+                    "name": "tokens",
+                    "limit": 50000,
+                    "remaining": 49950,
+                    "reset_seconds": 60
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "error",
+      "source": "https://developers.openai.com/api/docs/guides/realtime-conversations",
+      "dir": "server",
+      "frame": {
+        "type": "error",
+        "event_id": "event_C37",
+        "error": {
+          "type": "invalid_request_error",
+          "code": "invalid_value",
+          "message": "Invalid value: 'scooby.dooby.doo' ...",
+          "param": "type",
+          "event_id": "my_awesome_event"
+        }
+      },
+      "events": [
+        {
+          "ErrorCode": "invalid_value",
+          "ErrorMessage": "Invalid value: 'scooby.dooby.doo' ...",
+          "EventID": "event_C37",
+          "Type": "error"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "error": {
+                  "code": "invalid_value",
+                  "message": "Invalid value: 'scooby.dooby.doo' ...",
+                  "type": "server_error"
+                },
+                "event_id": "event_cchp_\u003cgenerated\u003e",
+                "type": "error"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

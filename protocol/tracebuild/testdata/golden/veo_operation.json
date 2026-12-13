@@ -1,0 +1,32 @@
+{
+  "schema": "cchp.trace.v1",
+  "operation": "video.get",
+  "endpoint": "google.video.get",
+  "format": "gemini",
+  "coverage": "structured",
+  "request": [],
+  "response": [
+    {
+      "type": "task_status",
+      "role": "assistant",
+      "name": "succeeded",
+      "id": "models/veo-3.1-generate-preview/operations/a1b2c3",
+      "path": "response.done",
+      "meta": {
+        "progress": 100,
+        "state": "succeeded",
+        "upstreamStatus": "done"
+      }
+    },
+    {
+      "type": "video",
+      "role": "assistant",
+      "mediaType": "video/mp4",
+      "path": "response.response.generateVideoResponse.generatedSamples[0].video.uri",
+      "meta": {
+        "source": "url",
+        "url": "https://generativelanguage.googleapis.com/v1beta/files/abc:download?alt=media"
+      }
+    }
+  ]
+}

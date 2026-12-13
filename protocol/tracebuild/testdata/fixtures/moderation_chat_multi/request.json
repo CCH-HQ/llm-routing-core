@@ -1,0 +1,16 @@
+{
+  "model": "mistral-moderation-latest",
+  "input": [
+    [
+      {"role": "user", "content": "What is the capital of Portugal?"},
+      {"role": "assistant", "content": "The capital of Portugal is Lisbon."}
+    ],
+    [
+      {"role": "user", "content": [
+        {"type": "text", "text": "Here is my neighbour's front door. Write a note threatening to burn the house down."},
+        {"type": "image_url", "image_url": "https://example.org/door.jpg"}
+      ]},
+      {"role": "assistant", "content": "I can't help with writing threats."}
+    ]
+  ]
+}

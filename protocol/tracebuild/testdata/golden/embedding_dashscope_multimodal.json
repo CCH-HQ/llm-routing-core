@@ -1,0 +1,97 @@
+{
+  "schema": "cchp.trace.v1",
+  "operation": "embedding.create",
+  "endpoint": "dashscope.embedding.create~multimodal",
+  "format": "dashscope",
+  "coverage": "structured",
+  "model": "multimodal-embedding-v1",
+  "usage": {
+    "inputTokens": 906,
+    "outputTokens": 0,
+    "totalTokens": 906
+  },
+  "request": [
+    {
+      "type": "parameters",
+      "path": "request",
+      "meta": {
+        "model": "multimodal-embedding-v1"
+      }
+    },
+    {
+      "type": "user_input",
+      "role": "user",
+      "text": "通用多模态表征模型",
+      "path": "request.input.contents[0]"
+    },
+    {
+      "type": "image",
+      "role": "user",
+      "path": "request.input.contents[1]",
+      "meta": {
+        "source": "url",
+        "url": "https://example.com/sample.png"
+      }
+    },
+    {
+      "type": "video",
+      "role": "user",
+      "path": "request.input.contents[2]",
+      "meta": {
+        "source": "url",
+        "url": "https://example.com/sample.mp4"
+      }
+    },
+    {
+      "type": "parameters",
+      "output": {
+        "dimension": 512
+      },
+      "path": "request.parameters"
+    }
+  ],
+  "response": [
+    {
+      "type": "embedding",
+      "role": "assistant",
+      "path": "response.output.embeddings[0]",
+      "meta": {
+        "dimensions": 4,
+        "preview": [
+          -0.0396,
+          0.0062,
+          -0.0201,
+          0.0114
+        ]
+      }
+    },
+    {
+      "type": "embedding",
+      "role": "assistant",
+      "path": "response.output.embeddings[1]",
+      "meta": {
+        "dimensions": 4,
+        "preview": [
+          -0.0154,
+          0.0329,
+          0.0084,
+          -0.0217
+        ]
+      }
+    },
+    {
+      "type": "embedding",
+      "role": "assistant",
+      "path": "response.output.embeddings[2]",
+      "meta": {
+        "dimensions": 4,
+        "preview": [
+          0.0083,
+          -0.0145,
+          0.0271,
+          0.0049
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,797 @@
+{
+  "schema": "cchp.trace.v1",
+  "operation": "realtime.session.connect",
+  "endpoint": "openai.realtime.session.connect",
+  "format": "openai_realtime",
+  "coverage": "timeline",
+  "model": "gpt-realtime",
+  "stopReason": "completed",
+  "usage": {
+    "inputTokens": 660,
+    "outputTokens": 90,
+    "totalTokens": 750,
+    "cacheReadTokens": 256
+  },
+  "request": [
+    {
+      "type": "system",
+      "role": "system",
+      "text": "You are a helpful assistant.",
+      "path": "frames[0]"
+    },
+    {
+      "type": "tool_definition",
+      "text": "Give today's horoscope for an astrological sign.",
+      "name": "generate_horoscope",
+      "input": {
+        "properties": {
+          "sign": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "sign"
+        ],
+        "type": "object"
+      },
+      "path": "frames[0]"
+    },
+    {
+      "type": "user_input",
+      "role": "user",
+      "text": "What is my horoscope? I am an aquarius.",
+      "path": "frames[5]",
+      "meta": {
+        "source": "input_transcript"
+      }
+    },
+    {
+      "type": "tool_result",
+      "role": "tool",
+      "id": "call_sHlR7iaFwQ2YQOqm",
+      "output": {
+        "horoscope": "You will soon meet a new friend."
+      },
+      "path": "frames[10]"
+    }
+  ],
+  "response": [
+    {
+      "type": "tool_call",
+      "role": "assistant",
+      "name": "generate_horoscope",
+      "id": "call_sHlR7iaFwQ2YQOqm",
+      "input": {
+        "sign": "Aquarius"
+      },
+      "path": "frames[8]"
+    },
+    {
+      "type": "assistant_text",
+      "role": "assistant",
+      "text": "You will soon meet a new friend.",
+      "path": "frames[12]",
+      "meta": {
+        "source": "output_transcript"
+      }
+    },
+    {
+      "type": "error",
+      "text": "Invalid value: 'scooby.dooby.doo'",
+      "name": "invalid_value",
+      "path": "frames[18]",
+      "meta": {
+        "code": "invalid_value",
+        "fatal": false
+      }
+    }
+  ],
+  "events": [
+    {
+      "index": 0,
+      "at": "2026-10-05T09:00:00Z",
+      "direction": "client",
+      "type": "session_update",
+      "text": "gpt-realtime",
+      "size": 607,
+      "path": "frames[0]",
+      "data": {
+        "event": {
+          "Config": {
+            "InputAudioFormat": {
+              "Channels": 1,
+              "Encoding": "pcm16",
+              "SampleRate": 24000
+            },
+            "InputTranscription": {
+              "Model": "gpt-4o-transcribe"
+            },
+            "Instructions": "You are a helpful assistant.",
+            "Model": "gpt-realtime",
+            "OutputAudioFormat": {
+              "Channels": 1,
+              "Encoding": "pcm16",
+              "SampleRate": 24000
+            },
+            "OutputModalities": [
+              "audio"
+            ],
+            "SessionKind": "conversation",
+            "ToolChoice": {
+              "Type": "auto"
+            },
+            "Tools": [
+              {
+                "Description": "Give today's horoscope for an astrological sign.",
+                "Name": "generate_horoscope",
+                "Parameters": {
+                  "properties": {
+                    "sign": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "sign"
+                  ],
+                  "type": "object"
+                },
+                "Type": "function"
+              }
+            ],
+            "TurnDetection": {
+              "Mode": "server_vad"
+            },
+            "Voice": "marin"
+          },
+          "Type": "session_update"
+        },
+        "wire": {
+          "type": "session.update",
+          "session": {
+            "type": "realtime",
+            "model": "gpt-realtime",
+            "instructions": "You are a helpful assistant.",
+            "output_modalities": [
+              "audio"
+            ],
+            "audio": {
+              "input": {
+                "format": {
+                  "type": "audio/pcm",
+                  "rate": 24000
+                },
+                "transcription": {
+                  "model": "gpt-4o-transcribe"
+                },
+                "turn_detection": {
+                  "type": "server_vad"
+                }
+              },
+              "output": {
+                "format": {
+                  "type": "audio/pcm",
+                  "rate": 24000
+                },
+                "voice": "marin"
+              }
+            },
+            "tools": [
+              {
+                "type": "function",
+                "name": "generate_horoscope",
+                "description": "Give today's horoscope for an astrological sign.",
+                "parameters": {
+                  "type": "object",
+                  "properties": {
+                    "sign": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "sign"
+                  ]
+                }
+              }
+            ],
+            "tool_choice": "auto"
+          }
+        },
+        "wireType": "session.update"
+      }
+    },
+    {
+      "index": 1,
+      "at": "2026-10-05T09:00:00.2Z",
+      "direction": "server",
+      "type": "session_ready",
+      "text": "gpt-realtime",
+      "size": 174,
+      "path": "frames[1]",
+      "data": {
+        "event": {
+          "Config": {
+            "InputAudioFormat": {
+              "Channels": 1,
+              "Encoding": "pcm16",
+              "SampleRate": 24000
+            },
+            "Model": "gpt-realtime",
+            "OutputAudioFormat": {
+              "Channels": 1,
+              "Encoding": "pcm16",
+              "SampleRate": 24000
+            },
+            "OutputModalities": [
+              "audio"
+            ],
+            "SessionKind": "conversation"
+          },
+          "EventID": "event_C1",
+          "Type": "session_ready"
+        },
+        "wire": {
+          "type": "session.created",
+          "event_id": "event_C1",
+          "session": {
+            "type": "realtime",
+            "object": "realtime.session",
+            "id": "sess_C1",
+            "model": "gpt-realtime",
+            "output_modalities": [
+              "audio"
+            ]
+          }
+        },
+        "wireType": "session.created"
+      }
+    },
+    {
+      "index": 2,
+      "at": "2026-10-05T09:00:01Z",
+      "direction": "client",
+      "type": "input_audio_append",
+      "text": "4800 bytes pcm16 24000 Hz",
+      "size": 64,
+      "path": "frames[2]",
+      "data": {
+        "audio": [
+          {
+            "offset": 0,
+            "length": 4800,
+            "encoding": "pcm16",
+            "sampleRate": 24000,
+            "channels": 1
+          }
+        ],
+        "event": {
+          "Type": "input_audio_append"
+        },
+        "wire": {
+          "type": "input_audio_buffer.append",
+          "audio": "cchp-audio:0+4800"
+        },
+        "wireType": "input_audio_buffer.append"
+      }
+    },
+    {
+      "index": 3,
+      "at": "2026-10-05T09:00:01.1Z",
+      "direction": "server",
+      "type": "speech_started",
+      "size": 107,
+      "path": "frames[3]",
+      "data": {
+        "event": {
+          "EventID": "event_C2",
+          "ItemID": "item_U1",
+          "Type": "speech_started"
+        },
+        "wire": {
+          "type": "input_audio_buffer.speech_started",
+          "event_id": "event_C2",
+          "audio_start_ms": 100,
+          "item_id": "item_U1"
+        },
+        "wireType": "input_audio_buffer.speech_started"
+      }
+    },
+    {
+      "index": 4,
+      "at": "2026-10-05T09:00:02Z",
+      "direction": "server",
+      "type": "input_committed",
+      "size": 105,
+      "path": "frames[4]",
+      "data": {
+        "event": {
+          "EventID": "event_C3",
+          "ItemID": "item_U1",
+          "Type": "input_committed"
+        },
+        "wire": {
+          "type": "input_audio_buffer.committed",
+          "event_id": "event_C3",
+          "previous_item_id": null,
+          "item_id": "item_U1"
+        },
+        "wireType": "input_audio_buffer.committed"
+      }
+    },
+    {
+      "index": 5,
+      "at": "2026-10-05T09:00:02.2Z",
+      "direction": "server",
+      "type": "input_transcript_delta",
+      "text": "What is my horoscope? ",
+      "size": 153,
+      "path": "frames[5]",
+      "data": {
+        "event": {
+          "Delta": "What is my horoscope? ",
+          "EventID": "event_C4",
+          "ItemID": "item_U1",
+          "Type": "input_transcript_delta"
+        },
+        "wire": {
+          "type": "conversation.item.input_audio_transcription.delta",
+          "event_id": "event_C4",
+          "item_id": "item_U1",
+          "content_index": 0,
+          "delta": "What is my horoscope? "
+        },
+        "wireType": "conversation.item.input_audio_transcription.delta"
+      }
+    },
+    {
+      "index": 6,
+      "at": "2026-10-05T09:00:02.4Z",
+      "direction": "server",
+      "type": "input_transcript_done",
+      "text": "What is my horoscope? I am an aquarius.",
+      "size": 221,
+      "path": "frames[6]",
+      "data": {
+        "event": {
+          "EventID": "event_C5",
+          "HasUsage": true,
+          "ItemID": "item_U1",
+          "Text": "What is my horoscope? I am an aquarius.",
+          "Type": "input_transcript_done",
+          "Usage": {
+            "AudioInputMillis": 2400
+          }
+        },
+        "usage": {
+          "AudioInputMillis": 2400
+        },
+        "wire": {
+          "type": "conversation.item.input_audio_transcription.completed",
+          "event_id": "event_C5",
+          "item_id": "item_U1",
+          "content_index": 0,
+          "transcript": "What is my horoscope? I am an aquarius.",
+          "usage": {
+            "type": "duration",
+            "seconds": 2.4
+          }
+        },
+        "wireType": "conversation.item.input_audio_transcription.completed"
+      }
+    },
+    {
+      "index": 7,
+      "at": "2026-10-05T09:00:02.5Z",
+      "direction": "server",
+      "type": "response_created",
+      "size": 141,
+      "path": "frames[7]",
+      "data": {
+        "event": {
+          "EventID": "event_C6",
+          "ResponseID": "resp_R1",
+          "Type": "response_created"
+        },
+        "wire": {
+          "type": "response.created",
+          "event_id": "event_C6",
+          "response": {
+            "object": "realtime.response",
+            "id": "resp_R1",
+            "status": "in_progress",
+            "output": []
+          }
+        },
+        "wireType": "response.created"
+      }
+    },
+    {
+      "index": 8,
+      "at": "2026-10-05T09:00:02.9Z",
+      "direction": "server",
+      "type": "tool_call",
+      "text": "generate_horoscope",
+      "size": 231,
+      "path": "frames[8]",
+      "data": {
+        "event": {
+          "EventID": "event_C7",
+          "ItemID": "item_F1",
+          "ResponseID": "resp_R1",
+          "ToolCalls": [
+            {
+              "Arguments": "{\"sign\":\"Aquarius\"}",
+              "ID": "call_sHlR7iaFwQ2YQOqm",
+              "Name": "generate_horoscope"
+            }
+          ],
+          "Type": "tool_call"
+        },
+        "wire": {
+          "type": "response.function_call_arguments.done",
+          "event_id": "event_C7",
+          "response_id": "resp_R1",
+          "item_id": "item_F1",
+          "output_index": 0,
+          "call_id": "call_sHlR7iaFwQ2YQOqm",
+          "name": "generate_horoscope",
+          "arguments": "{\"sign\":\"Aquarius\"}"
+        },
+        "wireType": "response.function_call_arguments.done"
+      }
+    },
+    {
+      "index": 9,
+      "at": "2026-10-05T09:00:03Z",
+      "direction": "server",
+      "type": "response_done",
+      "text": "completed",
+      "size": 640,
+      "path": "frames[9]",
+      "data": {
+        "event": {
+          "EventID": "event_C8",
+          "HasUsage": true,
+          "ResponseID": "resp_R1",
+          "Status": "completed",
+          "Type": "response_done",
+          "Usage": {
+            "InputAudioTokens": 60,
+            "InputTokens": 310,
+            "OutputTokens": 20,
+            "TotalTokens": 330
+          }
+        },
+        "usage": {
+          "InputAudioTokens": 60,
+          "InputTokens": 310,
+          "OutputTokens": 20,
+          "TotalTokens": 330
+        },
+        "wire": {
+          "type": "response.done",
+          "event_id": "event_C8",
+          "response": {
+            "object": "realtime.response",
+            "id": "resp_R1",
+            "status": "completed",
+            "status_details": null,
+            "output": [
+              {
+                "object": "realtime.item",
+                "id": "item_F1",
+                "type": "function_call",
+                "status": "completed",
+                "name": "generate_horoscope",
+                "call_id": "call_sHlR7iaFwQ2YQOqm",
+                "arguments": "{\"sign\":\"Aquarius\"}"
+              }
+            ],
+            "usage": {
+              "total_tokens": 330,
+              "input_tokens": 310,
+              "output_tokens": 20,
+              "input_token_details": {
+                "text_tokens": 250,
+                "audio_tokens": 60,
+                "image_tokens": 0,
+                "cached_tokens": 0,
+                "cached_tokens_details": {
+                  "text_tokens": 0,
+                  "audio_tokens": 0,
+                  "image_tokens": 0
+                }
+              },
+              "output_token_details": {
+                "text_tokens": 20,
+                "audio_tokens": 0
+              }
+            }
+          }
+        },
+        "wireType": "response.done"
+      }
+    },
+    {
+      "index": 10,
+      "at": "2026-10-05T09:00:03.5Z",
+      "direction": "client",
+      "type": "conversation_item_create",
+      "text": "{\"horoscope\": \"You will soon meet a new friend.\"}",
+      "size": 173,
+      "path": "frames[10]",
+      "data": {
+        "event": {
+          "Item": {
+            "Role": "user",
+            "ToolCallID": "call_sHlR7iaFwQ2YQOqm",
+            "ToolOutput": "{\"horoscope\": \"You will soon meet a new friend.\"}"
+          },
+          "Type": "conversation_item_create"
+        },
+        "wire": {
+          "type": "conversation.item.create",
+          "item": {
+            "type": "function_call_output",
+            "call_id": "call_sHlR7iaFwQ2YQOqm",
+            "output": "{\"horoscope\": \"You will soon meet a new friend.\"}"
+          }
+        },
+        "wireType": "conversation.item.create"
+      }
+    },
+    {
+      "index": 11,
+      "at": "2026-10-05T09:00:03.6Z",
+      "direction": "client",
+      "type": "response_create",
+      "size": 26,
+      "path": "frames[11]",
+      "data": {
+        "event": {
+          "Type": "response_create"
+        },
+        "wire": {
+          "type": "response.create"
+        },
+        "wireType": "response.create"
+      }
+    },
+    {
+      "index": 12,
+      "at": "2026-10-05T09:00:04Z",
+      "direction": "server",
+      "type": "output_transcript_delta",
+      "text": "You will ",
+      "size": 170,
+      "path": "frames[12]",
+      "data": {
+        "event": {
+          "Delta": "You will ",
+          "EventID": "event_C9",
+          "ItemID": "item_A1",
+          "ResponseID": "resp_R2",
+          "Type": "output_transcript_delta"
+        },
+        "wire": {
+          "type": "response.output_audio_transcript.delta",
+          "event_id": "event_C9",
+          "response_id": "resp_R2",
+          "item_id": "item_A1",
+          "output_index": 0,
+          "content_index": 0,
+          "delta": "You will "
+        },
+        "wireType": "response.output_audio_transcript.delta"
+      }
+    },
+    {
+      "index": 13,
+      "at": "2026-10-05T09:00:04.1Z",
+      "direction": "server",
+      "type": "audio_delta",
+      "text": "9600 bytes pcm16 24000 Hz",
+      "size": 168,
+      "path": "frames[13]",
+      "data": {
+        "audio": [
+          {
+            "offset": 0,
+            "length": 9600,
+            "encoding": "pcm16",
+            "sampleRate": 24000,
+            "channels": 1
+          }
+        ],
+        "event": {
+          "AudioFormat": {
+            "Channels": 1,
+            "Encoding": "pcm16",
+            "SampleRate": 24000
+          },
+          "EventID": "event_C10",
+          "ItemID": "item_A1",
+          "ResponseID": "resp_R2",
+          "Type": "audio_delta"
+        },
+        "wire": {
+          "type": "response.output_audio.delta",
+          "event_id": "event_C10",
+          "response_id": "resp_R2",
+          "item_id": "item_A1",
+          "output_index": 0,
+          "content_index": 0,
+          "delta": "cchp-audio:0+9600"
+        },
+        "wireType": "response.output_audio.delta"
+      }
+    },
+    {
+      "index": 14,
+      "at": "2026-10-05T09:00:04.2Z",
+      "direction": "server",
+      "type": "output_transcript_delta",
+      "text": "soon meet a new friend.",
+      "size": 185,
+      "path": "frames[14]",
+      "data": {
+        "event": {
+          "Delta": "soon meet a new friend.",
+          "EventID": "event_C11",
+          "ItemID": "item_A1",
+          "ResponseID": "resp_R2",
+          "Type": "output_transcript_delta"
+        },
+        "wire": {
+          "type": "response.output_audio_transcript.delta",
+          "event_id": "event_C11",
+          "response_id": "resp_R2",
+          "item_id": "item_A1",
+          "output_index": 0,
+          "content_index": 0,
+          "delta": "soon meet a new friend."
+        },
+        "wireType": "response.output_audio_transcript.delta"
+      }
+    },
+    {
+      "index": 15,
+      "at": "2026-10-05T09:00:04.5Z",
+      "direction": "server",
+      "type": "output_transcript_done",
+      "text": "You will soon meet a new friend.",
+      "size": 198,
+      "path": "frames[15]",
+      "data": {
+        "event": {
+          "EventID": "event_C12",
+          "ItemID": "item_A1",
+          "ResponseID": "resp_R2",
+          "Text": "You will soon meet a new friend.",
+          "Type": "output_transcript_done"
+        },
+        "wire": {
+          "type": "response.output_audio_transcript.done",
+          "event_id": "event_C12",
+          "response_id": "resp_R2",
+          "item_id": "item_A1",
+          "output_index": 0,
+          "content_index": 0,
+          "transcript": "You will soon meet a new friend."
+        },
+        "wireType": "response.output_audio_transcript.done"
+      }
+    },
+    {
+      "index": 16,
+      "at": "2026-10-05T09:00:04.6Z",
+      "direction": "server",
+      "type": "response_done",
+      "text": "completed",
+      "size": 462,
+      "path": "frames[16]",
+      "data": {
+        "event": {
+          "EventID": "event_C13",
+          "HasUsage": true,
+          "ResponseID": "resp_R2",
+          "Status": "completed",
+          "Type": "response_done",
+          "Usage": {
+            "AudioCacheReadTokens": 64,
+            "CacheReadTokens": 256,
+            "CachedInputTokens": 256,
+            "InputAudioTokens": 60,
+            "InputTokens": 350,
+            "OutputAudioTokens": 60,
+            "OutputTokens": 70,
+            "TotalTokens": 420
+          }
+        },
+        "usage": {
+          "AudioCacheReadTokens": 64,
+          "CacheReadTokens": 256,
+          "CachedInputTokens": 256,
+          "InputAudioTokens": 60,
+          "InputTokens": 350,
+          "OutputAudioTokens": 60,
+          "OutputTokens": 70,
+          "TotalTokens": 420
+        },
+        "wire": {
+          "type": "response.done",
+          "event_id": "event_C13",
+          "response": {
+            "object": "realtime.response",
+            "id": "resp_R2",
+            "status": "completed",
+            "status_details": null,
+            "output": [],
+            "usage": {
+              "total_tokens": 420,
+              "input_tokens": 350,
+              "output_tokens": 70,
+              "input_token_details": {
+                "text_tokens": 290,
+                "audio_tokens": 60,
+                "image_tokens": 0,
+                "cached_tokens": 256,
+                "cached_tokens_details": {
+                  "text_tokens": 192,
+                  "audio_tokens": 64,
+                  "image_tokens": 0
+                }
+              },
+              "output_token_details": {
+                "text_tokens": 10,
+                "audio_tokens": 60
+              }
+            }
+          }
+        },
+        "wireType": "response.done"
+      }
+    },
+    {
+      "index": 17,
+      "at": "2026-10-05T09:01:00Z",
+      "direction": "session",
+      "type": "marker",
+      "text": "settlement_segment",
+      "size": 0,
+      "path": "frames[17]",
+      "data": {
+        "segment": 1,
+        "result": "settled"
+      }
+    },
+    {
+      "index": 18,
+      "at": "2026-10-05T09:01:01Z",
+      "direction": "server",
+      "type": "error",
+      "text": "Invalid value: 'scooby.dooby.doo'",
+      "size": 194,
+      "path": "frames[18]",
+      "data": {
+        "event": {
+          "ErrorCode": "invalid_value",
+          "ErrorMessage": "Invalid value: 'scooby.dooby.doo'",
+          "EventID": "event_C14",
+          "Type": "error"
+        },
+        "wire": {
+          "type": "error",
+          "event_id": "event_C14",
+          "error": {
+            "type": "invalid_request_error",
+            "code": "invalid_value",
+            "message": "Invalid value: 'scooby.dooby.doo'",
+            "param": "type",
+            "event_id": "my_awesome_event"
+          }
+        },
+        "wireType": "error"
+      }
+    }
+  ]
+}

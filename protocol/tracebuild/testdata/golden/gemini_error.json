@@ -1,0 +1,30 @@
+{
+  "schema": "cchp.trace.v1",
+  "operation": "conversation.gemini_generate_content.create",
+  "endpoint": "google.conversation.gemini_generate_content.create",
+  "format": "gemini",
+  "coverage": "full",
+  "request": [
+    {
+      "type": "user_input",
+      "role": "user",
+      "text": "Reply with the single word: pong",
+      "path": "request.contents[0].parts[0]"
+    }
+  ],
+  "response": [
+    {
+      "type": "error",
+      "text": "No available channel for model cchp-nonexistent-model-zzz under group gemini (distributor) (request id: 202605170612172551275828268d9d6r4gSJ9iF)",
+      "output": {
+        "code": "model_not_found",
+        "message": "No available channel for model cchp-nonexistent-model-zzz under group gemini (distributor) (request id: 202605170612172551275828268d9d6r4gSJ9iF)",
+        "type": "new_api_error"
+      },
+      "path": "response.error",
+      "meta": {
+        "code": "model_not_found"
+      }
+    }
+  ]
+}

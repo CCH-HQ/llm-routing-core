@@ -1,0 +1,340 @@
+{
+  "sources": [
+    "https://elevenlabs.io/docs/api-reference/text-to-speech/v-1-text-to-speech-voice-id-stream-input",
+    "https://elevenlabs.io/docs/developers/websockets",
+    "https://github.com/elevenlabs/elevenlabs-python/blob/main/src/elevenlabs/realtime_tts.py"
+  ],
+  "cases": [
+    {
+      "name": "InitializeConnection",
+      "source": "https://elevenlabs.io/docs/api-reference/text-to-speech/v-1-text-to-speech-voice-id-stream-input",
+      "dir": "client",
+      "init": true,
+      "frame": {
+        "text": " ",
+        "voice_settings": {
+          "stability": 0.5,
+          "similarity_boost": 0.8,
+          "use_speaker_boost": false
+        },
+        "generation_config": {
+          "chunk_length_schedule": [
+            120,
+            160,
+            250,
+            290
+          ]
+        },
+        "xi_api_key": "sk-client"
+      },
+      "events": [
+        {
+          "Config": {
+            "Extras": {
+              "generation_config": {
+                "chunk_length_schedule": [
+                  120,
+                  160,
+                  250,
+                  290
+                ]
+              },
+              "voice_settings": {
+                "similarity_boost": 0.8,
+                "stability": 0.5
+              }
+            },
+            "Model": "eleven_flash_v2_5",
+            "OutputAudioFormat": {
+              "Channels": 1,
+              "Encoding": "mp3",
+              "SampleRate": 44100
+            },
+            "OutputModalities": [
+              "audio"
+            ],
+            "SessionKind": "tts",
+            "Voice": "21m00Tcm4TlvDq8ikWAM"
+          },
+          "Type": "session_update"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "generation_config": {
+                  "chunk_length_schedule": [
+                    120,
+                    160,
+                    250,
+                    290
+                  ]
+                },
+                "text": " ",
+                "voice_settings": {
+                  "stability": 0.5,
+                  "similarity_boost": 0.8,
+                  "use_speaker_boost": false
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "SendText",
+      "source": "https://elevenlabs.io/docs/api-reference/text-to-speech/v-1-text-to-speech-voice-id-stream-input",
+      "dir": "client",
+      "frame": {
+        "text": "Hello there, this is a streamed sentence. ",
+        "try_trigger_generation": false
+      },
+      "events": [
+        {
+          "Item": {
+            "Role": "user",
+            "Text": "Hello there, this is a streamed sentence. "
+          },
+          "Type": "conversation_item_create"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "text": "Hello there, this is a streamed sentence. "
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "SendText flush",
+      "source": "https://elevenlabs.io/docs/developers/websockets",
+      "dir": "client",
+      "frame": {
+        "text": "Generate this audio immediately.",
+        "flush": true
+      },
+      "events": [
+        {
+          "Item": {
+            "Role": "user",
+            "Text": "Generate this audio immediately."
+          },
+          "Type": "conversation_item_create"
+        },
+        {
+          "Type": "response_create"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "text": "Generate this audio immediately."
+              }
+            }
+          ]
+        },
+        {
+          "event": 1,
+          "frames": [
+            {
+              "frame": {
+                "flush": true,
+                "text": " "
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "CloseConnection",
+      "source": "https://elevenlabs.io/docs/api-reference/text-to-speech/v-1-text-to-speech-voice-id-stream-input",
+      "dir": "client",
+      "frame": {
+        "text": ""
+      },
+      "events": [
+        {
+          "Type": "activity_end"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "text": ""
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "AudioOutput with alignment",
+      "source": "https://elevenlabs.io/docs/api-reference/text-to-speech/v-1-text-to-speech-voice-id-stream-input",
+      "dir": "server",
+      "frame": {
+        "audio": "AAECAwQFBgcICQoLDA0ODw==",
+        "normalizedAlignment": {
+          "charStartTimesMs": [
+            0,
+            60,
+            110
+          ],
+          "charDurationsMs": [
+            60,
+            50,
+            40
+          ],
+          "chars": [
+            "H",
+            "i",
+            "!"
+          ]
+        },
+        "alignment": {
+          "charStartTimesMs": [
+            0,
+            60,
+            110
+          ],
+          "charDurationsMs": [
+            60,
+            50,
+            40
+          ],
+          "chars": [
+            "H",
+            "i",
+            "!"
+          ]
+        }
+      },
+      "lossy": "对齐信息(每个字符的起止时间)不随音频重新编码;客户端格式只收到音频块",
+      "events": [
+        {
+          "Audio": "AAECAwQFBgcICQoLDA0ODw==",
+          "AudioFormat": {
+            "Channels": 1,
+            "Encoding": "mp3",
+            "SampleRate": 44100
+          },
+          "Type": "audio_delta"
+        },
+        {
+          "Delta": "Hi!",
+          "Type": "output_transcript_delta"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "audio": "AAECAwQFBgcICQoLDA0ODw==",
+                "isFinal": null
+              }
+            }
+          ]
+        },
+        {
+          "event": 1,
+          "unrepresentable": true
+        }
+      ],
+      "redecoded": [
+        {
+          "Audio": "AAECAwQFBgcICQoLDA0ODw==",
+          "AudioFormat": {
+            "Channels": 1,
+            "Encoding": "mp3",
+            "SampleRate": 44100
+          },
+          "Type": "audio_delta"
+        }
+      ]
+    },
+    {
+      "name": "FinalOutput",
+      "source": "https://elevenlabs.io/docs/api-reference/text-to-speech/v-1-text-to-speech-voice-id-stream-input",
+      "dir": "server",
+      "frame": {
+        "isFinal": true,
+        "audio": null
+      },
+      "events": [
+        {
+          "Status": "completed",
+          "Type": "response_done"
+        },
+        {
+          "Type": "session_closed"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "unrepresentable": true
+        },
+        {
+          "event": 1,
+          "frames": [
+            {
+              "frame": {
+                "audio": null,
+                "isFinal": true
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "error message",
+      "source": "https://github.com/elevenlabs/elevenlabs-python/blob/main/src/elevenlabs/realtime_tts.py",
+      "dir": "server",
+      "frame": {
+        "message": "Input timeout exceeded",
+        "error": "input_timeout_exceeded",
+        "code": 1008
+      },
+      "events": [
+        {
+          "ErrorCode": "input_timeout_exceeded",
+          "ErrorMessage": "Input timeout exceeded",
+          "Fatal": true,
+          "Type": "error"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "error": "input_timeout_exceeded",
+                "message": "Input timeout exceeded"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

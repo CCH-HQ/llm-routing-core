@@ -1,0 +1,1 @@
+{"object":"list","data":[{"object":"embedding","embedding":[0.021,-0.013,0.044,0.008],"index":0},{"object":"embedding","embedding":[0.017,0.032,-0.025,0.011],"index":1}],"model":"voyage-multimodal-3.5","usage":{"text_tokens":5,"image_pixels":2000000,"total_tokens":3576}}

@@ -1,0 +1,1 @@
+{"model":"qwen-image-edit","input":{"messages":[{"role":"user","content":[{"image":"https://example.com/cat.png"},{"text":"给猫戴一顶红帽子"}]}]},"parameters":{"n":2,"negative_prompt":"模糊","watermark":false,"seed":7}}

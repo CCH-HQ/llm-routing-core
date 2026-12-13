@@ -1,0 +1,21 @@
+{
+  "standardWebhooks": false,
+  "contentType": "application/json",
+  "body": {
+    "task": {
+      "created_at": 1792051200,
+      "duration": 8,
+      "error": {
+        "code": "internal_error",
+        "message": "The task expired before it finished."
+      },
+      "id": "cchp_01JAKQ9V4G8E2N6X5W7Y3Z1T0R",
+      "modality": "text",
+      "model": "veo-3.1-generate-preview",
+      "ratio": "",
+      "status": "failed",
+      "task_type": "h3_context_ir",
+      "updated_at": 1792051380
+    }
+  }
+}

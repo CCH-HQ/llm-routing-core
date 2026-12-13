@@ -1,0 +1,1 @@
+{"predictions":[{"imageEmbedding":[0.0125,-0.0302,0.0441,0.0097]},{"videoEmbeddings":[{"startOffsetSec":0,"endOffsetSec":8,"embedding":[0.0211,0.0034,-0.0158,0.0072]},{"startOffsetSec":8,"endOffsetSec":12,"embedding":[0.0186,-0.0091,0.0127,-0.0044]}]}],"deployedModelId":"multimodalembedding"}

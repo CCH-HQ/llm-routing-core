@@ -1,0 +1,96 @@
+{
+  "schema": "cchp.trace.v1",
+  "operation": "rerank.create",
+  "endpoint": "cohere.rerank.create",
+  "format": "cohere",
+  "coverage": "structured",
+  "model": "rerank-v3.5",
+  "usage": {
+    "inputTokens": 78,
+    "outputTokens": 0,
+    "totalTokens": 78
+  },
+  "request": [
+    {
+      "type": "parameters",
+      "path": "request",
+      "meta": {
+        "model": "rerank-v3.5",
+        "return_documents": true,
+        "top_n": 2
+      }
+    },
+    {
+      "type": "user_input",
+      "role": "user",
+      "text": "What is the capital of the United States?",
+      "path": "request.query",
+      "meta": {
+        "field": "query"
+      }
+    },
+    {
+      "type": "user_input",
+      "role": "user",
+      "text": "Carson City is the capital city of the American state of Nevada.",
+      "path": "request.documents[0]",
+      "meta": {
+        "document": 0
+      }
+    },
+    {
+      "type": "user_input",
+      "role": "user",
+      "text": "Washington, D.C. is the capital of the United States.",
+      "path": "request.documents[1]",
+      "meta": {
+        "document": 1
+      }
+    },
+    {
+      "type": "user_input",
+      "role": "user",
+      "text": "Capital punishment has existed in the United States since before it was a country.",
+      "path": "request.documents[2]",
+      "meta": {
+        "document": 2
+      }
+    },
+    {
+      "type": "parameters",
+      "path": "request.documents",
+      "meta": {
+        "documents": 3
+      }
+    }
+  ],
+  "response": [
+    {
+      "type": "rerank_result",
+      "role": "assistant",
+      "text": "Washington, D.C. is the capital of the United States.",
+      "path": "response.results[0]",
+      "meta": {
+        "index": 1,
+        "score": 0.9990564
+      }
+    },
+    {
+      "type": "rerank_result",
+      "role": "assistant",
+      "text": "Carson City is the capital city of the American state of Nevada.",
+      "path": "response.results[1]",
+      "meta": {
+        "index": 0,
+        "score": 0.3248712
+      }
+    },
+    {
+      "type": "parameters",
+      "path": "response.meta.billed_units",
+      "meta": {
+        "searchUnits": 1
+      }
+    }
+  ]
+}

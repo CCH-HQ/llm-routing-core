@@ -1,0 +1,580 @@
+{
+  "sources": [
+    "https://learn.microsoft.com/en-us/azure/ai-foundry/openai/how-to/realtime-audio-websockets",
+    "https://github.com/openai/openai-go/tree/v3.37.0/realtime"
+  ],
+  "cases": [
+    {
+      "name": "session.update beta shape",
+      "source": "https://learn.microsoft.com/en-us/azure/ai-foundry/openai/how-to/realtime-audio-websockets",
+      "dir": "client",
+      "frame": {
+        "type": "session.update",
+        "session": {
+          "modalities": [
+            "text",
+            "audio"
+          ],
+          "instructions": "You are a helpful assistant.",
+          "voice": "alloy",
+          "input_audio_format": "pcm16",
+          "output_audio_format": "pcm16",
+          "input_audio_transcription": {
+            "model": "whisper-1"
+          },
+          "turn_detection": {
+            "type": "server_vad",
+            "threshold": 0.5,
+            "prefix_padding_ms": 300,
+            "silence_duration_ms": 200
+          },
+          "temperature": 0.8,
+          "max_response_output_tokens": 4096
+        }
+      },
+      "lossy": "the GA dialect writes the beta session (modalities, input_audio_format, top-level voice) in the GA shape",
+      "events": [
+        {
+          "Config": {
+            "InputAudioFormat": {
+              "Channels": 1,
+              "Encoding": "pcm16",
+              "SampleRate": 24000
+            },
+            "InputTranscription": {
+              "Model": "whisper-1"
+            },
+            "Instructions": "You are a helpful assistant.",
+            "MaxOutputTokens": 4096,
+            "OutputAudioFormat": {
+              "Channels": 1,
+              "Encoding": "pcm16",
+              "SampleRate": 24000
+            },
+            "OutputModalities": [
+              "text",
+              "audio"
+            ],
+            "Temperature": 0.8,
+            "TurnDetection": {
+              "Mode": "server_vad",
+              "PrefixPaddingMillis": 300,
+              "SilenceMillis": 200,
+              "Threshold": 0.5
+            },
+            "Voice": "alloy"
+          },
+          "Type": "session_update"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "type": "session.update",
+                "session": {
+                  "type": "realtime",
+                  "instructions": "You are a helpful assistant.",
+                  "output_modalities": [
+                    "audio"
+                  ],
+                  "audio": {
+                    "input": {
+                      "format": {
+                        "type": "audio/pcm",
+                        "rate": 24000
+                      },
+                      "transcription": {
+                        "model": "whisper-1"
+                      },
+                      "turn_detection": {
+                        "type": "server_vad",
+                        "threshold": 0.5,
+                        "prefix_padding_ms": 300,
+                        "silence_duration_ms": 200
+                      }
+                    },
+                    "output": {
+                      "format": {
+                        "type": "audio/pcm",
+                        "rate": 24000
+                      },
+                      "voice": "alloy"
+                    }
+                  },
+                  "max_output_tokens": 4096
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "redecoded": [
+        {
+          "Config": {
+            "InputAudioFormat": {
+              "Channels": 1,
+              "Encoding": "pcm16",
+              "SampleRate": 24000
+            },
+            "InputTranscription": {
+              "Model": "whisper-1"
+            },
+            "Instructions": "You are a helpful assistant.",
+            "MaxOutputTokens": 4096,
+            "OutputAudioFormat": {
+              "Channels": 1,
+              "Encoding": "pcm16",
+              "SampleRate": 24000
+            },
+            "OutputModalities": [
+              "audio"
+            ],
+            "SessionKind": "conversation",
+            "TurnDetection": {
+              "Mode": "server_vad",
+              "PrefixPaddingMillis": 300,
+              "SilenceMillis": 200,
+              "Threshold": 0.5
+            },
+            "Voice": "alloy"
+          },
+          "Type": "session_update"
+        }
+      ]
+    },
+    {
+      "name": "response.created",
+      "source": "https://learn.microsoft.com/en-us/azure/ai-foundry/openai/how-to/realtime-audio-websockets",
+      "dir": "server",
+      "frame": {
+        "type": "response.created",
+        "event_id": "event_B0",
+        "response": {
+          "object": "realtime.response",
+          "id": "resp_B1",
+          "status": "in_progress",
+          "status_details": null,
+          "output": [],
+          "usage": null
+        }
+      },
+      "events": [
+        {
+          "EventID": "event_B0",
+          "ResponseID": "resp_B1",
+          "Type": "response_created"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "event_id": "event_cchp_\u003cgenerated\u003e",
+                "response": {
+                  "id": "resp_B1",
+                  "object": "realtime.response",
+                  "output": [],
+                  "status": "in_progress"
+                },
+                "type": "response.created"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "response.text.delta",
+      "source": "https://learn.microsoft.com/en-us/azure/ai-foundry/openai/how-to/realtime-audio-websockets",
+      "dir": "server",
+      "frame": {
+        "type": "response.text.delta",
+        "event_id": "event_B1",
+        "response_id": "resp_B1",
+        "item_id": "item_B1",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": "Hello"
+      },
+      "events": [
+        {
+          "Delta": "Hello",
+          "EventID": "event_B1",
+          "ItemID": "item_B1",
+          "ResponseID": "resp_B1",
+          "Type": "text_delta"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "content_index": 0,
+                "delta": "Hello",
+                "event_id": "event_cchp_\u003cgenerated\u003e",
+                "item_id": "item_B1",
+                "output_index": 0,
+                "response_id": "resp_B1",
+                "type": "response.output_text.delta"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "response.text.done",
+      "source": "https://learn.microsoft.com/en-us/azure/ai-foundry/openai/how-to/realtime-audio-websockets",
+      "dir": "server",
+      "frame": {
+        "type": "response.text.done",
+        "event_id": "event_B2",
+        "response_id": "resp_B1",
+        "item_id": "item_B1",
+        "output_index": 0,
+        "content_index": 0,
+        "text": "Hello"
+      },
+      "events": [
+        {
+          "EventID": "event_B2",
+          "ItemID": "item_B1",
+          "ResponseID": "resp_B1",
+          "Text": "Hello",
+          "Type": "text_done"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "content_index": 0,
+                "event_id": "event_cchp_\u003cgenerated\u003e",
+                "item_id": "item_B1",
+                "output_index": 0,
+                "response_id": "resp_B1",
+                "text": "Hello",
+                "type": "response.output_text.done"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "response.audio.delta",
+      "source": "https://learn.microsoft.com/en-us/azure/ai-foundry/openai/how-to/realtime-audio-websockets",
+      "dir": "server",
+      "frame": {
+        "type": "response.audio.delta",
+        "event_id": "event_B3",
+        "response_id": "resp_B1",
+        "item_id": "item_B2",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": "AAECAwQFBgc="
+      },
+      "events": [
+        {
+          "Audio": "AAECAwQFBgc=",
+          "AudioFormat": {
+            "Channels": 1,
+            "Encoding": "pcm16",
+            "SampleRate": 24000
+          },
+          "EventID": "event_B3",
+          "ItemID": "item_B2",
+          "ResponseID": "resp_B1",
+          "Type": "audio_delta"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "content_index": 0,
+                "delta": "AAECAwQFBgc=",
+                "event_id": "event_cchp_\u003cgenerated\u003e",
+                "item_id": "item_B2",
+                "output_index": 0,
+                "response_id": "resp_B1",
+                "type": "response.output_audio.delta"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "response.audio.done",
+      "source": "https://learn.microsoft.com/en-us/azure/ai-foundry/openai/how-to/realtime-audio-websockets",
+      "dir": "server",
+      "frame": {
+        "type": "response.audio.done",
+        "event_id": "event_B4",
+        "response_id": "resp_B1",
+        "item_id": "item_B2",
+        "output_index": 0,
+        "content_index": 0
+      },
+      "events": [
+        {
+          "EventID": "event_B4",
+          "ItemID": "item_B2",
+          "ResponseID": "resp_B1",
+          "Type": "audio_done"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "content_index": 0,
+                "event_id": "event_cchp_\u003cgenerated\u003e",
+                "item_id": "item_B2",
+                "output_index": 0,
+                "response_id": "resp_B1",
+                "type": "response.output_audio.done"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "response.audio_transcript.delta",
+      "source": "https://learn.microsoft.com/en-us/azure/ai-foundry/openai/how-to/realtime-audio-websockets",
+      "dir": "server",
+      "frame": {
+        "type": "response.audio_transcript.delta",
+        "event_id": "event_B5",
+        "response_id": "resp_B1",
+        "item_id": "item_B2",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": "Hi there"
+      },
+      "events": [
+        {
+          "Delta": "Hi there",
+          "EventID": "event_B5",
+          "ItemID": "item_B2",
+          "ResponseID": "resp_B1",
+          "Type": "output_transcript_delta"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "content_index": 0,
+                "delta": "Hi there",
+                "event_id": "event_cchp_\u003cgenerated\u003e",
+                "item_id": "item_B2",
+                "output_index": 0,
+                "response_id": "resp_B1",
+                "type": "response.output_audio_transcript.delta"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "response.audio_transcript.done",
+      "source": "https://learn.microsoft.com/en-us/azure/ai-foundry/openai/how-to/realtime-audio-websockets",
+      "dir": "server",
+      "frame": {
+        "type": "response.audio_transcript.done",
+        "event_id": "event_B6",
+        "response_id": "resp_B1",
+        "item_id": "item_B2",
+        "output_index": 0,
+        "content_index": 0,
+        "transcript": "Hi there"
+      },
+      "events": [
+        {
+          "EventID": "event_B6",
+          "ItemID": "item_B2",
+          "ResponseID": "resp_B1",
+          "Text": "Hi there",
+          "Type": "output_transcript_done"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "content_index": 0,
+                "event_id": "event_cchp_\u003cgenerated\u003e",
+                "item_id": "item_B2",
+                "output_index": 0,
+                "response_id": "resp_B1",
+                "transcript": "Hi there",
+                "type": "response.output_audio_transcript.done"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "transcription_session.update",
+      "source": "https://github.com/openai/openai-go/tree/v3.37.0/realtime",
+      "dir": "client",
+      "frame": {
+        "type": "transcription_session.update",
+        "session": {
+          "input_audio_format": "g711_ulaw",
+          "input_audio_transcription": {
+            "model": "gpt-4o-transcribe",
+            "language": "en"
+          },
+          "turn_detection": {
+            "type": "server_vad"
+          }
+        }
+      },
+      "events": [
+        {
+          "Config": {
+            "InputAudioFormat": {
+              "Channels": 1,
+              "Encoding": "g711_ulaw",
+              "SampleRate": 8000
+            },
+            "InputTranscription": {
+              "Language": "en",
+              "Model": "gpt-4o-transcribe"
+            },
+            "OutputAudioFormat": {
+              "Channels": 1,
+              "Encoding": "pcm16",
+              "SampleRate": 24000
+            },
+            "SessionKind": "transcription",
+            "TurnDetection": {
+              "Mode": "server_vad"
+            }
+          },
+          "Type": "session_update"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "type": "session.update",
+                "session": {
+                  "type": "transcription",
+                  "audio": {
+                    "input": {
+                      "format": {
+                        "type": "audio/pcmu"
+                      },
+                      "transcription": {
+                        "model": "gpt-4o-transcribe",
+                        "language": "en"
+                      },
+                      "turn_detection": {
+                        "type": "server_vad"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "transcription_session.created",
+      "source": "https://github.com/openai/openai-go/tree/v3.37.0/realtime",
+      "dir": "server",
+      "frame": {
+        "type": "transcription_session.created",
+        "event_id": "event_B7",
+        "session": {
+          "id": "sess_T1",
+          "object": "realtime.transcription_session",
+          "input_audio_format": "pcm16",
+          "input_audio_transcription": {
+            "model": "gpt-4o-transcribe"
+          }
+        }
+      },
+      "events": [
+        {
+          "Config": {
+            "InputAudioFormat": {
+              "Channels": 1,
+              "Encoding": "pcm16",
+              "SampleRate": 24000
+            },
+            "InputTranscription": {
+              "Model": "gpt-4o-transcribe"
+            },
+            "OutputAudioFormat": {
+              "Channels": 1,
+              "Encoding": "pcm16",
+              "SampleRate": 24000
+            },
+            "SessionKind": "transcription"
+          },
+          "EventID": "event_B7",
+          "Type": "session_ready"
+        }
+      ],
+      "encoded": [
+        {
+          "event": 0,
+          "frames": [
+            {
+              "frame": {
+                "event_id": "event_cchp_\u003cgenerated\u003e",
+                "session": {
+                  "type": "transcription",
+                  "audio": {
+                    "input": {
+                      "format": {
+                        "type": "audio/pcm",
+                        "rate": 24000
+                      },
+                      "transcription": {
+                        "model": "gpt-4o-transcribe"
+                      }
+                    }
+                  },
+                  "id": "sess_cchp_\u003cgenerated\u003e",
+                  "object": "realtime.transcription_session"
+                },
+                "type": "session.created"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "id": "9ea68fd3-f953-42c1-9742-976c447fb463",
+  "speech_model": null,
+  "language_model": "assemblyai_default",
+  "acoustic_model": "assemblyai_default",
+  "language_code": "en_us",
+  "language_detection": true,
+  "language_confidence_threshold": 0.7,
+  "language_confidence": 0.9959,
+  "status": "completed",
+  "audio_url": "https://assembly.ai/wildfires.mp3",
+  "text": "Smoke from hundreds of wildfires in Canada is triggering air quality alerts.",
+  "words": [
+    {"text": "Smoke", "start": 250, "end": 650, "confidence": 0.97465, "speaker": "A"},
+    {"text": "from", "start": 730, "end": 1022, "confidence": 0.99999, "speaker": "A"}
+  ],
+  "utterances": [
+    {"confidence": 0.9359033333333334, "end": 26950, "speaker": "A", "start": 250, "text": "Smoke from hundreds of wildfires in Canada is triggering air quality alerts.", "words": []}
+  ],
+  "confidence": 0.9404651451800253,
+  "audio_duration": 281,
+  "punctuate": true,
+  "format_text": true,
+  "speaker_labels": true,
+  "webhook_url": null
+}

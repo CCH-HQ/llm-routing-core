@@ -1,0 +1,16 @@
+{
+  "status": 200,
+  "contentType": "application/json",
+  "body": {
+    "output": {
+      "code": "TaskExpired",
+      "end_time": "2026-10-15 16:03:00.000",
+      "message": "The task expired before it finished.",
+      "orig_prompt": "a lighthouse in a storm",
+      "submit_time": "2026-10-15 16:00:00.000",
+      "task_id": "cchp_01JAKQ9V4G8E2N6X5W7Y3Z1T0R",
+      "task_status": "UNKNOWN"
+    },
+    "request_id": "cchp_01JAKQ9V4G8E2N6X5W7Y3Z1T0R"
+  }
+}

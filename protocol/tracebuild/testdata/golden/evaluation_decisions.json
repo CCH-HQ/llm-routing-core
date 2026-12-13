@@ -1,0 +1,244 @@
+{
+  "schema": "cchp.trace.v1",
+  "operation": "evaluation.create",
+  "endpoint": "openai.evaluation.create",
+  "format": "openaicompat",
+  "coverage": "structured",
+  "model": "gpt-6-luna",
+  "usage": {
+    "inputTokens": 412,
+    "outputTokens": 0,
+    "totalTokens": 412,
+    "cacheReadTokens": 128
+  },
+  "request": [
+    {
+      "type": "parameters",
+      "path": "request",
+      "meta": {
+        "model": "gpt-6-luna",
+        "safety_identifier": "user-8842"
+      }
+    },
+    {
+      "type": "user_input",
+      "role": "user",
+      "text": "Customer message: I was charged twice for my October invoice and nobody has replied for a week. Fix this today or I am cancelling.",
+      "path": "request.input[0].content[0]"
+    },
+    {
+      "type": "image",
+      "role": "user",
+      "mediaType": "image/png",
+      "path": "request.input[0].content[1]",
+      "meta": {
+        "base64Bytes": 96,
+        "mediaType": "image/png",
+        "source": "data_url"
+      }
+    },
+    {
+      "type": "evaluation_question",
+      "role": "user",
+      "text": "The message is about a billing problem.",
+      "name": "billing_issue",
+      "path": "request.questions[0]",
+      "meta": {
+        "index": 0,
+        "questionType": "predicate"
+      }
+    },
+    {
+      "type": "evaluation_question",
+      "role": "user",
+      "text": "What is the tone of the message?",
+      "name": "tone",
+      "input": {
+        "choices": [
+          {
+            "value": "angry",
+            "description": "Upset or hostile"
+          },
+          {
+            "value": "calm",
+            "description": "Neutral or polite"
+          },
+          {
+            "value": "excited",
+            "description": "Enthusiastic or eager"
+          }
+        ]
+      },
+      "path": "request.questions[1]",
+      "meta": {
+        "index": 1,
+        "questionType": "choice"
+      }
+    },
+    {
+      "type": "evaluation_question",
+      "role": "user",
+      "text": "How urgent is the message?",
+      "name": "urgency",
+      "input": {
+        "levels": [
+          {
+            "value": 0,
+            "label": "low",
+            "description": "Can wait"
+          },
+          {
+            "value": 1,
+            "label": "medium",
+            "description": "Needs attention this week"
+          },
+          {
+            "value": 2,
+            "label": "high",
+            "description": "Needs attention today"
+          }
+        ]
+      },
+      "path": "request.questions[2]",
+      "meta": {
+        "index": 2,
+        "questionType": "score"
+      }
+    },
+    {
+      "type": "evaluation_question",
+      "role": "user",
+      "text": "Should a human agent take over this conversation?",
+      "name": "escalate",
+      "input": {
+        "choices": [
+          {
+            "value": true,
+            "description": "Hand over to a human agent"
+          },
+          {
+            "value": false,
+            "description": "Keep the automated reply"
+          }
+        ]
+      },
+      "path": "request.questions[3]",
+      "meta": {
+        "index": 3,
+        "questionType": "choice"
+      }
+    },
+    {
+      "type": "evaluation_question",
+      "role": "user",
+      "text": "The customer is committing payment fraud.",
+      "path": "request.questions[4]",
+      "meta": {
+        "index": 4,
+        "questionType": "predicate"
+      }
+    }
+  ],
+  "response": [
+    {
+      "type": "evaluation_answer",
+      "role": "assistant",
+      "name": "billing_issue",
+      "path": "response.answers[0]",
+      "meta": {
+        "answerType": "predicate",
+        "index": 0,
+        "probability": 0.97
+      }
+    },
+    {
+      "type": "evaluation_answer",
+      "role": "assistant",
+      "text": "angry",
+      "name": "tone",
+      "output": [
+        {
+          "value": "angry",
+          "probability": 0.86
+        },
+        {
+          "value": "calm",
+          "probability": 0.09
+        },
+        {
+          "value": "excited",
+          "probability": 0.05
+        }
+      ],
+      "path": "response.answers[1]",
+      "meta": {
+        "answerType": "choice",
+        "choice": "angry",
+        "confidence": 0.86,
+        "index": 1
+      }
+    },
+    {
+      "type": "evaluation_answer",
+      "role": "assistant",
+      "name": "urgency",
+      "output": [
+        {
+          "value": 0,
+          "label": "low",
+          "probability": 0.04
+        },
+        {
+          "value": 1,
+          "label": "medium",
+          "probability": 0.2
+        },
+        {
+          "value": 2,
+          "label": "high",
+          "probability": 0.76
+        }
+      ],
+      "path": "response.answers[2]",
+      "meta": {
+        "answerType": "score",
+        "confidence": 0.78,
+        "index": 2,
+        "score": 1.72
+      }
+    },
+    {
+      "type": "evaluation_answer",
+      "role": "assistant",
+      "text": "true",
+      "name": "escalate",
+      "output": [
+        {
+          "value": true,
+          "probability": 0.91
+        },
+        {
+          "value": false,
+          "probability": 0.09
+        }
+      ],
+      "path": "response.answers[3]",
+      "meta": {
+        "answerType": "choice",
+        "choice": true,
+        "confidence": 0.91,
+        "index": 3
+      }
+    },
+    {
+      "type": "evaluation_answer",
+      "role": "assistant",
+      "path": "response.answers[4]",
+      "meta": {
+        "answerType": "refusal",
+        "index": 4,
+        "refusal": true
+      }
+    }
+  ]
+}

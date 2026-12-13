@@ -1,0 +1,43 @@
+{
+  "schema": "cchp.trace.v1",
+  "operation": "token_count.create",
+  "endpoint": "anthropic.token_count.create",
+  "format": "anthropic",
+  "coverage": "structured",
+  "model": "claude-sonnet-4-6",
+  "usage": {
+    "inputTokens": 17,
+    "outputTokens": 0,
+    "totalTokens": 17
+  },
+  "request": [
+    {
+      "type": "parameters",
+      "path": "request",
+      "meta": {
+        "model": "claude-sonnet-4-6"
+      }
+    },
+    {
+      "type": "system",
+      "role": "system",
+      "text": "Count me.",
+      "path": "request.system"
+    },
+    {
+      "type": "user_input",
+      "role": "user",
+      "text": "How many tokens is this?",
+      "path": "request.messages[0].content"
+    }
+  ],
+  "response": [
+    {
+      "type": "parameters",
+      "path": "response",
+      "meta": {
+        "inputTokens": 17
+      }
+    }
+  ]
+}

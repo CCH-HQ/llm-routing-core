@@ -1,0 +1,45 @@
+{
+  "prompt1": "CCHP-RECORD chat000000000001 TURN-1",
+  "prompt2": "CCHP-RECORD chat000000000001 TURN-2",
+  "exchanges": [
+    {
+      "endpointId": "openai.conversation.chat_completions.create",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "headers": [
+        {"name": "Authorization", "value": "Bearer test-credential"},
+        {"name": "Content-Type", "value": "application/json"},
+        {"name": "User-Agent", "value": "hermes-agent/0.9.1"},
+        {"name": "X-Session-Id", "value": "01J8Z9Q2M4N6P8R0S2T4V6W8X0"},
+        {"name": "X-Client-Timestamp", "value": "2026-11-22T10:00:00.123Z"},
+        {"name": "X-Turn-Counter", "value": "1"}
+      ],
+      "body": "{\"model\":\"gpt-4.1\",\"temperature\":0.20,\"stream\":true,\"messages\":[{\"role\":\"system\",\"content\":\"You are Hermes.\"},{\"role\":\"user\",\"content\":\"CCHP-RECORD chat000000000001 TURN-1\"}],\"metadata\":{\"turn_num\":1,\"client_ts\":1763805600}}",
+      "response": {
+        "statusCode": 200,
+        "contentType": "text/event-stream",
+        "frames": "data: {\"id\":\"chatcmpl-1\",\"object\":\"chat.completion.chunk\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\",\"reasoning_content\":\"Thinking...\"}}]}\n\ndata: {\"id\":\"chatcmpl-1\",\"object\":\"chat.completion.chunk\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"CCHP-REPLY chat000000000001 \"}}]}\n\ndata: {\"id\":\"chatcmpl-1\",\"object\":\"chat.completion.chunk\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"TURN-1\"},\"finish_reason\":\"stop\"}]}\n\ndata: [DONE]\n\n"
+      }
+    },
+    {
+      "endpointId": "openai.conversation.chat_completions.create",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "headers": [
+        {"name": "Authorization", "value": "Bearer test-credential"},
+        {"name": "Content-Type", "value": "application/json"},
+        {"name": "User-Agent", "value": "hermes-agent/0.9.1"},
+        {"name": "X-Session-Id", "value": "01J8Z9Q2M4N6P8R0S2T4V6W8X0"},
+        {"name": "X-Client-Timestamp", "value": "2026-11-22T10:00:07.456Z"},
+        {"name": "X-Turn-Counter", "value": "2"},
+        {"name": "X-Followup-Flag", "value": "true"}
+      ],
+      "body": "{\"model\":\"gpt-4.1\",\"temperature\":0.20,\"stream\":true,\"messages\":[{\"role\":\"system\",\"content\":\"You are Hermes.\"},{\"role\":\"user\",\"content\":\"CCHP-RECORD chat000000000001 TURN-1\"},{\"role\":\"assistant\",\"content\":\"CCHP-REPLY chat000000000001 TURN-1\",\"reasoning_content\":\"Thinking...\"},{\"role\":\"user\",\"content\":\"CCHP-RECORD chat000000000001 TURN-2\"}],\"metadata\":{\"turn_num\":2,\"client_ts\":1763805607},\"followup_mode\":true}",
+      "response": {
+        "statusCode": 200,
+        "contentType": "application/json",
+        "body": "{\"id\":\"chatcmpl-2\",\"object\":\"chat.completion\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"CCHP-REPLY chat000000000001 TURN-2\",\"reasoning_content\":\"Done.\"},\"finish_reason\":\"stop\"}]}"
+      }
+    }
+  ]
+}
