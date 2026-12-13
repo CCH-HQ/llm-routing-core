@@ -203,17 +203,19 @@ func dashScopeContentParts(content gjson.Result) ([]canonical.ContentBlock, erro
 		return []canonical.ContentBlock{textPart(content.Str)}, nil
 	}
 	var parts []canonical.ContentBlock
-	if text := content.Get("text"); text.Exists() {
+	if text := content.Get("text"); text.Type == gjson.String {
 		parts = append(parts, textPart(text.Str))
 	}
-	if image := content.Get("image"); image.Exists() {
+	if image := content.Get("image"); image.Type == gjson.String {
 		parts = append(parts, imagePart(image.Str))
 	}
-	if video := content.Get("video"); video.Exists() {
+	if video := content.Get("video"); video.Type == gjson.String {
 		parts = append(parts, mediaPart(video.Str, "video/mp4"))
 	}
 	for _, img := range content.Get("multi_images").Array() {
-		parts = append(parts, imagePart(img.Str))
+		if img.Type == gjson.String {
+			parts = append(parts, imagePart(img.Str))
+		}
 	}
 	if len(parts) == 0 {
 		return nil, fmt.Errorf("has no text, image, video or multi_images")

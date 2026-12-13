@@ -13,6 +13,7 @@ import (
 	"github.com/CCH-HQ/llm-routing-core/canonical"
 	"github.com/CCH-HQ/llm-routing-core/catalog"
 	catgen "github.com/CCH-HQ/llm-routing-core/catalog/gen"
+	cvconverse "github.com/CCH-HQ/llm-routing-core/convert/bedrock_converse"
 	googlegeneratecontent "github.com/CCH-HQ/llm-routing-core/convert/google_generate_content"
 	"github.com/CCH-HQ/llm-routing-core/protocol"
 	"github.com/CCH-HQ/llm-routing-core/protocol/vendorformat"
@@ -162,14 +163,7 @@ func (a *Adapter) EncodeError(statusCode int, clientError protocol.ClientError) 
 	case FormatVolcSpeech:
 		return json.Marshal(map[string]any{"code": volcSpeechStatusCode(statusCode), "message": clientError.Message})
 	case FormatPolly:
-		msg := clientError.Message
-		if msg == "" {
-			msg = http.StatusText(statusCode)
-		}
-		if msg == "" {
-			msg = "request failed"
-		}
-		return json.Marshal(map[string]string{"message": msg})
+		return cvconverse.EncodeError(statusCode, clientError.Message)
 	case FormatGoogleCloudTTS, FormatGoogleCloudSTT:
 		type detail struct {
 			Code    int    `json:"code"`

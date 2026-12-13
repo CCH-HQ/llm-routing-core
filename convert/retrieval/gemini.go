@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	googlegeneratecontent "github.com/CCH-HQ/llm-routing-core/convert/google_generate_content"
+	"github.com/CCH-HQ/llm-routing-core/convert/structure"
 	"github.com/tidwall/gjson"
 )
 
@@ -199,7 +200,7 @@ func geminiContentParts(parts gjson.Result) (EmbeddingInput, error) {
 		case part.Get("text").Type == gjson.String:
 			input.Parts = append(input.Parts, TextPart(part.Get("text").Str))
 		case part.Get("inlineData").IsObject():
-			mime, data := part.Get("inlineData.mimeType").Str, part.Get("inlineData.data").Str
+			mime, data := part.Get("inlineData.mimeType").Str, structure.StdBase64(part.Get("inlineData.data").Str)
 			input.Parts = append(input.Parts, geminiMediaPart(mime, data, ""))
 		case part.Get("fileData").IsObject():
 			mime, uri := part.Get("fileData.mimeType").Str, part.Get("fileData.fileUri").Str

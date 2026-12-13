@@ -467,6 +467,7 @@ func ResponseToComposite(resp *Response, operation string) (*composite.Response,
 			result := &ext.RerankResult{ID: strPtr(r.ID), ReturnDocuments: boolPtr(r.ReturnDocuments), Hits: make([]ext.RerankResultHit, len(r.Results))}
 			for i, hit := range r.Results {
 				payload.Ranking = append(payload.Ranking, v4.RerankingModelResultRanking{Index: int64(hit.Index), RelevanceScore: hit.Score})
+				result.Hits[i].RecordID = strPtr(hit.ID)
 				for _, span := range hit.RelevantSpans {
 					result.Hits[i].RelevantSpans = append(result.Hits[i].RelevantSpans, ext.RerankRelevantSpan{Start: int64(span.Start), End: int64(span.End), Score: span.Score})
 				}
@@ -692,6 +693,7 @@ func ResponseFromComposite(r *composite.Response) (*Response, error) {
 		for i, rank := range p.Ranking {
 			hit := RerankHit{Index: int(rank.Index), Score: rank.RelevanceScore}
 			if rr != nil {
+				hit.ID = str(rr.Hits[i].RecordID)
 				for _, span := range rr.Hits[i].RelevantSpans {
 					hit.RelevantSpans = append(hit.RelevantSpans, RerankSpan{Start: int(span.Start), End: int(span.End), Score: span.Score})
 				}

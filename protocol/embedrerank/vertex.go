@@ -100,17 +100,17 @@ func decodeVertexPredict(body []byte, req *canonical.Request) error {
 func vertexMultimodalInput(inst gjson.Result) (canonical.EmbeddingInput, error) {
 	kinds := 0
 	var part canonical.ContentBlock
-	if text := inst.Get("text"); text.Exists() {
+	if text := inst.Get("text"); text.Type == gjson.String {
 		kinds++
 		part = textPart(text.Str)
 	}
-	if img := inst.Get("image"); img.Exists() {
+	if img := inst.Get("image"); img.IsObject() {
 		kinds++
 		part = canonical.ContentBlock{Type: canonical.ContentTypeImage, Image: &canonical.ImageContent{
 			Data: img.Get("bytesBase64Encoded").Str, URL: img.Get("gcsUri").Str, MediaType: img.Get("mimeType").Str,
 		}}
 	}
-	if video := inst.Get("video"); video.Exists() {
+	if video := inst.Get("video"); video.IsObject() {
 		kinds++
 		mime := video.Get("mimeType").Str
 		if mime == "" {

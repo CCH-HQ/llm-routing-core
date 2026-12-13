@@ -54,7 +54,7 @@ var (
 		perInputTypes:  true,
 		decodeRequest:  decodeGeminiSingle,
 		encodeRequest:  encodeGeminiSingle,
-		decodeResponse: decodeGeminiResponse,
+		decodeResponse: decodeGeminiSingleResponse,
 		encodeResponse: geminiSingleResponseEncoder(geminiAPITokenDetails),
 	}
 
@@ -78,7 +78,7 @@ var (
 		perInputTypes:  true,
 		decodeRequest:  decodeGeminiSingle,
 		encodeRequest:  encodeVertexGeminiSingle,
-		decodeResponse: decodeGeminiResponse,
+		decodeResponse: decodeGeminiSingleResponse,
 		encodeResponse: geminiSingleResponseEncoder(vertexTokenDetails),
 	}
 )
@@ -200,19 +200,19 @@ func geminiContentInput(content gjson.Result) (canonical.EmbeddingInput, error) 
 	var input canonical.EmbeddingInput
 	for i, part := range parts.Array() {
 		switch {
-		case part.Get("text").Exists():
+		case part.Get("text").Type == gjson.String:
 			input.Parts = append(input.Parts, textPart(part.Get("text").Str))
-		case part.Get("inlineData").Exists():
+		case part.Get("inlineData").IsObject():
 			mime, data := part.Get("inlineData.mimeType").Str, structure.StdBase64(part.Get("inlineData.data").Str)
 			input.Parts = append(input.Parts, geminiMediaPart(mime, data, ""))
-		case part.Get("fileData").Exists():
+		case part.Get("fileData").IsObject():
 			mime, uri := part.Get("fileData.mimeType").Str, part.Get("fileData.fileUri").Str
 			input.Parts = append(input.Parts, geminiMediaPart(mime, "", uri))
 		case part.Get("functionResponse").IsObject():
 			result := part.Get("functionResponse")
 			input.Parts = append(input.Parts, canonical.ContentBlock{Type: canonical.ContentTypeToolResult, ToolResult: &canonical.ToolResult{ToolCallID: result.Get("id").Str, Content: result.Raw}})
 		default:
-			return canonical.EmbeddingInput{}, fmt.Errorf("content.parts[%d] has no text, inlineData or fileData", i)
+			return canonical.EmbeddingInput{}, fmt.Errorf("content.parts[%d] has no text, inlineData, fileData or functionResponse", i)
 		}
 		media, err := googlegeneratecontent.EmbeddingMedia(part)
 		if err != nil {
@@ -387,6 +387,17 @@ func geminiBlob(mime, data, uri string) map[string]any {
 		return map[string]any{"inlineData": map[string]any{"mimeType": mt, "data": payload}}
 	}
 	return map[string]any{"fileData": map[string]any{"mimeType": mime, "fileUri": uri}}
+}
+
+func decodeGeminiSingleResponse(body []byte, full bool) (*canonical.Response, error) {
+	resp, err := decodeGeminiResponse(body, full)
+	if err != nil {
+		return nil, err
+	}
+	if full && len(resp.Embedding.Vectors) != 1 {
+		return nil, fmt.Errorf("embedContent returns exactly one embedding; the response has %d", len(resp.Embedding.Vectors))
+	}
+	return resp, nil
 }
 
 func decodeGeminiResponse(body []byte, full bool) (*canonical.Response, error) {

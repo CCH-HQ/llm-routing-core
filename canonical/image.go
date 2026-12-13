@@ -286,32 +286,13 @@ func ImageMediaType(outputFormat, data string) string {
 	return "image/png"
 }
 
-func stripBase64WhitespacePrefix(s string, maxChars int) string {
-	var b strings.Builder
-	if maxChars > 0 && maxChars < len(s) {
-		b.Grow(maxChars)
-	}
-	for i := 0; i < len(s); i++ {
-		c := s[i]
-		if c == ' ' || c == '\t' || c == '\r' || c == '\n' {
-			continue
-		}
-		b.WriteByte(c)
-		if maxChars > 0 && b.Len() >= maxChars {
-			break
-		}
-	}
-	return b.String()
-}
-
 func sniffImageMediaType(data string) string {
 	payload := StripDataURL(data)
 	if payload == "" {
 		return ""
 	}
 
-	head := stripBase64WhitespacePrefix(payload, 684)
-	raw, err := base64util.Decode(head)
+	raw, err := base64util.DecodeHead(payload)
 	if err != nil {
 		return ""
 	}

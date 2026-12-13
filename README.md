@@ -10,7 +10,7 @@ clients, quotas, billing and storage remain in the host.
 Use the Go version specified in [go.mod](go.mod) or a newer supported toolchain.
 
 ```sh
-go get github.com/CCH-HQ/llm-routing-core@v0.1.1
+go get github.com/CCH-HQ/llm-routing-core@v0.2.0
 ```
 
 ## Manual routing

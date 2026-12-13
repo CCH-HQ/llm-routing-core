@@ -93,14 +93,14 @@ func decodeOllamaEmbed(body []byte, req *canonical.Request) error {
 }
 
 func decodeOllamaEmbedItem(obj gjson.Result, idx int) (canonical.EmbeddingInput, error) {
-	if obj.Get("video").Exists() {
+	if v := obj.Get("video"); v.Exists() && v.Type != gjson.Null {
 		return canonical.EmbeddingInput{}, fmt.Errorf("input[%d].video is not supported by Ollama /api/embed", idx)
 	}
 	var out canonical.EmbeddingInput
 	var badKey string
 	obj.ForEach(func(k, _ gjson.Result) bool {
 		switch k.Str {
-		case "text", "image", "audio":
+		case "text", "image", "audio", "video":
 			return true
 		default:
 			badKey = k.Str

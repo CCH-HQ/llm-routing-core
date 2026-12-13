@@ -1905,7 +1905,7 @@ type RerankRelevantSpan struct {
 	Start int64   `json:"start"`
 }
 
-// 重排结果里 V4 表达不了的部分,挂在 reranking 响应根上。hits[i] 与 V4 ranking[i] 一一对应;document 是上游带回(或网关按序号从请求补上)的文档,没有时缺省。
+// 重排结果里 V4 表达不了的部分,挂在 reranking 响应根上。hits[i] 与 V4 ranking[i] 一一对应;document 是上游带回(或网关按序号从请求补上)的文档,没有时缺省。recordId 是上游带回的记录 ID 原文(Google rank 响应 records[].id),请求的记录 ID 对应不上这一条时,写回 Google rank 响应靠它保留原来的 id。
 type RerankResult struct {
 	Hits []RerankResultHit `json:"hits,omitempty"`
 	ID   *string           `json:"id,omitempty"`
@@ -1930,6 +1930,7 @@ func (x *RerankResult) Validate() error {
 
 type RerankResultHit struct {
 	Document *RerankResultHitDocument `json:"document,omitempty"`
+	RecordID *string                  `json:"recordId,omitempty"`
 	// 上游给出的相关片段,按相关度从高到低(Cohere /v2/rerank 请求开启 relevant_spans 时)。
 	RelevantSpans []RerankRelevantSpan `json:"relevantSpans,omitempty"`
 }

@@ -35,6 +35,18 @@ func TestEncodeErrorFollowsVendorDocs(t *testing.T) {
 			`{"err_code":"INVALID_AUTH","err_msg":"Invalid credentials."}`},
 		{FormatMiniMax, http.StatusTooManyRequests, protocol.ClientError{Message: "rate limited"},
 			`{"base_resp":{"status_code":1002,"status_msg":"rate limited"}}`},
+		{FormatPolly, http.StatusBadRequest, protocol.ClientError{Message: "Invalid SSML", Code: "InvalidSsmlException"},
+			`{"message":"Invalid SSML"}`},
+		{FormatPolly, http.StatusNotImplemented, protocol.ClientError{},
+			`{"message":"Not Implemented"}`},
+		{FormatPolly, http.StatusNotImplemented, protocol.ClientError{Message: " ", Code: "0"},
+			`{"message":"Not Implemented"}`},
+		{FormatPolly, http.StatusTooManyRequests, protocol.ClientError{Message: "\t\n"},
+			`{"message":"Too Many Requests"}`},
+		{FormatPolly, 499, protocol.ClientError{Message: " "},
+			`{"message":"request failed"}`},
+		{FormatPolly, http.StatusBadGateway, protocol.ClientError{Message: " upstream "},
+			`{"message":" upstream "}`},
 	}
 	for _, tc := range cases {
 		got, err := NewAdapter(tc.format).EncodeError(tc.status, tc.err)

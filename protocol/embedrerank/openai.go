@@ -490,15 +490,15 @@ func encodeMistralInput(in canonical.EmbeddingInput) (any, error) {
 
 func jinaInputPart(item gjson.Result) (canonical.ContentBlock, error) {
 	switch {
-	case item.Get("text").Exists():
+	case item.Get("text").Type == gjson.String:
 		return textPart(item.Get("text").Str), nil
-	case item.Get("image").Exists():
+	case item.Get("image").Type == gjson.String:
 		return jinaMediaPart(item.Get("image").Str, "image"), nil
-	case item.Get("pdf").Exists():
+	case item.Get("pdf").Type == gjson.String:
 		return jinaMediaPart(item.Get("pdf").Str, "application/pdf"), nil
-	case item.Get("audio").Exists():
+	case item.Get("audio").Type == gjson.String:
 		return jinaMediaPart(item.Get("audio").Str, "audio/*"), nil
-	case item.Get("video").Exists():
+	case item.Get("video").Type == gjson.String:
 		return jinaMediaPart(item.Get("video").Str, "video/*"), nil
 	}
 	return canonical.ContentBlock{}, fmt.Errorf("object input needs one of text, image, pdf, audio, video")

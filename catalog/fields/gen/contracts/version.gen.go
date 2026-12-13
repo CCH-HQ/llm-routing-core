@@ -9,4 +9,4 @@ package contracts
 const AISDKCommit = "2c6308e770ace7cbce9d83e953e123571b5119ba"
 
 // SpecDigest is the sha256 of spec/merged/manifest.json.
-const SpecDigest = "0a5869790c8d6d88c6066a1846044b94fca1d2d255095969d0327c3a27bdc1d2"
+const SpecDigest = "d78fd4698571d300174db1d1ae94a3e364688b1bd71b6d0cd4da928d6a9b4498"

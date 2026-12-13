@@ -17,6 +17,7 @@ import (
 	"github.com/CCH-HQ/llm-routing-core/canonical/gen/ext"
 	v4 "github.com/CCH-HQ/llm-routing-core/canonical/gen/v4"
 	"github.com/CCH-HQ/llm-routing-core/convert/structure"
+	"github.com/CCH-HQ/llm-routing-core/internal/base64util"
 )
 
 // RequestToComposite handles request to composite.
@@ -95,7 +96,7 @@ func refOf(f v4.ImageModelFile, filename string) (Ref, error) {
 	if f.Type == v4.ImageModelFileTypeURL {
 		ref.Source = str(f.URL)
 		if mt, data, ok := structure.ParseDataURL(ref.Source); ok {
-			b, err := base64.StdEncoding.DecodeString(data)
+			b, err := base64util.Decode(data)
 			if err != nil {
 				return Ref{}, fmt.Errorf("imaging: decode a data URL image: %w", err)
 			}
@@ -106,7 +107,7 @@ func refOf(f v4.ImageModelFile, filename string) (Ref, error) {
 	if f.DataRef != nil {
 		return Ref{}, fmt.Errorf("imaging: image files held by reference are not supported")
 	}
-	b, err := base64.StdEncoding.DecodeString(f.Data)
+	b, err := base64util.Decode(f.Data)
 	if err != nil {
 		return Ref{}, fmt.Errorf("imaging: decode an inline image: %w", err)
 	}

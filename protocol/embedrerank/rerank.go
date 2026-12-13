@@ -51,11 +51,11 @@ func rerankItem(v gjson.Result) (canonical.RerankItem, error) {
 	switch {
 	case v.Type == gjson.String:
 		return canonical.TextRerankItem(v.Str), nil
-	case v.IsObject() && v.Get("text").Exists():
+	case v.IsObject() && v.Get("text").Type == gjson.String:
 		return canonical.TextRerankItem(v.Get("text").Str), nil
-	case v.IsObject() && v.Get("image").Exists():
+	case v.IsObject() && v.Get("image").Type == gjson.String:
 		return canonical.RerankItem{Parts: []canonical.ContentBlock{jinaMediaPart(v.Get("image").Str, "image")}}, nil
-	case v.IsObject() && v.Get("video").Exists():
+	case v.IsObject() && v.Get("video").Type == gjson.String:
 		return canonical.RerankItem{Parts: []canonical.ContentBlock{mediaPart(v.Get("video").Str, "video/mp4")}}, nil
 	}
 	return canonical.RerankItem{}, fmt.Errorf("expected a string, a {text} object, an {image} object or a {video} object")

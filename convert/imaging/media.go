@@ -258,11 +258,7 @@ func sniffMediaType(data string) string {
 		return ""
 	}
 
-	head := payload
-	if len(head) > 684 {
-		head = head[:684]
-	}
-	raw, err := base64.StdEncoding.DecodeString(head)
+	raw, err := base64util.DecodeHead(payload)
 	if err != nil {
 		return ""
 	}
@@ -301,10 +297,10 @@ func DecodeDimensions(data string) (width, height int64, ok bool) {
 	if payload == "" {
 		return 0, 0, false
 	}
-	if _, err := io.Copy(io.Discard, base64.NewDecoder(base64.StdEncoding, strings.NewReader(payload))); err != nil {
+	if _, err := io.Copy(io.Discard, base64util.NewDecoder(payload)); err != nil {
 		return 0, 0, false
 	}
-	cfg, _, err := image.DecodeConfig(base64.NewDecoder(base64.StdEncoding, strings.NewReader(payload)))
+	cfg, _, err := image.DecodeConfig(base64util.NewDecoder(payload))
 	if err != nil || cfg.Width <= 0 || cfg.Height <= 0 {
 		return 0, 0, false
 	}
