@@ -6,6 +6,7 @@ package convert
 import (
 	"encoding/json"
 	"fmt"
+	"math/bits"
 	"slices"
 	"strings"
 
@@ -13,6 +14,7 @@ import (
 
 	"github.com/CCH-HQ/llm-routing-core/canonical/composite"
 	v4 "github.com/CCH-HQ/llm-routing-core/canonical/gen/v4"
+	fieldsgen "github.com/CCH-HQ/llm-routing-core/catalog/fields/gen"
 	rulesgen "github.com/CCH-HQ/llm-routing-core/convert/rules/gen"
 	"github.com/CCH-HQ/llm-routing-core/convert/structure"
 	"github.com/CCH-HQ/llm-routing-core/jsonview"
@@ -154,6 +156,15 @@ type StreamDecoder struct {
 	fromFns map[string][]byte
 	closed  bool
 	changed bool
+
+	// Precomputed bitmask index for <= 64 finish rules so Decode checks top-level
+	// keys with zero slice allocations on every SSE chunk.
+	useMask      bool
+	alwaysMask   uint64
+	rootRuleMask map[string]uint64
+
+	// Reusable per-stream decode output scratch to avoid per-frame struct allocs.
+	out structure.StreamDecodeOutput
 }
 
 // NewStreamDecoder constructs and initializes a stream decoder.
@@ -173,6 +184,20 @@ func (c *Codec) NewStreamDecoder(call structure.Call) (*StreamDecoder, error) {
 	if d.rules, err = c.finishRules(structure.DecodeUpstreamStream, call); err != nil {
 		return nil, err
 	}
+	if len(d.rules) > 0 && len(d.rules) <= 64 {
+		d.useMask = true
+		d.rootRuleMask = make(map[string]uint64, len(d.rules))
+		for i := range d.rules {
+			bit := uint64(1) << uint(i)
+			if d.rules[i].roots == nil {
+				d.alwaysMask |= bit
+				continue
+			}
+			for _, name := range d.rules[i].roots {
+				d.rootRuleMask[name] |= bit
+			}
+		}
+	}
 
 	for _, r := range d.rules {
 		if err := d.evalFinishRule(r, []byte("{}")); err != nil {
@@ -180,6 +205,18 @@ func (c *Codec) NewStreamDecoder(call structure.Call) (*StreamDecoder, error) {
 		}
 	}
 	return d, nil
+}
+
+func firstNonSpaceByte(b []byte) byte {
+	for _, c := range b {
+		switch c {
+		case ' ', '\t', '\r', '\n':
+			continue
+		default:
+			return c
+		}
+	}
+	return 0
 }
 
 func (d *StreamDecoder) evalFinishRule(r finishRule, frame []byte) error {
@@ -204,40 +241,65 @@ func (d *StreamDecoder) Decode(f structure.Frame) ([]*composite.StreamEvent, err
 		return nil, fmt.Errorf("convert: stream decoder used after close")
 	}
 	d.changed = false
-	if len(d.rules) > 0 && gjson.ValidBytes(f.Data) {
-
+	if len(d.rules) > 0 && firstNonSpaceByte(f.Data) == '{' && gjson.ValidBytes(f.Data) {
 		root := gjson.Parse(jsonview.Of(f.Data))
 		if root.IsObject() {
-			var top []string
-			root.ForEach(func(key, _ gjson.Result) bool {
-				top = append(top, key.String())
-				return true
-			})
-			for i := range d.rules {
-				r := &d.rules[i]
-				if r.gatedOut(top) || !anyPathPresent(root, r.wirePaths) {
-					continue
+			if d.useMask {
+				mask := d.alwaysMask
+				root.ForEach(func(key, _ gjson.Result) bool {
+					mask |= d.rootRuleMask[key.String()]
+					return true
+				})
+				for m := mask; m != 0; m &= m - 1 {
+					i := bits.TrailingZeros64(m)
+					r := &d.rules[i]
+					if !anyPathPresent(root, r.wirePaths) {
+						continue
+					}
+					if err := d.evalFinishRule(*r, f.Data); err != nil {
+						return nil, err
+					}
+					d.changed = true
 				}
-				if err := d.evalFinishRule(*r, f.Data); err != nil {
-					return nil, err
+			} else {
+				var top []string
+				root.ForEach(func(key, _ gjson.Result) bool {
+					top = append(top, key.String())
+					return true
+				})
+				for i := range d.rules {
+					r := &d.rules[i]
+					if r.gatedOut(top) || !anyPathPresent(root, r.wirePaths) {
+						continue
+					}
+					if err := d.evalFinishRule(*r, f.Data); err != nil {
+						return nil, err
+					}
+					d.changed = true
 				}
-				d.changed = true
 			}
 		}
 	}
-	out := &structure.StreamDecodeOutput{}
+	clear(d.out.Events)
+	d.out.Events = d.out.Events[:0]
+	if len(d.out.Finish) > 0 {
+		clear(d.out.Finish)
+	}
 	for _, fn := range d.funcs {
-		if err := fn.DecodeFrame(f, out); err != nil {
+		if err := fn.DecodeFrame(f, &d.out); err != nil {
 			return nil, err
 		}
 	}
-	return d.collect(out)
+	return d.collect(&d.out)
 }
 
 func (d *StreamDecoder) collect(out *structure.StreamDecodeOutput) ([]*composite.StreamEvent, error) {
 	for p, v := range out.Finish {
 		d.fromFns[p] = v
 		d.changed = true
+	}
+	if len(out.Events) == 0 {
+		return nil, nil
 	}
 	events := make([]*composite.StreamEvent, 0, len(out.Events))
 	for _, e := range out.Events {
@@ -293,22 +355,51 @@ func (d *StreamDecoder) Close() ([]*composite.StreamEvent, error) {
 
 func (d *StreamDecoder) FinishChanged() bool { return d.changed }
 
+var bareFinishJSON = []byte(`{"type":"finish"}`)
+
 // FinishSnapshot handles finish snapshot.
 func (d *StreamDecoder) FinishSnapshot() (*composite.StreamEvent, bool, error) {
 	changed := d.changed
 	d.changed = false
 	base := &composite.StreamEvent{LanguageModelStreamPart: v4.LanguageModelStreamPart{Type: v4.LanguageModelStreamPartTypeFinish}}
-	evt, err := applyFinishValues(base, d.acc, d.fromFns)
+	evt, err := applyFinishValuesWithBase(bareFinishJSON, base, d.acc, d.fromFns)
 	if err != nil {
 		return nil, false, err
 	}
 	return evt, changed, nil
 }
 
+func hasAnyFinishValue(values []map[string][]byte) bool {
+	for _, m := range values {
+		for _, v := range m {
+			if v != nil {
+				return true
+			}
+		}
+	}
+	return false
+}
+
 func applyFinishValues(evt *composite.StreamEvent, values ...map[string][]byte) (*composite.StreamEvent, error) {
-	raw, err := json.Marshal(evt)
-	if err != nil {
-		return nil, err
+	return applyFinishValuesWithBase(nil, evt, values...)
+}
+
+func applyFinishValuesWithBase(baseJSON []byte, evt *composite.StreamEvent, values ...map[string][]byte) (*composite.StreamEvent, error) {
+	if !hasAnyFinishValue(values) {
+		cp := *evt
+		return &cp, nil
+	}
+	var (
+		raw []byte
+		err error
+	)
+	if baseJSON != nil {
+		raw = append([]byte(nil), baseJSON...)
+	} else {
+		raw, err = json.Marshal(evt)
+		if err != nil {
+			return nil, err
+		}
 	}
 	doc := &structure.Doc{JSON: raw}
 	for _, m := range values {
@@ -336,10 +427,11 @@ func applyFinishValues(evt *composite.StreamEvent, values ...map[string][]byte) 
 }
 
 type StreamEncoder struct {
-	codec *Codec
-	call  structure.Call
-	funcs []structure.StreamEncoder
-	rules []finishRule
+	codec      *Codec
+	call       structure.Call
+	funcs      []structure.StreamEncoder
+	rules      []finishRule
+	closedRoot *fieldNode
 
 	ended bool
 }
@@ -359,7 +451,11 @@ func (c *Codec) NewStreamEncoder(call structure.Call) (*StreamEncoder, error) {
 	if err != nil {
 		return nil, err
 	}
-	e := &StreamEncoder{codec: c, call: call}
+	e := &StreamEncoder{
+		codec:      c,
+		call:       call,
+		closedRoot: closedSchema(call.Endpoint, fieldsgen.FieldSurfaceStream),
+	}
 	for _, name := range names {
 		f, ok := c.reg.LookupEncoder(name)
 		if !ok {
@@ -433,7 +529,7 @@ func (e *StreamEncoder) encode(evt *composite.StreamEvent) ([]structure.Frame, e
 		}
 	}
 
-	closeFrames(e.call.Endpoint, out.Frames)
+	closeFramesWithRoot(e.closedRoot, out.Frames)
 	return out.Frames, nil
 }
 
@@ -453,7 +549,7 @@ func (e *StreamEncoder) Close() ([]structure.Frame, error) {
 			return nil, err
 		}
 	}
-	closeFrames(e.call.Endpoint, out.Frames)
+	closeFramesWithRoot(e.closedRoot, out.Frames)
 	if frames == nil {
 		return out.Frames, nil
 	}

@@ -4,6 +4,7 @@
 package bridge
 
 import (
+	"bytes"
 	"encoding/json"
 	"strconv"
 	"strings"
@@ -15,8 +16,35 @@ import (
 	v4 "github.com/CCH-HQ/llm-routing-core/canonical/gen/v4"
 	"github.com/CCH-HQ/llm-routing-core/convert"
 	"github.com/CCH-HQ/llm-routing-core/convert/structure"
+	"github.com/CCH-HQ/llm-routing-core/jsonview"
 	"github.com/CCH-HQ/llm-routing-core/protocol"
 )
+
+var (
+	doneBytes              = []byte("[DONE]")
+	imagePrefixBytes       = []byte("image_")
+	messageStopBytes       = []byte("message_stop")
+	responsePrefixBytes    = []byte("response.")
+	finishReasonBytes      = []byte("finishReason")
+	blockReasonBytes       = []byte("blockReason")
+	interactionDoneBytes   = []byte("interaction.complet")
+	finishReasonSnakeBytes = []byte("finish_reason")
+	finishReasonCapBytes   = []byte("FinishReason")
+	messageEndBytes        = []byte("message-end")
+	errorWordBytes         = []byte("error")
+	doneKeyBytes           = []byte(`"done"`)
+)
+
+// A missing literal cannot rule out an escaped ASCII key or event name.
+// Let the JSON parser decide when the frame contains a Unicode escape.
+func mayContainJSON(data []byte, markers ...[]byte) bool {
+	for _, marker := range markers {
+		if bytes.Contains(data, marker) {
+			return true
+		}
+	}
+	return bytes.Contains(data, []byte(`\u`))
+}
 
 type streamDecoder struct {
 	name    string
@@ -34,6 +62,9 @@ func (d *streamDecoder) conversationFrame(eventType string, data []byte) bool {
 	if d.name != "openaicompat" {
 		return true
 	}
+	if !strings.HasPrefix(eventType, "image_") && !mayContainJSON(data, imagePrefixBytes) {
+		return true
+	}
 	t := gjson.GetBytes(data, "type").String()
 	if t == "" {
 		t = eventType
@@ -46,18 +77,24 @@ func newStreamDecoder(name string, call structure.Call, codec *convert.Codec) (*
 	if err != nil {
 		return nil, err
 	}
-	return &streamDecoder{name: name, dec: dec, started: map[string]bool{}}, nil
+	return &streamDecoder{name: name, dec: dec}, nil
 }
 
 func (d *streamDecoder) terminalFrame(eventType string, data []byte) bool {
 	switch d.name {
 	case "anthropic":
-		return eventType == "message_stop" || gjson.GetBytes(data, "type").String() == "message_stop"
+		if eventType == "message_stop" {
+			return true
+		}
+		return mayContainJSON(data, messageStopBytes) && gjson.GetBytes(data, "type").String() == "message_stop"
 	case "openaicompat":
-		return string(data) == "[DONE]"
+		return bytes.Equal(data, doneBytes)
 	case "openairesponses":
 		t := eventType
 		if t == "" || t == "message" {
+			if !mayContainJSON(data, responsePrefixBytes) {
+				return false
+			}
 			t = gjson.GetBytes(data, "type").String()
 		}
 		switch t {
@@ -65,7 +102,10 @@ func (d *streamDecoder) terminalFrame(eventType string, data []byte) bool {
 			return true
 		}
 	case "gemini":
-		v := gjson.ParseBytes(data)
+		if !mayContainJSON(data, finishReasonBytes, blockReasonBytes) {
+			return false
+		}
+		v := gjson.Parse(jsonview.Of(data))
 		if v.IsArray() {
 			v = v.Get("0")
 		}
@@ -78,33 +118,46 @@ func (d *streamDecoder) terminalFrame(eventType string, data []byte) bool {
 			}
 		}
 	case "google_interactions":
-		et := gjson.GetBytes(data, "event_type").String()
-		if eventType == "interaction.completed" || eventType == "interaction.complete" ||
-			et == "interaction.completed" || et == "interaction.complete" {
+		if eventType == "interaction.completed" || eventType == "interaction.complete" {
 			return true
 		}
-		if (eventType == "done" || strings.TrimSpace(string(data)) == "[DONE]") && d.finish != nil {
+		if mayContainJSON(data, interactionDoneBytes) {
+			et := gjson.GetBytes(data, "event_type").String()
+			if et == "interaction.completed" || et == "interaction.complete" {
+				return true
+			}
+		}
+		if (eventType == "done" || bytes.Equal(bytes.TrimSpace(data), doneBytes)) && d.finish != nil {
 			return true
 		}
 	case "bedrock_converse":
 		return d.finish != nil || d.errored
 	case "dashscope_generation":
+		if !mayContainJSON(data, finishReasonSnakeBytes) {
+			return false
+		}
 		fr := gjson.GetBytes(data, "output.choices.0.finish_reason").String()
 		if fr == "" {
 			fr = gjson.GetBytes(data, "output.finish_reason").String()
 		}
 		return fr != "" && fr != "null" && fr != "generating"
 	case "hunyuan_chat":
+		if !mayContainJSON(data, finishReasonCapBytes) {
+			return false
+		}
 		fr := gjson.GetBytes(data, "Choices.0.FinishReason").String()
 		if fr == "" {
 			fr = gjson.GetBytes(data, "Response.Choices.0.FinishReason").String()
 		}
 		return fr != "" && fr != "null"
 	case "mistral":
-		return strings.TrimSpace(string(data)) == "[DONE]"
+		return bytes.Equal(bytes.TrimSpace(data), doneBytes)
 	case "cohere":
-		if strings.TrimSpace(string(data)) == "[DONE]" || eventType == "done" {
+		if bytes.Equal(bytes.TrimSpace(data), doneBytes) || eventType == "done" {
 			return true
+		}
+		if eventType != "message-end" && eventType != "error" && !mayContainJSON(data, messageEndBytes, errorWordBytes) {
+			return false
 		}
 		et := gjson.GetBytes(data, "type").String()
 		if et == "" {
@@ -112,6 +165,9 @@ func (d *streamDecoder) terminalFrame(eventType string, data []byte) bool {
 		}
 		return et == "message-end" || et == "error"
 	case "ollama":
+		if !mayContainJSON(data, doneKeyBytes, errorWordBytes) {
+			return false
+		}
 		return gjson.GetBytes(data, "done").Bool() || gjson.GetBytes(data, "error").Type == gjson.String
 	}
 	return false
@@ -153,11 +209,14 @@ func (d *streamDecoder) DecodeStreamEvent(eventType string, data []byte) ([]*can
 		d.closed = true
 	}
 	var out []*canonical.StreamEvent
+	if n := len(parts) + len(closeParts); n > 0 {
+		out = make([]*canonical.StreamEvent, 0, n)
+	}
 	for _, p := range parts {
 		if p.Type == v4.LanguageModelStreamPartTypeFinish {
 			continue
 		}
-		out = append(out, d.oldEvents(p)...)
+		out = d.appendOldEvents(out, p)
 	}
 	for _, p := range closeParts {
 		if p.Type == v4.LanguageModelStreamPartTypeFinish {
@@ -172,10 +231,10 @@ func (d *streamDecoder) DecodeStreamEvent(eventType string, data []byte) ([]*can
 		if d.errored && p.Type == v4.LanguageModelStreamPartTypeToolCall {
 			continue
 		}
-		out = append(out, d.oldEvents(p)...)
+		out = d.appendOldEvents(out, p)
 	}
 	if terminal && d.finish != nil && !d.errored {
-		out = append(out, d.oldEvents(d.finish)...)
+		out = d.appendOldEvents(out, d.finish)
 	}
 	if !terminal && !d.errored && d.dec.FinishChanged() {
 		snap, _, err := d.dec.FinishSnapshot()
@@ -223,33 +282,38 @@ func (d *streamDecoder) terminalMetadata(snap *composite.StreamEvent) *canonical
 }
 
 func (d *streamDecoder) oldEvents(p *composite.StreamEvent) []*canonical.StreamEvent {
+	return d.appendOldEvents(nil, p)
+}
+
+func (d *streamDecoder) appendOldEvents(out []*canonical.StreamEvent, p *composite.StreamEvent) []*canonical.StreamEvent {
 	id := deref(p.ID)
 	md := p.ProviderMetadata
-	delta := func() *canonical.StreamEvent { return &canonical.StreamEvent{Type: canonical.StreamEventDelta} }
 	switch p.Type {
 	case v4.LanguageModelStreamPartTypeResponseMetadata:
-
-		return []*canonical.StreamEvent{{Type: canonical.StreamEventStart, ResponseID: id, ProviderResponseID: id, Model: structure.ResponseModel(p)}}
+		return append(out, &canonical.StreamEvent{Type: canonical.StreamEventStart, ResponseID: id, ProviderResponseID: id, Model: structure.ResponseModel(p)})
 	case v4.LanguageModelStreamPartTypeTextDelta:
 		text := deref(p.Delta)
 		if text == "" {
-			return nil
+			return out
 		}
-		evt := delta()
-		evt.Delta = &canonical.StreamDelta{Text: text}
-		evt.ContentDelta = []canonical.ContentBlock{{Type: canonical.ContentTypeText, Text: text}}
+		evt := &canonical.StreamEvent{
+			Type:         canonical.StreamEventDelta,
+			Delta:        &canonical.StreamDelta{Text: text},
+			ContentDelta: []canonical.ContentBlock{{Type: canonical.ContentTypeText, Text: text}},
+		}
 		if d.name == "openairesponses" {
 			evt.ItemID = id
 		} else if idx, err := strconv.Atoi(id); err == nil {
 			evt.Index = idx
 		}
-		return []*canonical.StreamEvent{evt}
+		return append(out, evt)
 	case v4.LanguageModelStreamPartTypeReasoningStart:
 		block := oldReasoningBlock("", md)
 		if block.Reasoning.RedactedData != "" {
-			evt := delta()
-			evt.ReasoningDelta = []canonical.ContentBlock{block}
-			return []*canonical.StreamEvent{evt}
+			return append(out, &canonical.StreamEvent{
+				Type:           canonical.StreamEventDelta,
+				ReasoningDelta: []canonical.ContentBlock{block},
+			})
 		}
 	case v4.LanguageModelStreamPartTypeReasoningDelta, v4.LanguageModelStreamPartTypeReasoningEnd:
 		b := oldReasoningBlock(deref(p.Delta), md)
@@ -257,17 +321,22 @@ func (d *streamDecoder) oldEvents(p *composite.StreamEvent) []*canonical.StreamE
 
 		r.Text, r.Summary = deref(p.Delta), nil
 		if r.Text == "" && r.Signature == "" && r.EncryptedContent == "" {
-			return nil
+			return out
 		}
-		evt := delta()
-		evt.ReasoningDelta = []canonical.ContentBlock{b}
+		evt := &canonical.StreamEvent{
+			Type:           canonical.StreamEventDelta,
+			ReasoningDelta: []canonical.ContentBlock{b},
+		}
 		if d.name == "openairesponses" {
 			evt.ItemID = b.ItemID
 		}
-		return []*canonical.StreamEvent{evt}
+		return append(out, evt)
 	case v4.LanguageModelStreamPartTypeToolInputStart:
 		if structure.ProviderExecuted(p) {
-			return nil
+			return out
+		}
+		if d.started == nil {
+			d.started = map[string]bool{}
 		}
 		d.started[id] = true
 
@@ -277,7 +346,7 @@ func (d *streamDecoder) oldEvents(p *composite.StreamEvent) []*canonical.StreamE
 		}
 		tc := canonical.ToolCallDelta{ID: id, Name: deref(p.ToolName), Namespace: ns, Signature: googleSignature(md)}
 		if p.Ext == nil || !customToolCall(p.Ext.ItemIdentity) {
-			return []*canonical.StreamEvent{d.toolEvent(tc, md)}
+			return append(out, d.toolEvent(tc, md))
 		}
 
 		tc.Freeform = true
@@ -285,15 +354,15 @@ func (d *streamDecoder) oldEvents(p *composite.StreamEvent) []*canonical.StreamE
 		if d.name == "openairesponses" && evt.ItemID == "" {
 			evt.ItemID = p.Ext.ItemIdentity.ItemID
 		}
-		return []*canonical.StreamEvent{evt}
+		return append(out, evt)
 	case v4.LanguageModelStreamPartTypeToolInputDelta:
 		if !d.started[id] || deref(p.Delta) == "" {
-			return nil
+			return out
 		}
-		return []*canonical.StreamEvent{d.toolEvent(canonical.ToolCallDelta{ID: id, Arguments: deref(p.Delta)}, md)}
+		return append(out, d.toolEvent(canonical.ToolCallDelta{ID: id, Arguments: deref(p.Delta)}, md))
 	case v4.LanguageModelStreamPartTypeToolCall:
 		if p.Interrupted || structure.ProviderExecuted(p) {
-			return nil
+			return out
 		}
 		callID := deref(p.ToolCallID)
 		if p.Ext != nil && customToolCall(p.Ext.ItemIdentity) {
@@ -309,9 +378,9 @@ func (d *streamDecoder) oldEvents(p *composite.StreamEvent) []*canonical.StreamE
 
 			tc.Complete = true
 		}
-		return []*canonical.StreamEvent{d.toolEvent(tc, md)}
+		return append(out, d.toolEvent(tc, md))
 	case v4.LanguageModelStreamPartTypeSource:
-		evt := delta()
+		evt := &canonical.StreamEvent{Type: canonical.StreamEventDelta}
 		if d.name != "openairesponses" {
 			if idx, err := strconv.Atoi(id); err == nil {
 				evt.Index = idx
@@ -324,31 +393,35 @@ func (d *streamDecoder) oldEvents(p *composite.StreamEvent) []*canonical.StreamE
 					evt.Citations[i].SourceProtocol = d.name
 				}
 			}
-			return []*canonical.StreamEvent{evt}
+			return append(out, evt)
 		}
 		if p.URL == nil {
-			return nil
+			return out
 		}
 		evt.Citations = []canonical.Citation{{URL: *p.URL, Title: deref(p.Title), SourceProtocol: d.name}}
-		return []*canonical.StreamEvent{evt}
+		return append(out, evt)
 	case v4.LanguageModelStreamPartTypeFile:
 		if p.Data == nil {
-			return nil
+			return out
 		}
 		fd := v4.SharedFileData{Type: v4.SharedFileDataTypeData, Data: p.Data.Data}
 		if p.Data.Type == v4.LanguageModelStreamPartDataTypeURL {
 			fd = v4.SharedFileData{Type: v4.SharedFileDataTypeURL, URL: p.Data.URL}
 		}
-		evt := delta()
-		evt.ContentDelta = []canonical.ContentBlock{outputFileBlock(&fd, deref(p.MediaType), p.Filename)}
-		evt.AudioDelta = audioDeltaOf(p, fd)
-		return []*canonical.StreamEvent{evt}
+		evt := &canonical.StreamEvent{
+			Type:         canonical.StreamEventDelta,
+			ContentDelta: []canonical.ContentBlock{outputFileBlock(&fd, deref(p.MediaType), p.Filename)},
+			AudioDelta:   audioDeltaOf(p, fd),
+		}
+		return append(out, evt)
 	case v4.LanguageModelStreamPartTypeCustom:
 		if block, ok := oldCompactionBlock(deref(p.Kind), md); ok {
-			evt := delta()
-			evt.ItemID = block.ItemID
-			evt.ProviderItems = []canonical.ContentBlock{block}
-			return []*canonical.StreamEvent{evt}
+			evt := &canonical.StreamEvent{
+				Type:          canonical.StreamEventDelta,
+				ItemID:        block.ItemID,
+				ProviderItems: []canonical.ContentBlock{block},
+			}
+			return append(out, evt)
 		}
 	case v4.LanguageModelStreamPartTypeFinish:
 		evt := &canonical.StreamEvent{Type: canonical.StreamEventDone}
@@ -362,9 +435,9 @@ func (d *streamDecoder) oldEvents(p *composite.StreamEvent) []*canonical.StreamE
 			old := OldUsage(&u.Tokens, &u.Ext)
 			evt.Usage, evt.UsageSemantics, evt.CompositeUsage = &old, canonical.StreamUsageCumulativeSnapshot, &u
 		}
-		return []*canonical.StreamEvent{evt}
+		return append(out, evt)
 	case v4.LanguageModelStreamPartTypeError:
-		v := gjson.ParseBytes(p.Error)
+		v := gjson.Parse(jsonview.Of(p.Error))
 		msg := v.Get("message").String()
 		if msg == "" {
 			msg = v.Get("error.message").String()
@@ -381,9 +454,9 @@ func (d *streamDecoder) oldEvents(p *composite.StreamEvent) []*canonical.StreamE
 		if code == "" {
 			code = v.Get("error.code").String()
 		}
-		return []*canonical.StreamEvent{{Type: canonical.StreamEventError, Error: &canonical.StreamError{Type: typ, Code: code, Message: msg}}}
+		return append(out, &canonical.StreamEvent{Type: canonical.StreamEventError, Error: &canonical.StreamError{Type: typ, Code: code, Message: msg}})
 	}
-	return nil
+	return out
 }
 
 func (d *streamDecoder) toolEvent(tc canonical.ToolCallDelta, md map[string]json.RawMessage) *canonical.StreamEvent {

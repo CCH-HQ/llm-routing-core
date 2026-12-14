@@ -20,7 +20,14 @@ import (
 	catgen "github.com/CCH-HQ/llm-routing-core/catalog/gen"
 	"github.com/CCH-HQ/llm-routing-core/convert"
 	"github.com/CCH-HQ/llm-routing-core/convert/structure"
+	"github.com/CCH-HQ/llm-routing-core/jsonview"
 	"github.com/CCH-HQ/llm-routing-core/protocol"
+)
+
+var (
+	noopStreamCommit = func() {}
+	itemKeyPrefix    = []byte(`"item`)
+	responseKeyBytes = []byte(`"response"`)
 )
 
 type streamEncoder struct {
@@ -77,7 +84,7 @@ type openTool struct {
 }
 
 func newStreamEncoder(name, endpoint string, codec *convert.Codec, inner protocol.StreamEncoder, innerAdapter protocol.Adapter) *streamEncoder {
-	return &streamEncoder{name: name, endpoint: endpoint, codec: codec, inner: inner, innerAdapter: innerAdapter, conversation: true, tools: map[string]*openTool{}, doneTools: map[string]bool{}, serverCalls: map[string]bool{}}
+	return &streamEncoder{name: name, endpoint: endpoint, codec: codec, inner: inner, innerAdapter: innerAdapter, conversation: true}
 }
 
 // SetResponseID handles set response ID.
@@ -266,6 +273,9 @@ func (s *streamEncoder) closeToolWithTruncation(id string, truncated bool) []*co
 	}
 	delete(s.tools, id)
 	s.toolOrder = slices.DeleteFunc(s.toolOrder, func(x string) bool { return x == id })
+	if s.doneTools == nil {
+		s.doneTools = map[string]bool{}
+	}
 	s.doneTools[id] = true
 	if s.lastTool == id {
 		s.lastTool = ""
@@ -636,6 +646,9 @@ func (s *streamEncoder) serverToolParts(evt *canonical.StreamEvent) []*composite
 				input = "{}"
 			}
 			if !s.serverCalls[c.ID] {
+				if s.serverCalls == nil {
+					s.serverCalls = map[string]bool{}
+				}
 				s.serverCalls[c.ID] = true
 				out = append(out, s.closeOpen()...)
 				out = append(out, s.closeTools()...)
@@ -728,6 +741,9 @@ func (s *streamEncoder) toolParts(tc canonical.ToolCallDelta, slot int, sliceClo
 		}
 		t = &openTool{name: tc.Name, freeform: tc.Freeform, namespace: tc.Namespace, itemID: itemID, signature: tc.Signature}
 		s.markLoweredFreeform(t)
+		if s.tools == nil {
+			s.tools = map[string]*openTool{}
+		}
 		s.tools[id] = t
 		s.toolOrder = append(s.toolOrder, id)
 		start := part(v4.LanguageModelStreamPartTypeToolInputStart)
@@ -806,6 +822,15 @@ func (s *streamEncoder) parts(evt *canonical.StreamEvent) []*composite.StreamEve
 		}
 		return append(out, s.contentParts(evt)...)
 	case canonical.StreamEventDelta:
+		if s.open == "text" && evt.Index == s.textIndex &&
+			evt.Delta != nil && evt.Delta.Text != "" && evt.Delta.ToolCall == nil && evt.Delta.StopReason == "" &&
+			len(evt.ReasoningDelta) == 0 && len(evt.MediaDelta) == 0 && len(evt.Citations) == 0 &&
+			len(evt.ToolCallDelta) == 0 && evt.AudioDelta == nil && len(evt.ProviderItems) == 0 &&
+			(len(evt.ContentDelta) == 0 || (len(evt.ContentDelta) == 1 && evt.ContentDelta[0].Type == canonical.ContentTypeText)) {
+			p := part(v4.LanguageModelStreamPartTypeTextDelta)
+			p.ID, p.Delta = ptr(s.partID), ptr(evt.Delta.Text)
+			return []*composite.StreamEvent{p}
+		}
 		out := s.contentParts(evt)
 		if evt.Delta != nil && evt.Delta.StopReason != "" && isMetadataOnly(evt) {
 
@@ -837,7 +862,7 @@ func (s *streamEncoder) parts(evt *canonical.StreamEvent) []*composite.StreamEve
 // PrepareStreamEvents handles prepare stream events.
 func (s *streamEncoder) PrepareStreamEvents(evt *canonical.StreamEvent) (*protocol.PreparedStreamEvents, error) {
 	if evt == nil {
-		return protocol.NewPreparedStreamEvents(nil, func() {}), nil
+		return protocol.NewPreparedStreamEvents(nil, noopStreamCommit), nil
 	}
 	if !s.delegated && !s.wrote && !s.conversation && s.imageStreamEvent(evt) {
 		s.delegated = true
@@ -877,37 +902,51 @@ func (s *streamEncoder) PrepareStreamEvents(evt *canonical.StreamEvent) (*protoc
 	wasFinished := s.finished
 	parts := s.parts(evt)
 	if len(parts) == 0 {
-		return protocol.NewPreparedStreamEvents(nil, func() {}), nil
+		return protocol.NewPreparedStreamEvents(nil, noopStreamCommit), nil
 	}
 	enc, err := s.encoder()
 	if err != nil {
 		return nil, err
 	}
 	var frames []structure.Frame
-	for _, p := range parts {
-		f, err := enc.Encode(p)
+	if len(parts) == 1 && !(s.finished && !wasFinished) {
+		frames, err = enc.Encode(parts[0])
 		if err != nil {
 			return nil, err
 		}
-		frames = append(frames, f...)
-	}
-	if s.finished && !wasFinished {
-		f, err := enc.Close()
-		if err != nil {
-			return nil, err
+	} else {
+		for _, p := range parts {
+			f, err := enc.Encode(p)
+			if err != nil {
+				return nil, err
+			}
+			frames = append(frames, f...)
 		}
-		frames = append(frames, f...)
+		if s.finished && !wasFinished {
+			f, err := enc.Close()
+			if err != nil {
+				return nil, err
+			}
+			frames = append(frames, f...)
+		}
 	}
 	s.wrote = s.wrote || len(frames) > 0
 	encoded := make([]protocol.EncodedStreamEvent, 0, len(frames))
+	hasItem := false
 	for _, f := range frames {
 		data := f.Data
-		if s.previousID != "" && s.name == "openairesponses" && gjson.GetBytes(data, "response").IsObject() {
+		if s.previousID != "" && s.name == "openairesponses" && mayContainJSON(data, responseKeyBytes) && gjson.GetBytes(data, "response").IsObject() {
 			if data, err = sjson.SetBytes(data, "response.previous_response_id", s.previousID); err != nil {
 				return nil, err
 			}
 		}
+		if !hasItem && mayContainJSON(data, itemKeyPrefix) {
+			hasItem = true
+		}
 		encoded = append(encoded, protocol.EncodedStreamEvent{EventName: f.Event, Data: data})
+	}
+	if !hasItem {
+		return protocol.NewPreparedStreamEvents(encoded, noopStreamCommit), nil
 	}
 	return protocol.NewPreparedStreamEvents(encoded, func() { stampIdentity(evt, encoded) }), nil
 }
@@ -915,7 +954,10 @@ func (s *streamEncoder) PrepareStreamEvents(evt *canonical.StreamEvent) (*protoc
 func stampIdentity(evt *canonical.StreamEvent, encoded []protocol.EncodedStreamEvent) {
 	itemID, callID := "", ""
 	for _, e := range encoded {
-		v := gjson.ParseBytes(e.Data)
+		if !mayContainJSON(e.Data, itemKeyPrefix) {
+			continue
+		}
+		v := gjson.Parse(jsonview.Of(e.Data))
 		if id := v.Get("item_id").String(); id != "" {
 			itemID = id
 		}

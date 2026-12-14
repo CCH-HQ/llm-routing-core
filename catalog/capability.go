@@ -235,16 +235,13 @@ type fieldFacts struct {
 const conversationStateSemanticField = "session.previous_response_id"
 
 var loadFieldFacts = sync.OnceValues(func() (map[string]fieldFacts, error) {
-	cat, err := fieldsgen.Load()
+	entries, err := fieldsgen.LoadSemanticFields()
 	if err != nil {
-		return nil, fmt.Errorf("catalog: load field catalog: %w", err)
+		return nil, fmt.Errorf("catalog: load semantic field catalog: %w", err)
 	}
 	out := map[string]fieldFacts{}
-	for i := range cat.Fields {
-		f := &cat.Fields[i]
-		if f.SemanticField == "" {
-			continue
-		}
+	for i := range entries {
+		f := &entries[i]
 		sf, ok := fields.SemanticField(f.SemanticField)
 		if !ok {
 			return nil, fmt.Errorf("catalog: field %s references unknown semantic field %q", f.Key, f.SemanticField)

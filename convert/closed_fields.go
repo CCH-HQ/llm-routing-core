@@ -13,6 +13,7 @@ import (
 	fieldsgen "github.com/CCH-HQ/llm-routing-core/catalog/fields/gen"
 	catalog "github.com/CCH-HQ/llm-routing-core/catalog/gen"
 	"github.com/CCH-HQ/llm-routing-core/convert/structure"
+	"github.com/CCH-HQ/llm-routing-core/jsonview"
 )
 
 type fieldNode struct {
@@ -23,8 +24,13 @@ type fieldNode struct {
 }
 
 type fieldBranch struct {
-	prop, value string
-	node        *fieldNode
+	prop, escapedProp, value string
+	node                     *fieldNode
+}
+
+type closedSchemaKey struct {
+	endpoint string
+	surface  fieldsgen.FieldSurface
 }
 
 func (n *fieldNode) insert(segs []fieldsgen.FieldSegment) {
@@ -54,7 +60,7 @@ func (n *fieldNode) insert(segs []fieldsgen.FieldSegment) {
 		case fieldsgen.FieldSegmentKindSelect:
 			i := slices.IndexFunc(cur.branches, func(b fieldBranch) bool { return b.prop == s.Name && b.value == s.Value })
 			if i < 0 {
-				cur.branches = append(cur.branches, fieldBranch{prop: s.Name, value: s.Value, node: &fieldNode{}})
+				cur.branches = append(cur.branches, fieldBranch{prop: s.Name, escapedProp: gjson.Escape(s.Name), value: s.Value, node: &fieldNode{}})
 				i = len(cur.branches) - 1
 			}
 			cur = cur.branches[i].node
@@ -64,18 +70,18 @@ func (n *fieldNode) insert(segs []fieldsgen.FieldSegment) {
 	}
 }
 
-var closedSchemas = sync.OnceValue(func() map[string]*fieldNode {
-	cat, err := fieldsgen.Load()
+var closedSchemas = sync.OnceValue(func() map[closedSchemaKey]*fieldNode {
+	entries, err := fieldsgen.LoadClosedFields()
 	if err != nil {
-		panic("convert: load the field catalog: " + err.Error())
+		panic("convert: load the closed field catalog: " + err.Error())
 	}
-	out := map[string]*fieldNode{}
-	for i := range cat.Fields {
-		f := &cat.Fields[i]
-		if f.Segments == nil {
+	out := map[closedSchemaKey]*fieldNode{}
+	for i := range entries {
+		f := &entries[i]
+		if len(f.Segments) == 0 {
 			continue
 		}
-		key := f.Endpoint + "\x00" + string(f.Surface)
+		key := closedSchemaKey{endpoint: f.Endpoint, surface: f.Surface}
 		root := out[key]
 		if root == nil {
 			root = &fieldNode{}
@@ -91,7 +97,7 @@ func closedSchema(endpoint string, surface fieldsgen.FieldSurface) *fieldNode {
 	if !ok || !slices.Contains(catalog.Endpoints[idx].ClosedFields, string(surface)) {
 		return nil
 	}
-	root := closedSchemas()[endpoint+"\x00"+string(surface)]
+	root := closedSchemas()[closedSchemaKey{endpoint: endpoint, surface: surface}]
 	if root == nil {
 		panic(fmt.Sprintf("convert: endpoint %s lists %s in x-cchp-closedFields but the field catalog has no segments for it", endpoint, surface))
 	}
@@ -117,7 +123,10 @@ func CloseBody(endpoint string, surface fieldsgen.FieldSurface, body []byte) ([]
 }
 
 func closeFrames(endpoint string, frames []structure.Frame) {
-	root := closedSchema(endpoint, fieldsgen.FieldSurfaceStream)
+	closeFramesWithRoot(closedSchema(endpoint, fieldsgen.FieldSurfaceStream), frames)
+}
+
+func closeFramesWithRoot(root *fieldNode, frames []structure.Frame) {
 	if root == nil {
 		return
 	}
@@ -127,120 +136,191 @@ func closeFrames(endpoint string, frames []structure.Frame) {
 }
 
 func closeJSON(root *fieldNode, raw []byte) ([]byte, []string) {
-	doc := gjson.ParseBytes(raw)
+	if len(raw) == 0 {
+		return raw, nil
+	}
+	doc := gjson.Parse(jsonview.Of(raw))
 	if !doc.IsObject() && !doc.IsArray() {
 		return raw, nil
 	}
-	var dropped []string
-	out, changed := closeValue([]*fieldNode{root}, doc, "$", &dropped)
-	if !changed {
+	rootArr := [1]*fieldNode{root}
+	if !needsClose(rootArr[:], doc) {
 		return raw, nil
 	}
+	var dropped []string
+	out := make([]byte, 0, len(raw))
+	out = appendClosedValue(out, rootArr[:], doc, "$", &dropped)
 	return out, dropped
 }
 
-func closeValue(nodes []*fieldNode, v gjson.Result, path string, dropped *[]string) ([]byte, bool) {
+func resolveObjectNodes(dst []*fieldNode, nodes []*fieldNode, obj gjson.Result) []*fieldNode {
+	dst = append(dst[:0], nodes...)
+	for i := 0; i < len(dst); i++ {
+		for _, b := range dst[i].branches {
+			if value := obj.Get(b.escapedProp); value.Exists() && value.String() == b.value && !slices.Contains(dst, b.node) {
+				dst = append(dst, b.node)
+			}
+		}
+	}
+	return dst
+}
+
+// needsClose performs a zero-allocation read-only check for whether any field in v
+// must be dropped according to nodes. For valid frames (the common path on every SSE
+// chunk), this avoids cloning node slices, building JSONPath strings, or copying bytes.
+func needsClose(nodes []*fieldNode, v gjson.Result) bool {
 	switch {
 	case v.IsObject():
-		return closeObject(nodes, v, path, dropped)
+		var mergedBuf [8]*fieldNode
+		merged := resolveObjectNodes(mergedBuf[:0], nodes, v)
+		constrained := false
+		for _, n := range merged {
+			if n.members != nil || n.values != nil {
+				constrained = true
+				break
+			}
+		}
+		if !constrained {
+			return false
+		}
+		dirty := false
+		v.ForEach(func(key, value gjson.Result) bool {
+			name := key.String()
+			var childBuf [8]*fieldNode
+			children := childBuf[:0]
+			for _, n := range merged {
+				if child := n.members[name]; child != nil {
+					children = append(children, child)
+				}
+			}
+			if len(children) == 0 {
+				for _, n := range merged {
+					if n.values != nil {
+						children = append(children, n.values)
+					}
+				}
+			}
+			if len(children) == 0 {
+				dirty = true
+				return false
+			}
+			if (value.IsObject() || value.IsArray()) && needsClose(children, value) {
+				dirty = true
+				return false
+			}
+			return true
+		})
+		return dirty
 	case v.IsArray():
-		var items []*fieldNode
+		var itemsBuf [8]*fieldNode
+		items := itemsBuf[:0]
 		for _, n := range nodes {
 			if n.items != nil {
 				items = append(items, n.items)
 			}
 		}
 		if len(items) == 0 {
-			return []byte(v.Raw), false
+			return false
 		}
-		var parts [][]byte
-		changed := false
+		dirty := false
 		v.ForEach(func(_, elem gjson.Result) bool {
-			raw, c := closeValue(items, elem, path+"[]", dropped)
-			parts = append(parts, raw)
-			changed = changed || c
+			if (elem.IsObject() || elem.IsArray()) && needsClose(items, elem) {
+				dirty = true
+				return false
+			}
 			return true
 		})
-		if !changed {
-			return []byte(v.Raw), false
-		}
-		return joinJSON('[', ']', parts), true
+		return dirty
 	default:
-		return []byte(v.Raw), false
+		return false
 	}
 }
 
-func closeObject(nodes []*fieldNode, obj gjson.Result, path string, dropped *[]string) ([]byte, bool) {
-	nodes = slices.Clone(nodes)
-	for i := 0; i < len(nodes); i++ {
-		for _, b := range nodes[i].branches {
-			if value := obj.Get(gjson.Escape(b.prop)); value.Exists() && value.String() == b.value && !slices.Contains(nodes, b.node) {
-				nodes = append(nodes, b.node)
+func appendClosedValue(dst []byte, nodes []*fieldNode, v gjson.Result, path string, dropped *[]string) []byte {
+	switch {
+	case v.IsObject():
+		return appendClosedObject(dst, nodes, v, path, dropped)
+	case v.IsArray():
+		var itemsBuf [8]*fieldNode
+		items := itemsBuf[:0]
+		for _, n := range nodes {
+			if n.items != nil {
+				items = append(items, n.items)
 			}
 		}
+		if len(items) == 0 || !needsClose(nodes, v) {
+			return append(dst, v.Raw...)
+		}
+		dst = append(dst, '[')
+		first := true
+		elemPath := path + "[]"
+		v.ForEach(func(_, elem gjson.Result) bool {
+			if !first {
+				dst = append(dst, ',')
+			}
+			first = false
+			if (elem.IsObject() || elem.IsArray()) && needsClose(items, elem) {
+				dst = appendClosedValue(dst, items, elem, elemPath, dropped)
+			} else {
+				dst = append(dst, elem.Raw...)
+			}
+			return true
+		})
+		return append(dst, ']')
+	default:
+		return append(dst, v.Raw...)
 	}
+}
+
+func appendClosedObject(dst []byte, nodes []*fieldNode, obj gjson.Result, path string, dropped *[]string) []byte {
+	var mergedBuf [8]*fieldNode
+	merged := resolveObjectNodes(mergedBuf[:0], nodes, obj)
 	constrained := false
-	for _, n := range nodes {
+	for _, n := range merged {
 		if n.members != nil || n.values != nil {
 			constrained = true
 			break
 		}
 	}
 	if !constrained {
-		return []byte(obj.Raw), false
+		return append(dst, obj.Raw...)
 	}
-	var parts [][]byte
-	changed := false
+	dst = append(dst, '{')
+	first := true
 	obj.ForEach(func(key, value gjson.Result) bool {
 		name := key.String()
-		var children []*fieldNode
-		for _, n := range nodes {
+		var childBuf [8]*fieldNode
+		children := childBuf[:0]
+		for _, n := range merged {
 			if child := n.members[name]; child != nil {
 				children = append(children, child)
 			}
 		}
 		if len(children) == 0 {
-			for _, n := range nodes {
+			for _, n := range merged {
 				if n.values != nil {
 					children = append(children, n.values)
 				}
 			}
 		}
-		memberPath := path + "." + name
 		if len(children) == 0 {
-			*dropped = appendUnique(*dropped, memberPath)
-			changed = true
+			*dropped = appendUnique(*dropped, path+"."+name)
 			return true
 		}
-		raw, c := closeValue(children, value, memberPath, dropped)
-		changed = changed || c
-		part := make([]byte, 0, len(key.Raw)+1+len(raw))
-		part = append(part, key.Raw...)
-		part = append(part, ':')
-		part = append(part, raw...)
-		parts = append(parts, part)
+		if !first {
+			dst = append(dst, ',')
+		}
+		first = false
+		dst = append(dst, key.Raw...)
+		dst = append(dst, ':')
+		if (value.IsObject() || value.IsArray()) && needsClose(children, value) {
+			dst = appendClosedValue(dst, children, value, path+"."+name, dropped)
+		} else {
+			dst = append(dst, value.Raw...)
+		}
 		return true
 	})
-	if !changed {
-		return []byte(obj.Raw), false
-	}
-	return joinJSON('{', '}', parts), true
-}
-
-func joinJSON(open, closing byte, parts [][]byte) []byte {
-	n := 2
-	for _, p := range parts {
-		n += len(p) + 1
-	}
-	out := make([]byte, 0, n)
-	out = append(out, open)
-	for i, p := range parts {
-		if i > 0 {
-			out = append(out, ',')
-		}
-		out = append(out, p...)
-	}
-	return append(out, closing)
+	return append(dst, '}')
 }
 
 func appendUnique(list []string, values ...string) []string {

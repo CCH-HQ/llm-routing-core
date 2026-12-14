@@ -10,21 +10,27 @@
 package contracts
 
 import (
+	"bytes"
+	"compress/gzip"
 	_ "embed"
 	"encoding/json"
 	"sync"
-
-	"github.com/bytedance/sonic"
 )
 
-//go:embed contracts.gen.json
-var contractsJSON []byte
+//go:embed contracts.gen.json.gz
+var contractsJSONGzip []byte
 
 // Load decodes the embedded contracts on first use and returns the same result afterwards. The key is
 // <endpoint>:<surface>; the value is a JSON Schema 2020-12 document.
 var Load = sync.OnceValues(func() (map[string]json.RawMessage, error) {
+	gr, err := gzip.NewReader(bytes.NewReader(contractsJSONGzip))
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = gr.Close() }()
+
 	var out map[string]json.RawMessage
-	if err := sonic.Unmarshal(contractsJSON, &out); err != nil {
+	if err := json.NewDecoder(gr).Decode(&out); err != nil {
 		return nil, err
 	}
 	return out, nil

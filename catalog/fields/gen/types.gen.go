@@ -5,8 +5,9 @@
 
 // Package gen holds the generated field catalog and the presence vocabulary.
 //
-// The field catalog is embedded as compact JSON and decoded on first use by Load; only
-// conversion, FieldAudit and the console use it, so the passthrough path never loads it.
+// The field catalog is embedded as gzip-compressed compact JSON and decoded lazily on first use
+// (LoadSemanticFields for capability projection, LoadClosedFields for closed-field filtering,
+// Load for FieldAudit and the console), so the passthrough path never decodes the full catalog.
 // The presence vocabulary (SemanticFields) is plain Go data.
 package gen
 

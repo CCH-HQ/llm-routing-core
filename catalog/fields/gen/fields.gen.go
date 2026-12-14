@@ -6,14 +6,20 @@
 package gen
 
 import (
+	"bytes"
+	"compress/gzip"
 	_ "embed"
+	"encoding/json"
+	"io"
+	"slices"
+	"strings"
 	"sync"
 
 	"github.com/bytedance/sonic"
 )
 
-//go:embed fields.gen.json
-var fieldsJSON []byte
+//go:embed fields.gen.json.gz
+var fieldsJSONGzip []byte
 
 // Catalog is the decoded field catalog.
 type Catalog struct {
@@ -23,17 +29,419 @@ type Catalog struct {
 	Index map[string]int32
 }
 
-// Load decodes the embedded field catalog on first use and returns the same result afterwards.
-var Load = sync.OnceValues(func() (*Catalog, error) {
-	var fields []Field
-	if err := sonic.Unmarshal(fieldsJSON, &fields); err != nil {
+// SemanticFieldEntry is the minimal projection of a field that carries a SemanticField ID,
+// allowing capability projection to avoid loading the entire 52k-entry catalog into heap.
+type SemanticFieldEntry struct {
+	Key           string
+	Endpoint      string
+	Surface       FieldSurface
+	SemanticField string
+}
+
+func gunzipBytes(gzData []byte) ([]byte, error) {
+	gr, err := gzip.NewReader(bytes.NewReader(gzData))
+	if err != nil {
 		return nil, err
 	}
-	index := make(map[string]int32, len(fields))
-	var n int32
+	defer func() { _ = gr.Close() }()
+	return io.ReadAll(gr)
+}
+
+// LoadSemanticFields decodes only the fields that have a non-empty SemanticField ID,
+// keeping capability projection under ~150 KiB without loading the full 52k-entry catalog.
+var LoadSemanticFields = sync.OnceValues(func() ([]SemanticFieldEntry, error) {
+	rawJSON, err := gunzipBytes(fieldsJSONGzip)
+	if err != nil {
+		return nil, err
+	}
+
+	type rawSemanticField struct {
+		Key           string       `json:"key"`
+		Endpoint      string       `json:"endpoint"`
+		Surface       FieldSurface `json:"surface"`
+		SemanticField string       `json:"semanticField"`
+	}
+
+	var decoded []rawSemanticField
+	if err := sonic.Unmarshal(rawJSON, &decoded); err != nil {
+		return nil, err
+	}
+
+	intern := make(map[string]string, 256)
+	internStr := func(s string) string {
+		if s == "" {
+			return ""
+		}
+		if v, ok := intern[s]; ok {
+			return v
+		}
+		cp := strings.Clone(s)
+		intern[cp] = cp
+		return cp
+	}
+
+	entries := make([]SemanticFieldEntry, 0, 512)
+	for i := range decoded {
+		raw := &decoded[i]
+		if raw.SemanticField == "" {
+			continue
+		}
+		entries = append(entries, SemanticFieldEntry{
+			Key:           strings.Clone(raw.Key),
+			Endpoint:      internStr(raw.Endpoint),
+			Surface:       FieldSurface(internStr(string(raw.Surface))),
+			SemanticField: internStr(raw.SemanticField),
+		})
+	}
+	return slices.Clip(entries), nil
+})
+
+// ClosedFieldEntry is the minimal projection of a field that carries closed-field path segments,
+// allowing closed-schema filtering to avoid loading the full 52k-entry catalog into heap.
+type ClosedFieldEntry struct {
+	Endpoint string         `json:"endpoint"`
+	Surface  FieldSurface   `json:"surface"`
+	Segments []FieldSegment `json:"segments"`
+}
+
+// LoadClosedFields decodes only the fields that have non-empty closed-field Segments.
+// Callers that build their own trie (such as convert.closedSchemas) retain only the trie so
+// the temporary slice is reclaimed by GC immediately after initialization.
+func LoadClosedFields() ([]ClosedFieldEntry, error) {
+	rawJSON, err := gunzipBytes(fieldsJSONGzip)
+	if err != nil {
+		return nil, err
+	}
+
+	var decoded []ClosedFieldEntry
+	if err := sonic.Unmarshal(rawJSON, &decoded); err != nil {
+		return nil, err
+	}
+
+	intern := make(map[string]string, 1024)
+	internStr := func(s string) string {
+		if s == "" {
+			return ""
+		}
+		if v, ok := intern[s]; ok {
+			return v
+		}
+		cp := strings.Clone(s)
+		intern[cp] = cp
+		return cp
+	}
+
+	entries := make([]ClosedFieldEntry, 0, 6144)
+	for i := range decoded {
+		raw := &decoded[i]
+		if len(raw.Segments) == 0 {
+			continue
+		}
+		segs := make([]FieldSegment, len(raw.Segments))
+		for j, s := range raw.Segments {
+			segs[j] = FieldSegment{
+				Kind:  FieldSegmentKind(internStr(string(s.Kind))),
+				Name:  internStr(s.Name),
+				Value: internStr(s.Value),
+			}
+		}
+		entries = append(entries, ClosedFieldEntry{
+			Endpoint: internStr(raw.Endpoint),
+			Surface:  FieldSurface(internStr(string(raw.Surface))),
+			Segments: segs,
+		})
+	}
+	return slices.Clip(entries), nil
+}
+
+type stringSpan struct {
+	off uint32
+	len uint32
+}
+
+type fieldSpanRef struct {
+	key           stringSpan
+	endpoint      stringSpan
+	surface       stringSpan
+	path          stringSpan
+	gjson         stringSpan
+	format        stringSpan
+	discriminator stringSpan
+	description   stringSpan
+	semanticField stringSpan
+	sensitivity   stringSpan
+	keyBacked     bool
+	epLen         uint16
+	surfLen       uint16
+	checksOff     uint32
+	checksLen     uint16
+	segsOff       uint32
+	segsLen       uint16
+}
+
+type checkSpanRef struct {
+	gjson stringSpan
+	value stringSpan
+}
+
+type segSpanRef struct {
+	kind  stringSpan
+	name  stringSpan
+	value stringSpan
+}
+
+type stringArenaBuilder struct {
+	buf  []byte
+	seen map[string]stringSpan
+}
+
+func (a *stringArenaBuilder) intern(s string) stringSpan {
+	if s == "" {
+		return stringSpan{}
+	}
+	if sp, ok := a.seen[s]; ok {
+		return sp
+	}
+	sp := stringSpan{off: uint32(len(a.buf)), len: uint32(len(s))}
+	a.buf = append(a.buf, s...)
+	a.seen[string(a.buf[sp.off:sp.off+sp.len])] = sp
+	return sp
+}
+
+func (a *stringArenaBuilder) appendUnindexed(s string) stringSpan {
+	if s == "" {
+		return stringSpan{}
+	}
+	sp := stringSpan{off: uint32(len(a.buf)), len: uint32(len(s))}
+	a.buf = append(a.buf, s...)
+	return sp
+}
+
+func sliceArena(arena string, sp stringSpan) string {
+	if sp.len == 0 {
+		return ""
+	}
+	return arena[sp.off : sp.off+sp.len]
+}
+
+// Load decodes the embedded field catalog on first use and returns the same result afterwards.
+// Strings are deduplicated into a single pointer-free string arena, and Checks/Segments/Type/Enum/Const
+// share compact backing slices to minimize live heap and GC mark work.
+var Load = sync.OnceValues(func() (*Catalog, error) {
+	return decodeCompactCatalog(fieldsJSONGzip)
+})
+
+func decodeCompactCatalog(gzData []byte) (*Catalog, error) {
+	rawJSON, err := gunzipBytes(gzData)
+	if err != nil {
+		return nil, err
+	}
+
+	var fields []Field
+	if err := sonic.Unmarshal(rawJSON, &fields); err != nil {
+		return nil, err
+	}
+
+	estArena := min(max(len(gzData)*5, 256), 5<<20)
+	estFields := max(len(fields), 16)
+
+	arena := stringArenaBuilder{
+		buf:  make([]byte, 0, estArena),
+		seen: make(map[string]stringSpan, min(estFields, 32768)),
+	}
+	typeCombos := make(map[string][]string, 32)
+	rawBytesIntern := make(map[string]json.RawMessage, 64)
+	internRaw := func(raw json.RawMessage) json.RawMessage {
+		if len(raw) == 0 {
+			return nil
+		}
+		if existing, ok := rawBytesIntern[string(raw)]; ok {
+			return existing
+		}
+		cp := make(json.RawMessage, len(raw))
+		copy(cp, raw)
+		rawBytesIntern[string(cp)] = cp
+		return cp
+	}
+
+	refs := make([]fieldSpanRef, len(fields))
+	checkRefs := make([]checkSpanRef, 0, estFields/2)
+	segRefs := make([]segSpanRef, 0, estFields/2)
+
+	var typeKeyBuf strings.Builder
 	for i := range fields {
-		index[fields[i].Key] = n
-		n++
+		f := &fields[i]
+
+		// Deduplicate Type []string combos (typically <20 unique combinations across all 52k fields).
+		if len(f.Type) > 0 {
+			typeKeyBuf.Reset()
+			for j, t := range f.Type {
+				if j > 0 {
+					typeKeyBuf.WriteByte(0)
+				}
+				typeKeyBuf.WriteString(t)
+			}
+			k := typeKeyBuf.String()
+			if canon, ok := typeCombos[k]; ok {
+				f.Type = canon
+			} else {
+				canon := make([]string, len(f.Type))
+				for j, t := range f.Type {
+					canon[j] = strings.Clone(t)
+				}
+				typeCombos[strings.Clone(k)] = canon
+				f.Type = canon
+			}
+		} else {
+			f.Type = nil
+		}
+
+		f.Enum = internRaw(f.Enum)
+		f.Const = internRaw(f.Const)
+
+		ref := &refs[i]
+		// Key is "<endpoint>:<surface>:<path>" for every specgen field; store Key once and slice
+		// Endpoint, Surface, and Path out of Key without duplicating bytes in the arena.
+		epLen := len(f.Endpoint)
+		surfLen := len(f.Surface)
+		if epLen+1+surfLen+1+len(f.Path) == len(f.Key) &&
+			strings.HasPrefix(f.Key, f.Endpoint) &&
+			f.Key[epLen] == ':' &&
+			f.Key[epLen+1:epLen+1+surfLen] == string(f.Surface) &&
+			f.Key[epLen+1+surfLen] == ':' &&
+			f.Key[epLen+1+surfLen+1:] == f.Path &&
+			epLen <= 0xffff && surfLen <= 0xffff {
+			ref.key = arena.appendUnindexed(f.Key)
+			ref.keyBacked = true
+			ref.epLen = uint16(epLen)
+			ref.surfLen = uint16(surfLen)
+		} else {
+			ref.key = arena.appendUnindexed(f.Key)
+			ref.endpoint = arena.intern(f.Endpoint)
+			ref.surface = arena.intern(string(f.Surface))
+			ref.path = arena.intern(f.Path)
+		}
+
+		if f.GJSON == f.Path && ref.keyBacked {
+			// GJSON equals Path — slice directly out of Key!
+			ref.gjson = stringSpan{
+				off: ref.key.off + uint32(ref.epLen) + 1 + uint32(ref.surfLen) + 1,
+				len: uint32(len(f.Path)),
+			}
+		} else {
+			ref.gjson = arena.intern(f.GJSON)
+		}
+		ref.format = arena.intern(f.Format)
+		ref.discriminator = arena.intern(f.Discriminator)
+		ref.description = arena.intern(f.Description)
+		ref.semanticField = arena.intern(f.SemanticField)
+		ref.sensitivity = arena.intern(string(f.Sensitivity))
+
+		if len(f.Checks) > 0 {
+			ref.checksOff = uint32(len(checkRefs))
+			ref.checksLen = uint16(len(f.Checks))
+			for _, ch := range f.Checks {
+				checkRefs = append(checkRefs, checkSpanRef{
+					gjson: arena.intern(ch.GJSON),
+					value: arena.intern(ch.Value),
+				})
+			}
+		}
+		if len(f.Segments) > 0 {
+			ref.segsOff = uint32(len(segRefs))
+			ref.segsLen = uint16(len(f.Segments))
+			for _, seg := range f.Segments {
+				segRefs = append(segRefs, segSpanRef{
+					kind:  arena.intern(string(seg.Kind)),
+					name:  arena.intern(seg.Name),
+					value: arena.intern(seg.Value),
+				})
+			}
+		}
+
+		// Clear temporary heap references so unmarshaled strings are reclaimed before arena wiring.
+		f.Key = ""
+		f.Endpoint = ""
+		f.Surface = ""
+		f.Path = ""
+		f.GJSON = ""
+		f.Format = ""
+		f.Discriminator = ""
+		f.Description = ""
+		f.SemanticField = ""
+		f.Sensitivity = ""
+		f.Checks = nil
+		f.Segments = nil
+	}
+
+	// Single contiguous immutable string backing all field strings.
+	flatArena := string(arena.buf)
+	arena.buf = nil
+	arena.seen = nil
+
+	var allChecks []PathCheck
+	if len(checkRefs) > 0 {
+		allChecks = make([]PathCheck, len(checkRefs))
+		for i, cr := range checkRefs {
+			allChecks[i] = PathCheck{
+				GJSON: sliceArena(flatArena, cr.gjson),
+				Value: sliceArena(flatArena, cr.value),
+			}
+		}
+	}
+	var allSegs []FieldSegment
+	if len(segRefs) > 0 {
+		allSegs = make([]FieldSegment, len(segRefs))
+		for i, sr := range segRefs {
+			allSegs[i] = FieldSegment{
+				Kind:  FieldSegmentKind(sliceArena(flatArena, sr.kind)),
+				Name:  sliceArena(flatArena, sr.name),
+				Value: sliceArena(flatArena, sr.value),
+			}
+		}
+	}
+
+	// Compact fields slice to exact length to avoid geometric over-allocation.
+	if cap(fields) > len(fields) {
+		compact := make([]Field, len(fields))
+		copy(compact, fields)
+		fields = compact
+	}
+
+	index := make(map[string]int32, len(fields))
+	for i := range fields {
+		r := &refs[i]
+		f := &fields[i]
+		f.Key = sliceArena(flatArena, r.key)
+		if r.keyBacked {
+			epEnd := int(r.epLen)
+			surfStart := epEnd + 1
+			surfEnd := surfStart + int(r.surfLen)
+			f.Endpoint = f.Key[:epEnd]
+			f.Surface = FieldSurface(f.Key[surfStart:surfEnd])
+			f.Path = f.Key[surfEnd+1:]
+		} else {
+			f.Endpoint = sliceArena(flatArena, r.endpoint)
+			f.Surface = FieldSurface(sliceArena(flatArena, r.surface))
+			f.Path = sliceArena(flatArena, r.path)
+		}
+		f.GJSON = sliceArena(flatArena, r.gjson)
+		f.Format = sliceArena(flatArena, r.format)
+		f.Discriminator = sliceArena(flatArena, r.discriminator)
+		f.Description = sliceArena(flatArena, r.description)
+		f.SemanticField = sliceArena(flatArena, r.semanticField)
+		f.Sensitivity = FieldSensitivity(sliceArena(flatArena, r.sensitivity))
+		if r.checksLen > 0 {
+			lo := int(r.checksOff)
+			hi := lo + int(r.checksLen)
+			f.Checks = allChecks[lo:hi:hi]
+		}
+		if r.segsLen > 0 {
+			lo := int(r.segsOff)
+			hi := lo + int(r.segsLen)
+			f.Segments = allSegs[lo:hi:hi]
+		}
+		index[f.Key] = int32(i)
 	}
 	return &Catalog{Fields: fields, Index: index}, nil
-})
+}
