@@ -57,6 +57,7 @@ var geminiResponseFormatImageSizes = map[string]string{
 	"IMAGE_SIZE_ONE_K":       canonical.ImageResolution1K,
 	"IMAGE_SIZE_TWO_K":       canonical.ImageResolution2K,
 	"IMAGE_SIZE_FOUR_K":      canonical.ImageResolution4K,
+	"IMAGE_SIZE_EIGHT_K":     canonical.ImageResolution8K,
 }
 
 var geminiResponseFormatImageSizeWire = map[string]string{
@@ -64,6 +65,7 @@ var geminiResponseFormatImageSizeWire = map[string]string{
 	canonical.ImageResolution1K:  "IMAGE_SIZE_ONE_K",
 	canonical.ImageResolution2K:  "IMAGE_SIZE_TWO_K",
 	canonical.ImageResolution4K:  "IMAGE_SIZE_FOUR_K",
+	canonical.ImageResolution8K:  "IMAGE_SIZE_EIGHT_K",
 }
 
 var geminiResponseFormatAspectRatios = map[string]string{
@@ -129,6 +131,19 @@ func geminiImageResponseMimeTypeForFormat(format string) string {
 		return "IMAGE_PNG"
 	case "image/jpeg":
 		return "IMAGE_JPEG"
+	default:
+		return ""
+	}
+}
+
+func geminiVertexImageOutputMimeType(format string) string {
+	switch canonical.ImageFormatMediaType(format) {
+	case "image/png":
+		return "image/png"
+	case "image/jpeg":
+		return "image/jpeg"
+	case "image/webp":
+		return "image/webp"
 	default:
 		return ""
 	}
@@ -344,6 +359,7 @@ func imageRequestFromGeminiConfig(messages []canonical.Message, cfg *geminiGener
 			}
 		}
 		if ic.Task != "" {
+			req.Task = strings.ToLower(strings.TrimSpace(ic.Task))
 			if err := setImageExtra(req, "task", ic.Task); err != nil {
 				return nil, err
 			}
@@ -397,7 +413,7 @@ func encodeGeminiImageOutputConfig(image *canonical.ImageRequest, vertex bool) (
 		imageSize = firstNonEmpty(geminiImageSizeWire[resolution], resolution)
 	}
 	bg := strings.ToUpper(strings.TrimSpace(image.Background))
-	task := strings.ToUpper(imageExtraString(image, "task"))
+	task := strings.ToUpper(firstNonEmpty(strings.TrimSpace(image.Task), imageExtraString(image, "task")))
 	delivery := strings.ToUpper(imageExtraString(image, geminiExtraDelivery))
 
 	if vertex {
@@ -409,7 +425,10 @@ func encodeGeminiImageOutputConfig(image *canonical.ImageRequest, vertex bool) (
 			PersonGeneration: image.PersonGeneration,
 			ProminentPeople:  imageExtraString(image, "prominentPeople"),
 		}
-		mt := canonical.ImageFormatMediaType(image.OutputFormat)
+		mt := geminiVertexImageOutputMimeType(image.OutputFormat)
+		if bg == "TRANSPARENT" && (mt == "" || mt == "image/jpeg") {
+			mt = "image/png"
+		}
 		if mt != "" || image.OutputCompression != nil {
 			cfg.ImageOutputOptions = &geminiImageOutputOption{
 				MimeType:           mt,
@@ -427,8 +446,12 @@ func encodeGeminiImageOutputConfig(image *canonical.ImageRequest, vertex bool) (
 	// - Image output MIME type (IMAGE_PNG / IMAGE_JPEG) and delivery (INLINE / URI) are carried
 	//   on generationConfig.responseFormat.image (ResponseFormatConfig.image: ImageResponseFormat).
 	rfImageOnly := imageExtraBool(image, geminiExtraResponseFormatImageOnly) && bg == "" && task == ""
+	mimeType := geminiImageResponseMimeTypeForFormat(image.OutputFormat)
+	if bg == "TRANSPARENT" && (mimeType == "" || mimeType == "IMAGE_JPEG") {
+		mimeType = "IMAGE_PNG"
+	}
 	imgFmt := &geminiImageResponseFormat{
-		MimeType: geminiImageResponseMimeTypeForFormat(image.OutputFormat),
+		MimeType: mimeType,
 		Delivery: delivery,
 	}
 	var cfg *geminiImageConfig
@@ -487,25 +510,48 @@ func recordGeminiImageLossy(req *canonical.Request, vertex bool) {
 	if image == nil {
 		return
 	}
-	unsupportedDevFormat := !vertex && strings.TrimSpace(image.OutputFormat) != "" &&
-		geminiImageResponseMimeTypeForFormat(image.OutputFormat) == ""
+	outFmt := strings.ToLower(strings.TrimSpace(image.OutputFormat))
+	bg := strings.ToUpper(strings.TrimSpace(image.Background))
+	formatReason := ""
+	switch {
+	case outFmt == "gif":
+		formatReason = "gemini generateContent api does not support gif output_format"
+	case !vertex && outFmt != "" && geminiImageResponseMimeTypeForFormat(outFmt) == "":
+		formatReason = "gemini developer api responseFormat.image.mimeType only supports png or jpeg (dropped " + outFmt + ")"
+	case vertex && outFmt != "" && geminiVertexImageOutputMimeType(outFmt) == "":
+		formatReason = "vertex gemini imageOutputOptions.mimeType only supports png, jpeg, or webp (dropped " + outFmt + ")"
+	case bg == "TRANSPARENT" && canonical.ImageFormatMediaType(outFmt) == "image/jpeg":
+		formatReason = "gemini background=TRANSPARENT requires image/png; coerced image/jpeg to image/png"
+	}
 	dropped := []struct {
-		name string
-		set  bool
+		name   string
+		set    bool
+		reason string
 	}{
-		{"mask", image.Mask != nil},
-		{"negative_prompt", image.NegativePrompt != ""},
-		{"quality", image.Quality != ""},
-		{"style", image.Style != ""},
-		{"partial_images", image.PartialImages != nil},
-		{"output_format", unsupportedDevFormat},
-		{"output_compression", !vertex && image.OutputCompression != nil},
-		{"person_generation", !vertex && image.PersonGeneration != ""},
-		{"prominent_people", !vertex && imageExtraString(image, "prominentPeople") != ""},
+		{"mask", image.Mask != nil, ""},
+		{"negative_prompt", image.NegativePrompt != "", ""},
+		{"quality", image.Quality != "", ""},
+		{"style", image.Style != "", ""},
+		{"partial_images", image.PartialImages != nil, ""},
+		{"output_format", formatReason != "", formatReason},
+		{"output_compression", !vertex && image.OutputCompression != nil, ""},
+		{"person_generation", !vertex && image.PersonGeneration != "", ""},
+		{"prominent_people", !vertex && imageExtraString(image, "prominentPeople") != "", ""},
+		{"complexity", image.Complexity != "", ""},
+		{"frame_count", image.FrameCount != nil, ""},
+		{"frame_duration_ms", image.FrameDurationMs != nil, ""},
+		{"svg_model", image.SVGModel != "", ""},
+		{"layer_decomposition", image.LayerDecomposition != nil, ""},
+		{"layer_max_images", image.LayerMaxImages != nil, ""},
+		{"layer_text_recognition", image.LayerTextRecognition != nil, ""},
 	}
 	for _, d := range dropped {
 		if !d.set {
 			continue
+		}
+		reason := d.reason
+		if reason == "" {
+			reason = "gemini generateContent image output has no " + d.name
 		}
 		req.AddFieldAudit(canonical.FieldAuditEntry{
 			Direction:     "request",
@@ -517,7 +563,7 @@ func recordGeminiImageLossy(req *canonical.Request, vertex bool) {
 			WirePath:      "$.image." + d.name,
 			WireName:      d.name,
 			Kind:          "lossy",
-			Reason:        "gemini generateContent image output has no " + d.name,
+			Reason:        reason,
 		})
 	}
 }

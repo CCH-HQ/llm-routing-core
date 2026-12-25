@@ -604,6 +604,10 @@ func TestAzureEntraScopesAndQianfanAppID(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, AzureEntraScope, scopeAOAI)
 
+	scopeDated, err := azureEntraScope(doc, &catgen.Endpoint{Provider: "azure", Variant: "dated"})
+	require.NoError(t, err)
+	require.Equal(t, AzureCognitiveServicesScope, scopeDated)
+
 	scopeCS, err := azureEntraScope(doc, &catgen.Endpoint{Provider: "azure_content_safety"})
 	require.NoError(t, err)
 	require.Equal(t, AzureCognitiveServicesScope, scopeCS)
@@ -613,14 +617,19 @@ func TestAzureEntraScopesAndQianfanAppID(t *testing.T) {
 	require.Equal(t, AzureCognitiveServicesScope, scopeInf)
 
 	docCustom := doc
-	docCustom.Scope = "https://cognitiveservices.azure.us/.default"
+	docCustom.Scope = AzureManagementScope
 	scopeCustom, err := azureEntraScope(docCustom, &catgen.Endpoint{Provider: "azure_content_safety"})
 	require.NoError(t, err)
-	require.Equal(t, "https://cognitiveservices.azure.us/.default", scopeCustom)
+	require.Equal(t, AzureManagementScope, scopeCustom)
 
 	docBad := doc
 	docBad.Scope = "http://insecure.example.com/.default"
 	_, err = azureEntraScope(docBad, &catgen.Endpoint{Provider: "azure"})
+	require.ErrorIs(t, err, ErrCredentialFormat)
+
+	docUnlisted := doc
+	docUnlisted.Scope = "https://cognitiveservices.azure.us/.default"
+	_, err = azureEntraScope(docUnlisted, &catgen.Endpoint{Provider: "azure_content_safety"})
 	require.ErrorIs(t, err, ErrCredentialFormat)
 
 	// Qianfan structured credential injects Bearer + appid and strips client-supplied appid when omitted.

@@ -54,6 +54,15 @@ type Params struct {
 	Watermark        *bool
 	PromptExtend     *bool
 
+	Task                 string
+	Complexity           string
+	FrameCount           *int
+	FrameDurationMs      *int
+	SVGModel             string
+	LayerDecomposition   *bool
+	LayerMaxImages       *int
+	LayerTextRecognition *bool
+
 	Extras map[string]json.RawMessage
 }
 
@@ -123,6 +132,11 @@ type Image struct {
 	FileOutput           json.RawMessage
 	StorageError         json.RawMessage
 	ContentFilterResults json.RawMessage
+
+	ZIndex          *int
+	LayerRole       string
+	BoundingBox     json.RawMessage
+	TextRecognition json.RawMessage
 }
 
 // Images handles images.

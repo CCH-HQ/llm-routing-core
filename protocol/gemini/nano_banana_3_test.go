@@ -311,4 +311,229 @@ func TestGeminiImageParamsOfficialAlignment(t *testing.T) {
 			t.Fatalf("responseFormat.image.mimeType = %q, want IMAGE_PNG; body=%s", got, encoded)
 		}
 	})
+
+	t.Run("responseFormat.image.imageSize IMAGE_SIZE_EIGHT_K round-trips cleanly", func(t *testing.T) {
+		body := []byte(`{
+			"contents":[{"role":"user","parts":[{"text":"8k landscape"}]}],
+			"generationConfig":{
+				"responseModalities":["IMAGE"],
+				"responseFormat":{"image":{"imageSize":"IMAGE_SIZE_EIGHT_K","aspectRatio":"ASPECT_RATIO_ONE_BY_FOUR"}}
+			}
+		}`)
+		req, err := devAdapter.DecodeRequest(body, hdrs)
+		if err != nil {
+			t.Fatalf("DecodeRequest: %v", err)
+		}
+		if req.Image == nil || req.Image.Resolution != canonical.ImageResolution8K {
+			t.Fatalf("Resolution = %+v, want 8K", req.Image)
+		}
+		if req.Image.AspectRatio != "1:4" {
+			t.Fatalf("AspectRatio = %q, want 1:4", req.Image.AspectRatio)
+		}
+		encoded, err := devAdapter.EncodeRequest(req)
+		if err != nil {
+			t.Fatalf("EncodeRequest: %v", err)
+		}
+		doc := gjson.ParseBytes(encoded)
+		if got := doc.Get("generationConfig.responseFormat.image.imageSize").String(); got != "IMAGE_SIZE_EIGHT_K" {
+			t.Fatalf("responseFormat.image.imageSize = %q, want IMAGE_SIZE_EIGHT_K; body=%s", got, encoded)
+		}
+		if got := doc.Get("generationConfig.responseFormat.image.aspectRatio").String(); got != "ASPECT_RATIO_ONE_BY_FOUR" {
+			t.Fatalf("responseFormat.image.aspectRatio = %q, want ASPECT_RATIO_ONE_BY_FOUR; body=%s", got, encoded)
+		}
+		// Fresh canonical 8K request without response_format style encodes to generationConfig.imageConfig.imageSize = "8K".
+		freshEncoded, err := devAdapter.EncodeRequest(&canonical.Request{
+			Model:     "gemini-nano-banana-3",
+			Operation: canonical.OperationGenerate,
+			Messages: []canonical.Message{{
+				Role:    canonical.RoleUser,
+				Content: []canonical.ContentBlock{{Type: canonical.ContentTypeText, Text: "8k landscape"}},
+			}},
+			Image: &canonical.ImageRequest{
+				Verb:        canonical.ImageVerbGenerate,
+				Resolution:  canonical.ImageResolution8K,
+				AspectRatio: "1:4",
+			},
+		})
+		if err != nil {
+			t.Fatalf("EncodeRequest fresh 8K: %v", err)
+		}
+		if got := gjson.GetBytes(freshEncoded, "generationConfig.imageConfig.imageSize").String(); got != "8K" {
+			t.Fatalf("imageConfig.imageSize = %q, want 8K; body=%s", got, freshEncoded)
+		}
+	})
+
+	t.Run("typed Task field and transparent PNG enforcement never emits JPEG+TRANSPARENT", func(t *testing.T) {
+		req := &canonical.Request{
+			Model:     "gemini-nano-banana-3",
+			Operation: canonical.OperationGenerate,
+			Messages: []canonical.Message{{
+				Role:    canonical.RoleUser,
+				Content: []canonical.ContentBlock{{Type: canonical.ContentTypeText, Text: "layered icon"}},
+			}},
+			Image: &canonical.ImageRequest{
+				Verb:         canonical.ImageVerbGenerate,
+				Prompt:       "layered icon",
+				Task:         "svg_layering",
+				Background:   "transparent",
+				OutputFormat: "jpeg",
+				Resolution:   canonical.ImageResolution8K,
+			},
+		}
+		devEncoded, err := devAdapter.EncodeRequest(req)
+		if err != nil {
+			t.Fatalf("dev EncodeRequest: %v", err)
+		}
+		devDoc := gjson.ParseBytes(devEncoded)
+		if got := devDoc.Get("generationConfig.imageConfig.task").String(); got != "SVG_LAYERING" {
+			t.Fatalf("task = %q, want SVG_LAYERING; body=%s", got, devEncoded)
+		}
+		if got := devDoc.Get("generationConfig.imageConfig.background").String(); got != "TRANSPARENT" {
+			t.Fatalf("background = %q, want TRANSPARENT", got)
+		}
+		if got := devDoc.Get("generationConfig.responseFormat.image.mimeType").String(); got != "IMAGE_PNG" {
+			t.Fatalf("responseFormat.image.mimeType = %q, want IMAGE_PNG (never JPEG with TRANSPARENT); body=%s", got, devEncoded)
+		}
+		var sawLossy bool
+		for _, a := range req.FieldAudit {
+			if a.Kind == canonical.FieldAuditKindLossy && a.WirePath == "$.image.output_format" {
+				sawLossy = true
+			}
+		}
+		if !sawLossy {
+			t.Fatalf("expected lossy audit when coercing jpeg->png for transparent; got %+v", req.FieldAudit)
+		}
+
+		// Vertex must also coerce jpeg->image/png when transparent.
+		reqVertex := *req
+		reqVertex.FieldAudit = nil
+		vertexEncoded, err := vertexAdapter.EncodeRequest(&reqVertex)
+		if err != nil {
+			t.Fatalf("vertex EncodeRequest: %v", err)
+		}
+		if got := gjson.GetBytes(vertexEncoded, "generationConfig.imageConfig.imageOutputOptions.mimeType").String(); got != "image/png" {
+			t.Fatalf("vertex mimeType = %q, want image/png; body=%s", got, vertexEncoded)
+		}
+
+		// Decode back confirms typed Task is populated alongside Extras["task"].
+		decoded, err := devAdapter.DecodeRequest(devEncoded, hdrs)
+		if err != nil {
+			t.Fatalf("DecodeRequest: %v", err)
+		}
+		if decoded.Image == nil || decoded.Image.Task != "svg_layering" {
+			t.Fatalf("decoded.Image.Task = %+v, want svg_layering", decoded.Image)
+		}
+	})
+
+	t.Run("gif on Gemini Dev and Vertex records clear lossy handling", func(t *testing.T) {
+		for name, adapter := range map[string]protocol.Adapter{"dev": devAdapter, "vertex": vertexAdapter} {
+			t.Run(name, func(t *testing.T) {
+				frames := 6
+				req := &canonical.Request{
+					Model:     "gemini-nano-banana-3",
+					Operation: canonical.OperationGenerate,
+					Messages:  []canonical.Message{{Role: canonical.RoleUser, Content: []canonical.ContentBlock{{Type: canonical.ContentTypeText, Text: "loop"}}}},
+					Image: &canonical.ImageRequest{
+						Verb:         canonical.ImageVerbGenerate,
+						Prompt:       "loop",
+						OutputFormat: "gif",
+						FrameCount:   &frames,
+					},
+				}
+				encoded, err := adapter.EncodeRequest(req)
+				if err != nil {
+					t.Fatalf("EncodeRequest: %v", err)
+				}
+				doc := gjson.ParseBytes(encoded)
+				if doc.Get("generationConfig.responseFormat.image.mimeType").Exists() || doc.Get("generationConfig.imageConfig.imageOutputOptions.mimeType").Exists() {
+					t.Fatalf("gif must not emit mimeType on Gemini; body=%s", encoded)
+				}
+				lossyPaths := map[string]bool{}
+				for _, a := range req.FieldAudit {
+					if a.Kind == canonical.FieldAuditKindLossy {
+						lossyPaths[a.WirePath] = true
+					}
+				}
+				if !lossyPaths["$.image.output_format"] || !lossyPaths["$.image.frame_count"] {
+					t.Fatalf("expected lossy audit for output_format & frame_count; got %+v", req.FieldAudit)
+				}
+			})
+		}
+	})
+
+	t.Run("multi-layer RGBA and SVG_LAYERING annotate layer metadata and bill accurately", func(t *testing.T) {
+		pngBytes := []byte("\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x06\x00\x00\x00\x1f\x15\xc4\x89\x00\x00\x00\nIDATx\x9cc\x00\x01\x00\x00\x05\x00\x01\r\n-\xb4\x00\x00\x00\x00IEND\xaeB`\x82")
+		layerB64 := base64.StdEncoding.EncodeToString(pngBytes)
+		multiBody := []byte(`{"candidates":[{"content":{"role":"model","parts":[` +
+			`{"inlineData":{"mimeType":"image/png","data":"` + layerB64 + `"}},` +
+			`{"inlineData":{"mimeType":"image/png","data":"` + layerB64 + `"}},` +
+			`{"inlineData":{"mimeType":"image/png","data":"` + layerB64 + `"}}` +
+			`]},"finishReason":"STOP"}]}`)
+		resp, err := devAdapter.DecodeResponse(multiBody, nil)
+		if err != nil {
+			t.Fatalf("DecodeResponse multi-layer: %v", err)
+		}
+		if len(resp.Choices) != 1 || len(resp.Choices[0].Message.Content) != 3 {
+			t.Fatalf("resp.Choices = %+v, want 1 choice with 3 blocks", resp.Choices)
+		}
+		blocks := resp.Choices[0].Message.Content
+		if blocks[0].Image.ZIndex == nil || *blocks[0].Image.ZIndex != 0 || blocks[0].Image.LayerRole != "background" {
+			t.Fatalf("layer 0 = %+v, want z=0 background", blocks[0].Image)
+		}
+		if blocks[1].Image.ZIndex == nil || *blocks[1].Image.ZIndex != 1 || blocks[1].Image.LayerRole != "foreground" {
+			t.Fatalf("layer 1 = %+v, want z=1 foreground", blocks[1].Image)
+		}
+		if blocks[2].Image.ZIndex == nil || *blocks[2].Image.ZIndex != 2 || blocks[2].Image.LayerRole != "foreground" {
+			t.Fatalf("layer 2 = %+v, want z=2 foreground", blocks[2].Image)
+		}
+		if resp.Usage.ImageOutputCount != 3 {
+			t.Fatalf("ImageOutputCount = %d, want 3", resp.Usage.ImageOutputCount)
+		}
+
+		svgB64 := base64.StdEncoding.EncodeToString([]byte(`<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512"><g id="bg"/></svg>`))
+		svgBody := []byte(`{"candidates":[{"content":{"role":"model","parts":[` +
+			`{"inlineData":{"mimeType":"image/svg+xml","data":"` + svgB64 + `"}},` +
+			`{"inlineData":{"mimeType":"image/png","data":"` + layerB64 + `"}}` +
+			`]},"finishReason":"STOP"}]}`)
+		svgResp, err := devAdapter.DecodeResponse(svgBody, nil)
+		if err != nil {
+			t.Fatalf("DecodeResponse svg_layering: %v", err)
+		}
+		if len(svgResp.Choices) != 1 || len(svgResp.Choices[0].Message.Content) != 2 {
+			t.Fatalf("svgResp.Choices = %+v, want 1 choice with 2 blocks", svgResp.Choices)
+		}
+		svgBlocks := svgResp.Choices[0].Message.Content
+		if svgBlocks[0].Image.MediaType != "image/svg+xml" || svgBlocks[0].Image.LayerRole != "vector" {
+			t.Fatalf("svg part = %+v, want image/svg+xml vector", svgBlocks[0].Image)
+		}
+		if svgBlocks[1].Image.MediaType != "image/png" || svgBlocks[1].Image.LayerRole != "preview" {
+			t.Fatalf("preview part = %+v, want image/png preview", svgBlocks[1].Image)
+		}
+		if svgResp.Usage.ImageOutputCount != 1 {
+			t.Fatalf("SVG_LAYERING ImageOutputCount = %d, want 1 (non-double-billed)", svgResp.Usage.ImageOutputCount)
+		}
+
+		// Regression: parameterized MIME (image/svg+xml; charset=utf-8) must still be classified as vector and not double-billed.
+		paramSVGBody := []byte(`{"candidates":[{"content":{"role":"model","parts":[` +
+			`{"inlineData":{"mimeType":"image/svg+xml; charset=utf-8","data":"` + svgB64 + `"}},` +
+			`{"inlineData":{"mimeType":"image/png","data":"` + layerB64 + `"}}` +
+			`]},"finishReason":"STOP"}]}`)
+		paramResp, err := devAdapter.DecodeResponse(paramSVGBody, nil)
+		if err != nil {
+			t.Fatalf("DecodeResponse parameterized svg_layering: %v", err)
+		}
+		if len(paramResp.Choices) != 1 || len(paramResp.Choices[0].Message.Content) != 2 {
+			t.Fatalf("paramResp.Choices = %+v, want 1 choice with 2 blocks", paramResp.Choices)
+		}
+		paramBlocks := paramResp.Choices[0].Message.Content
+		if paramBlocks[0].Image.LayerRole != "vector" || paramBlocks[0].Image.ZIndex != nil {
+			t.Fatalf("parameterized svg part = %+v, want LayerRole=vector and nil ZIndex", paramBlocks[0].Image)
+		}
+		if paramBlocks[1].Image.LayerRole != "preview" || paramBlocks[1].Image.ZIndex != nil {
+			t.Fatalf("parameterized preview part = %+v, want LayerRole=preview and nil ZIndex", paramBlocks[1].Image)
+		}
+		if paramResp.Usage.ImageOutputCount != 1 {
+			t.Fatalf("parameterized SVG_LAYERING ImageOutputCount = %d, want 1", paramResp.Usage.ImageOutputCount)
+		}
+	})
 }

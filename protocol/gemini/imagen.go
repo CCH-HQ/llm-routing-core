@@ -437,7 +437,7 @@ func encodeGeminiImagePredictRequest(req *canonical.Request) ([]byte, error) {
 				case "0.5K":
 					params.SampleImageSize = "1K"
 					addImagenLossy(req, "resolution", "imagen minimum sampleImageSize is 1K; upgraded 0.5K to 1K")
-				case "3K", "4K":
+				case "3K", "4K", "8K":
 					params.SampleImageSize = "2K"
 					addImagenLossy(req, "resolution", "imagen maximum sampleImageSize is 2K; clamped "+res+" to 2K")
 				default:
@@ -515,6 +515,14 @@ func recordImagenLossy(req *canonical.Request) {
 		{"background", image.Background != ""},
 		{"input_fidelity", image.InputFidelity != ""},
 		{"partial_images", image.PartialImages != nil},
+		{"task", image.Task != ""},
+		{"complexity", image.Complexity != ""},
+		{"frame_count", image.FrameCount != nil},
+		{"frame_duration_ms", image.FrameDurationMs != nil},
+		{"svg_model", image.SVGModel != ""},
+		{"layer_decomposition", image.LayerDecomposition != nil},
+		{"layer_max_images", image.LayerMaxImages != nil},
+		{"layer_text_recognition", image.LayerTextRecognition != nil},
 	} {
 		if d.set {
 			addImagenLossy(req, d.name, "imagen predict has no "+d.name)

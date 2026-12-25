@@ -4,9 +4,11 @@
 package bridge
 
 import (
+	"bytes"
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
+	"maps"
 	"slices"
 	"strings"
 
@@ -31,11 +33,6 @@ var NotCarried = map[string]string{ // #nosec G101 -- validated or intentional u
 	"request.composite:prompt[].ext.SystemBlock": "system 消息的载体由桥接从旧 Canonical 写出,新引擎解码的 prompt 不带;" +
 		"新引擎的编码器不读这一项,编码结果不变",
 
-	"request.composite:prompt[].providerOptions.anthropic.toolChanges": systemMessageOptionsNotCarried,
-
-	"request.composite:prompt[].providerOptions.anthropic.clearAt": systemMessageOptionsNotCarried,
-
-	"request.composite:prompt[].providerOptions.anthropic.effort": systemMessageOptionsNotCarried,
 	"request.composite:reasoning": "Anthropic output_config.effort 由新引擎解码进 ext.ReasoningConfig.effort;旧 Canonical 只有一个 effort 字段," +
 		"写回时属于 V4 档位的取值同时写进 reasoning,跨格式编码按它写目标格式的推理档位",
 
@@ -72,10 +69,6 @@ var NotCarried = map[string]string{ // #nosec G101 -- validated or intentional u
 
 	"response.old:content[].Reasoning.Summary": "组合类型不区分 Responses 的 summary 与 reasoning_text,Responses 推理写回时一律按摘要(VisibleText 不变)",
 }
-
-const systemMessageOptionsNotCarried = "会话中途 system 消息上的工具增减(引用已声明的工具)、clear_at 与 output_config.effort 是 Anthropic " +
-	"私有的消息级设置,新引擎解码进 providerOptions.anthropic;旧 Canonical 的 system 消息只有文本,旧适配器把这些块按原生类型名" +
-	"保留(见 request.old:messages[nativeBlock]);同格式请求走透传"
 
 func imageDetail(po map[string]json.RawMessage) string {
 	return openaiOrXAIOption(po, "imageDetail").String()
@@ -304,7 +297,10 @@ func oldProviderItem(item gjson.Result) (canonical.ContentBlock, bool, error) {
 	b := canonical.ContentBlock{ItemID: item.Get("id").String()}
 	switch item.Get("type").String() {
 	case "compaction", "compaction_summary", "context_compaction":
-		b.Type, b.Compaction = canonical.ContentTypeCompaction, &canonical.CompactionContent{EncryptedContent: item.Get("encrypted_content").String()}
+		b.Type, b.Compaction = canonical.ContentTypeCompaction, &canonical.CompactionContent{
+			EncryptedContent: item.Get("encrypted_content").String(),
+			Summary:          openairesponses.ExtractCompactionPlaintext(item),
+		}
 	case "compaction_trigger":
 		b.Type = canonical.ContentTypeCompactionTrigger
 	case "configuration_update":
@@ -346,13 +342,10 @@ func oldProviderItem(item gjson.Result) (canonical.ContentBlock, bool, error) {
 		}
 
 		format := item.Get("output_format").String()
-		if format == "" {
-			format = "png"
-		}
 		b.Type, b.Image = canonical.ContentTypeImage, &canonical.ImageContent{
-			Data: result.Str, MediaType: "image/" + format,
+			Data: result.Str, MediaType: canonical.ImageMediaType(format, result.Str),
 			RevisedPrompt: item.Get("revised_prompt").String(), Quality: item.Get("quality").String(), Size: item.Get("size").String(),
-			Background: item.Get("background").String(), OutputFormat: item.Get("output_format").String(), Action: item.Get("action").String(),
+			Background: item.Get("background").String(), OutputFormat: format, Action: item.Get("action").String(),
 		}
 	default:
 		return canonical.ContentBlock{}, false, nil
@@ -360,13 +353,129 @@ func oldProviderItem(item gjson.Result) (canonical.ContentBlock, bool, error) {
 	return b, true, nil
 }
 
+func hasAnthropicSystemOptions(po map[string]json.RawMessage) bool {
+	if tc := option(po, "anthropic", "toolChanges"); tc.IsArray() && len(tc.Array()) > 0 {
+		return true
+	}
+	if ca := option(po, "anthropic", "clearAt"); ca.Type == gjson.String && ca.Str != "" {
+		return true
+	}
+	if ef := option(po, "anthropic", "effort"); ef.Type == gjson.String && ef.Str != "" {
+		return true
+	}
+	return false
+}
+
+func withScopedField(fields map[string]any, key string, value any) map[string]any {
+	out := make(map[string]any, len(fields)+1)
+	maps.Copy(out, fields)
+	out[key] = value
+	return out
+}
+
+func compactJSONRaw(raw string) string {
+	var buf bytes.Buffer
+	if json.Compact(&buf, []byte(raw)) == nil {
+		return buf.String()
+	}
+	return raw
+}
+
+func oldSystemBlocks(m composite.Message) []canonical.ContentBlock {
+	tcRes := option(m.ProviderOptions, "anthropic", "toolChanges")
+	caRes := option(m.ProviderOptions, "anthropic", "clearAt")
+	efRes := option(m.ProviderOptions, "anthropic", "effort")
+	var changes []gjson.Result
+	if tcRes.IsArray() {
+		changes = tcRes.Array()
+	}
+	clearAt := ""
+	if caRes.Type == gjson.String {
+		clearAt = caRes.Str
+	}
+	effort := ""
+	if efRes.Type == gjson.String {
+		effort = efRes.Str
+	}
+	if len(changes) == 0 && clearAt == "" && effort == "" {
+		return []canonical.ContentBlock{{
+			Type:                 canonical.ContentTypeText,
+			Text:                 m.System,
+			ItemID:               openaiOrXAIOption(m.ProviderOptions, "itemId").String(),
+			ProviderScopedFields: scopedOpenAIItemFields(scopedCacheControl(nil, m.ProviderOptions), m.ProviderOptions),
+		}}
+	}
+	blocks := make([]canonical.ContentBlock, 0, 1+len(changes))
+	appendChange := func(tc gjson.Result) {
+		typ := tc.Get("type").String()
+		if typ != "tool_addition" && typ != "tool_removal" {
+			return
+		}
+		var toolRaw string
+		if t := tc.Get("tool"); t.IsObject() {
+			toolRaw = compactJSONRaw(t.Raw)
+		} else if tn := tc.Get("toolName"); tn.Type == gjson.String {
+			toolRaw = string(mustRaw(struct {
+				Type string `json:"type"`
+				Name string `json:"name"`
+			}{Type: "tool_reference", Name: tn.Str}))
+		} else {
+			return
+		}
+		fields := map[string]any{anthropic.BlockToolChangeField: toolRaw}
+		if cc := tc.Get("cacheControl"); cc.Exists() && cc.Type != gjson.Null {
+			fields[anthropic.BlockCacheControlField] = compactJSONRaw(cc.Raw)
+		}
+		blocks = append(blocks, canonical.ContentBlock{
+			Type:                 canonical.ContentType(typ),
+			ProviderScopedFields: fields,
+		})
+	}
+	for _, tc := range changes {
+		if tc.Get("beforeText").Bool() {
+			appendChange(tc)
+		}
+	}
+	if m.System != "" {
+		blocks = append(blocks, canonical.ContentBlock{
+			Type:                 canonical.ContentTypeText,
+			Text:                 m.System,
+			ItemID:               openaiOrXAIOption(m.ProviderOptions, "itemId").String(),
+			ProviderScopedFields: scopedOpenAIItemFields(scopedCacheControl(nil, m.ProviderOptions), m.ProviderOptions),
+		})
+	}
+	for _, tc := range changes {
+		if !tc.Get("beforeText").Bool() {
+			appendChange(tc)
+		}
+	}
+	if len(blocks) == 0 {
+		blocks = append(blocks, canonical.ContentBlock{Type: anthropic.ContentTypeSystemOptions})
+	}
+	if clearAt != "" {
+		for i := range blocks {
+			blocks[i].ProviderScopedFields = withScopedField(blocks[i].ProviderScopedFields, anthropic.MessageClearAtField, clearAt)
+		}
+	}
+	if effort != "" {
+		last := len(blocks) - 1
+		blocks[last].ProviderScopedFields = withScopedField(blocks[last].ProviderScopedFields, anthropic.MessageOutputEffortField, effort)
+	}
+	return blocks
+}
+
 func systemTarget(m composite.Message, sawTurn bool) (top bool, role canonical.Role) {
 	top, role = !sawTurn, canonical.RoleSystem
+	if hasAnthropicSystemOptions(m.ProviderOptions) {
+		top = false
+	}
 	if m.Ext == nil {
 		return top, role
 	}
 	if src := m.Ext.MessageSource; src != nil {
-		top = deref(src.Placement) == topLevelPlacement
+		if !hasAnthropicSystemOptions(m.ProviderOptions) {
+			top = deref(src.Placement) == topLevelPlacement
+		}
 		switch r := canonical.Role(src.SourceRole); r {
 		case canonical.RoleSystem, canonical.RoleDeveloper, canonical.RoleSystemInstruction:
 			role = r
@@ -396,18 +505,13 @@ func ApplyCompositeRequest(dst *canonical.Request, req *composite.Request) error
 		}
 		switch m.Role {
 		case v4.LanguageModelMessageRoleSystem:
-			block := canonical.ContentBlock{
-				Type:                 canonical.ContentTypeText,
-				Text:                 m.System,
-				ItemID:               openaiOrXAIOption(m.ProviderOptions, "itemId").String(),
-				ProviderScopedFields: scopedOpenAIItemFields(scopedCacheControl(nil, m.ProviderOptions), m.ProviderOptions),
-			}
+			blocks := oldSystemBlocks(m)
 			top, role := systemTarget(m, sawTurn)
 			if top {
 				if m.Ext != nil && m.Ext.SystemBlock != nil && carrier == "" {
 					carrier = string(m.Ext.SystemBlock.Carrier)
 				}
-				system = append(system, block)
+				system = append(system, blocks...)
 				listSource = nil
 				continue
 			}
@@ -416,10 +520,10 @@ func ApplyCompositeRequest(dst *canonical.Request, req *composite.Request) error
 				source = m.Ext.SystemBlock.SourceIndex
 			}
 			if n := len(messages); n > 0 && source != nil && listSource != nil && *source == *listSource && messages[n-1].Role == role {
-				messages[n-1].Content = append(messages[n-1].Content, block)
+				messages[n-1].Content = append(messages[n-1].Content, blocks...)
 				continue
 			}
-			messages = append(messages, canonical.Message{Role: role, Content: []canonical.ContentBlock{block}})
+			messages = append(messages, canonical.Message{Role: role, Content: blocks})
 			listSource = source
 		case v4.LanguageModelMessageRoleUser:
 			msg := canonical.Message{Role: canonical.RoleUser}

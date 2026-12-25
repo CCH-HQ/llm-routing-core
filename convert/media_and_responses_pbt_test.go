@@ -288,10 +288,14 @@ func TestPropertyImageToConversationOpenAIResponsesToolSynthesis(t *testing.T) {
 			rt.Fatalf("expected 1 synthesized tool, got %d (%s)", len(tools), wire)
 		}
 		tl := tools[0]
+		wantBG := bg
+		if bg == "transparent" && outFmt == "jpeg" {
+			wantBG = ""
+		}
 		if tl.Get("type").String() != "image_generation" ||
 			tl.Get("size").String() != size ||
 			tl.Get("quality").String() != quality ||
-			tl.Get("background").String() != bg ||
+			tl.Get("background").String() != wantBG ||
 			tl.Get("output_format").String() != outFmt ||
 			int(tl.Get("output_compression").Int()) != comp ||
 			tl.Get("moderation").String() != mod ||

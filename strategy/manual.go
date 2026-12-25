@@ -66,6 +66,12 @@ func SoftLoadFactorWith(inflight, capacity int64, soft, hard, floor float64) flo
 // ManualScore computes a manual-strategy candidate score from base weight,
 // rolling health multiplier, and in-flight load factor.
 func ManualScore(weight int, equalIfZero bool, healthMultiplier float64, inflight, capacity int64) float64 {
+	return ManualScoreWithLoadFactor(weight, equalIfZero, healthMultiplier, SoftLoadFactor(inflight, capacity))
+}
+
+// ManualScoreWithLoadFactor computes a manual-strategy candidate score using a
+// precomputed load factor to avoid redundant SoftLoadFactor calculation.
+func ManualScoreWithLoadFactor(weight int, equalIfZero bool, healthMultiplier, loadFactor float64) float64 {
 	base := float64(weight)
 	if base <= 0 && equalIfZero {
 		base = 1.0
@@ -76,7 +82,7 @@ func ManualScore(weight int, equalIfZero bool, healthMultiplier float64, infligh
 	if !(healthMultiplier > 0) || math.IsInf(healthMultiplier, 0) {
 		healthMultiplier = 1.0
 	}
-	return base * healthMultiplier * SoftLoadFactor(inflight, capacity)
+	return base * healthMultiplier * loadFactor
 }
 
 // ManualOrderKey computes the deterministic Efraimidis-Spirakis key -ln(u)/score
@@ -85,7 +91,18 @@ func ManualOrderKey(seedHash, stableKey string, score float64) float64 {
 	if !(score > 0) || math.IsInf(score, 0) {
 		return math.MaxFloat64
 	}
-	sum := sha256.Sum256([]byte(seedHash + "\x00" + stableKey))
+	var stack [256]byte
+	need := len(seedHash) + 1 + len(stableKey)
+	var buf []byte
+	if need <= len(stack) {
+		buf = stack[:0]
+	} else {
+		buf = make([]byte, 0, need)
+	}
+	buf = append(buf, seedHash...)
+	buf = append(buf, 0)
+	buf = append(buf, stableKey...)
+	sum := sha256.Sum256(buf)
 	var raw uint64
 	for _, b := range sum[:8] {
 		raw = (raw << 8) | uint64(b)
@@ -100,7 +117,22 @@ func ManualOrderKey(seedHash, stableKey string, score float64) float64 {
 // UniformSample derives a deterministic uniform variate u in (0, 1) for
 // unified-strategy weighted-without-replacement ordering.
 func UniformSample(seedHash, requestID, stableKey string) float64 {
-	sum := sha256.Sum256([]byte("unified\x00" + seedHash + "\x00" + requestID + "\x00" + stableKey))
+	var stack [256]byte
+	const prefix = "unified\x00"
+	need := len(prefix) + len(seedHash) + 1 + len(requestID) + 1 + len(stableKey)
+	var buf []byte
+	if need <= len(stack) {
+		buf = stack[:0]
+	} else {
+		buf = make([]byte, 0, need)
+	}
+	buf = append(buf, prefix...)
+	buf = append(buf, seedHash...)
+	buf = append(buf, 0)
+	buf = append(buf, requestID...)
+	buf = append(buf, 0)
+	buf = append(buf, stableKey...)
+	sum := sha256.Sum256(buf)
 	var raw uint64
 	for _, b := range sum[:8] {
 		raw = (raw << 8) | uint64(b)

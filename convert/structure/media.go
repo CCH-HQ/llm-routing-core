@@ -14,7 +14,8 @@ import (
 
 // MediaTypeToExtension handles media type to extension.
 func MediaTypeToExtension(mediaType string) string {
-	_, sub, _ := strings.Cut(strings.ToLower(mediaType), "/")
+	base, _, _ := strings.Cut(strings.ToLower(strings.TrimSpace(mediaType)), ";")
+	_, sub, _ := strings.Cut(strings.TrimSpace(base), "/")
 	switch sub {
 	case "mpeg":
 		return "mp3"
@@ -24,6 +25,10 @@ func MediaTypeToExtension(mediaType string) string {
 		return "ogg"
 	case "mp4", "x-m4a":
 		return "m4a"
+	case "svg+xml":
+		return "svg"
+	case "jpg":
+		return "jpeg"
 	}
 	return sub
 }
@@ -48,6 +53,16 @@ func ExtensionToMediaType(filename string) string {
 		return "audio/webm"
 	case ".flac":
 		return "audio/flac"
+	case ".png":
+		return "image/png"
+	case ".jpg", ".jpeg":
+		return "image/jpeg"
+	case ".webp":
+		return "image/webp"
+	case ".gif":
+		return "image/gif"
+	case ".svg":
+		return "image/svg+xml"
 	}
 	if t := mime.TypeByExtension(ext); t != "" {
 		mt, _, _ := strings.Cut(t, ";")

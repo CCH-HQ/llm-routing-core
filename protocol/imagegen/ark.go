@@ -4,6 +4,7 @@
 package imagegen
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"math"
@@ -24,10 +25,16 @@ const arkResultTTL = 24 * time.Hour
 
 const arkMaxImages = 15
 
+const (
+	arkLayerMinImages = 2
+	arkLayerMaxImages = 100
+)
+
 var arkKnownKeys = map[string]bool{
 	"model": true, "prompt": true, "image": true, "size": true, "seed": true, "stream": true,
 	"sequential_image_generation": true, "sequential_image_generation_options": true,
 	"response_format": true, "watermark": true, "output_format": true, "background": true,
+	"layer_decomposition": true, "layer_decomposition_options": true,
 }
 
 type arkCodec struct{}
@@ -98,6 +105,19 @@ func (arkCodec) decodeRequest(_ *catgen.Endpoint, body []byte, _ http.Header, re
 	if image.Watermark, err = boolPtr(doc, "watermark"); err != nil {
 		return err
 	}
+	if image.LayerDecomposition, err = boolPtr(doc, "layer_decomposition"); err != nil {
+		return err
+	}
+	if opts := doc.Get("layer_decomposition_options"); opts.IsObject() {
+		if image.LayerMaxImages, err = intPtr(opts, "max_images"); err != nil {
+			return err
+		}
+		if image.LayerTextRecognition, err = boolPtr(opts, "text_recognition"); err != nil {
+			return err
+		}
+	} else if opts.Exists() && opts.Type != gjson.Null {
+		return routingerr.New(routingerr.KindInvalidParam, "layer_decomposition_options must be an object")
+	}
 	if doc.Get("sequential_image_generation").String() == "auto" {
 		max, err := intPtr(doc, "sequential_image_generation_options.max_images")
 		if err != nil {
@@ -138,7 +158,15 @@ func arkResolution(size string) string {
 func arkNeeds2KFloor(model string) bool {
 	m := strings.ToLower(strings.TrimSpace(model))
 	return strings.Contains(m, "seedream-4-5") || strings.Contains(m, "seedream-4.5") ||
-		strings.Contains(m, "seedream-5-0") || strings.Contains(m, "seedream-5.0")
+		strings.Contains(m, "seedream-5-0") || strings.Contains(m, "seedream-5.0") ||
+		strings.Contains(m, "seedream-5-5") || strings.Contains(m, "seedream-5.5")
+}
+
+func arkForbidsSequentialImageGeneration(model string) bool {
+	m := strings.ToLower(strings.TrimSpace(model))
+	return strings.Contains(m, "seedream-5-0-pro") || strings.Contains(m, "seedream-5.0-pro") ||
+		strings.Contains(m, "seedream-5-0-flash") || strings.Contains(m, "seedream-5.0-flash") ||
+		strings.Contains(m, "seedream-5-5") || strings.Contains(m, "seedream-5.5")
 }
 
 func arkSupportsOutputFormat(model, format string) bool {
@@ -202,6 +230,30 @@ func (arkCodec) encodeRequest(_ *catgen.Endpoint, req *canonical.Request) ([]byt
 	if image.Watermark != nil {
 		body["watermark"] = *image.Watermark
 	}
+	layerDecomp := image.LayerDecomposition != nil && *image.LayerDecomposition
+	if image.LayerDecomposition != nil {
+		body["layer_decomposition"] = *image.LayerDecomposition
+	}
+	if layerDecomp {
+		opts := map[string]any{}
+		if image.LayerMaxImages != nil {
+			v := *image.LayerMaxImages
+			if v < arkLayerMinImages {
+				addImageLossy(req, FormatArk, "layer_max_images", fmt.Sprintf("ark layer_decomposition_options.max_images minimum is %d; clamped %d to %d", arkLayerMinImages, v, arkLayerMinImages))
+				v = arkLayerMinImages
+			} else if v > arkLayerMaxImages {
+				addImageLossy(req, FormatArk, "layer_max_images", fmt.Sprintf("ark layer_decomposition_options.max_images maximum is %d; clamped %d to %d", arkLayerMaxImages, v, arkLayerMaxImages))
+				v = arkLayerMaxImages
+			}
+			opts["max_images"] = v
+		}
+		if image.LayerTextRecognition != nil {
+			opts["text_recognition"] = *image.LayerTextRecognition
+		}
+		if len(opts) > 0 {
+			body["layer_decomposition_options"] = opts
+		}
+	}
 	outputFmtSupported := true
 	if rawFmt := strings.TrimSpace(image.OutputFormat); rawFmt != "" {
 		normFmt := strings.ToLower(rawFmt)
@@ -215,9 +267,23 @@ func (arkCodec) encodeRequest(_ *catgen.Endpoint, req *canonical.Request) ([]byt
 		}
 	}
 	bgSupported := false
-	if bg := strings.ToLower(strings.TrimSpace(image.Background)); bg == "transparent" || bg == "opaque" {
-		body["background"] = bg
-		bgSupported = true
+	if bg := strings.ToLower(strings.TrimSpace(image.Background)); bg != "" {
+		if layerDecomp {
+			addImageLossy(req, FormatArk, "background", "ark layer_decomposition forbids background; omitted")
+			bgSupported = true
+		} else if bg == "transparent" || bg == "opaque" || bg == "auto" {
+			if bg == "transparent" {
+				if body["output_format"] == "jpeg" {
+					addImageLossy(req, FormatArk, "output_format", "ark transparent background requires png output_format; coerced jpeg to png")
+					body["output_format"] = "png"
+					outputFmtSupported = true
+				} else if _, hasFmt := body["output_format"]; !hasFmt && arkSupportsOutputFormat(req.Model, "png") {
+					body["output_format"] = "png"
+				}
+			}
+			body["background"] = bg
+			bgSupported = true
+		}
 	}
 
 	responseFormat := strings.TrimSpace(image.ResponseFormat)
@@ -229,19 +295,43 @@ func (arkCodec) encodeRequest(_ *catgen.Endpoint, req *canonical.Request) ([]byt
 	if responseFormat != "" {
 		body["response_format"] = responseFormat
 	}
+	forbidSeq := layerDecomp || arkForbidsSequentialImageGeneration(req.Model)
 	if n := image.OutputCount(); n > 1 {
-		body["sequential_image_generation"] = "auto"
-		body["sequential_image_generation_options"] = map[string]any{"max_images": min(n, arkMaxImages)}
+		switch {
+		case layerDecomp:
+			addImageLossy(req, FormatArk, "n", "ark layer_decomposition forbids sequential_image_generation; omitted")
+		case arkForbidsSequentialImageGeneration(req.Model):
+			addImageLossy(req, FormatArk, "n", "ark model does not support sequential_image_generation; omitted")
+		default:
+			body["sequential_image_generation"] = "auto"
+			body["sequential_image_generation_options"] = map[string]any{"max_images": min(n, arkMaxImages)}
+		}
 	}
 	if req.Stream {
 		body["stream"] = true
 	}
 	if req.ClientFormat == canonical.ClientFormat(FormatArk) {
 		for k, v := range image.Extras {
+			if layerDecomp && k == "background" {
+				continue
+			}
+			if forbidSeq && (k == "sequential_image_generation" || k == "sequential_image_generation_options") {
+				continue
+			}
 			body[k] = json.RawMessage(v)
 		}
 	}
-	recordLossy(req, FormatArk, map[string]bool{"seed": true, "watermark": true, "n": true, "reference_images": true, "output_format": outputFmtSupported, "background": bgSupported})
+	recordLossy(req, FormatArk, map[string]bool{
+		"seed":                   true,
+		"watermark":              true,
+		"n":                      true,
+		"reference_images":       true,
+		"output_format":          outputFmtSupported,
+		"background":             bgSupported,
+		"layer_decomposition":    true,
+		"layer_max_images":       layerDecomp,
+		"layer_text_recognition": layerDecomp,
+	})
 	data, err := requestJSON.Marshal(body)
 	return data, http.Header{"Content-Type": {"application/json"}}, err
 }
@@ -262,10 +352,13 @@ type arkImagesResponse struct {
 }
 
 type arkImageItem struct {
-	URL     string    `json:"url,omitempty"`
-	B64JSON string    `json:"b64_json,omitempty"`
-	Size    string    `json:"size,omitempty"`
-	Error   *arkError `json:"error,omitempty"`
+	URL             string          `json:"url,omitempty"`
+	B64JSON         string          `json:"b64_json,omitempty"`
+	Size            string          `json:"size,omitempty"`
+	ZIndex          *int            `json:"z_index,omitempty"`
+	BoundingBox     json.RawMessage `json:"bounding_box,omitempty"`
+	TextRecognition json.RawMessage `json:"text_recognition,omitempty"`
+	Error           *arkError       `json:"error,omitempty"`
 }
 
 type arkUsage struct {
@@ -297,10 +390,12 @@ func (arkCodec) decodeResponse(ep *catgen.Endpoint, body []byte, _ http.Header) 
 		case item.B64JSON != "":
 			img := base64Image(item.B64JSON, "")
 			img.Size = item.Size
+			applyArkLayerMetadata(&img, item)
 			images = append(images, img)
 		case item.URL != "":
 			img := urlImage(item.URL, "", raw.Created, arkResultTTL)
 			img.Size = item.Size
+			applyArkLayerMetadata(&img, item)
 			images = append(images, img)
 		}
 	}
@@ -328,6 +423,16 @@ func (arkCodec) encodeResponse(_ *catgen.Endpoint, resp *canonical.Response) ([]
 		} else {
 			item.URL = image.URL
 		}
+		if image.ZIndex != nil {
+			z := *image.ZIndex
+			item.ZIndex = &z
+		}
+		if raw := cleanArkRawJSON(image.BoundingBox); len(raw) > 0 {
+			item.BoundingBox = raw
+		}
+		if raw := cleanArkRawJSON(image.TextRecognition); len(raw) > 0 {
+			item.TextRecognition = raw
+		}
 		out.Data = append(out.Data, item)
 	}
 	if out.Data == nil {
@@ -336,6 +441,14 @@ func (arkCodec) encodeResponse(_ *catgen.Endpoint, resp *canonical.Response) ([]
 	out.Usage = &arkUsage{GeneratedImages: int64(len(out.Data)), OutputTokens: resp.Usage.OutputTokens, TotalTokens: resp.Usage.TotalTokens}
 	data, err := sonic.Marshal(out)
 	return data, "", err
+}
+
+func cleanArkRawJSON(raw json.RawMessage) json.RawMessage {
+	trimmed := bytes.TrimSpace(raw)
+	if len(trimmed) == 0 || bytes.Equal(trimmed, []byte("null")) {
+		return nil
+	}
+	return append(json.RawMessage(nil), trimmed...)
 }
 
 func (arkCodec) encodeError(statusCode int, ce protocol.ClientError) ([]byte, error) {
@@ -363,25 +476,31 @@ const (
 )
 
 type arkStreamEvent struct {
-	Type       string    `json:"type"`
-	Model      string    `json:"model,omitempty"`
-	Created    int64     `json:"created,omitempty"`
-	ImageIndex int       `json:"image_index"`
-	URL        string    `json:"url,omitempty"`
-	B64JSON    string    `json:"b64_json,omitempty"`
-	Size       string    `json:"size,omitempty"`
-	Usage      *arkUsage `json:"usage,omitempty"`
-	Error      *arkError `json:"error,omitempty"`
+	Type            string          `json:"type"`
+	Model           string          `json:"model,omitempty"`
+	Created         int64           `json:"created,omitempty"`
+	ImageIndex      int             `json:"image_index"`
+	URL             string          `json:"url,omitempty"`
+	B64JSON         string          `json:"b64_json,omitempty"`
+	Size            string          `json:"size,omitempty"`
+	ZIndex          *int            `json:"z_index,omitempty"`
+	BoundingBox     json.RawMessage `json:"bounding_box,omitempty"`
+	TextRecognition json.RawMessage `json:"text_recognition,omitempty"`
+	Usage           *arkUsage       `json:"usage,omitempty"`
+	Error           *arkError       `json:"error,omitempty"`
 }
 
 type arkPartialSucceededOut struct {
-	Type       string `json:"type"`
-	Model      string `json:"model"`
-	Created    int64  `json:"created"`
-	ImageIndex int    `json:"image_index"`
-	URL        string `json:"url,omitempty"`
-	B64JSON    string `json:"b64_json,omitempty"`
-	Size       string `json:"size"`
+	Type            string          `json:"type"`
+	Model           string          `json:"model"`
+	Created         int64           `json:"created"`
+	ImageIndex      int             `json:"image_index"`
+	URL             string          `json:"url,omitempty"`
+	B64JSON         string          `json:"b64_json,omitempty"`
+	Size            string          `json:"size"`
+	ZIndex          *int            `json:"z_index,omitempty"`
+	BoundingBox     json.RawMessage `json:"bounding_box,omitempty"`
+	TextRecognition json.RawMessage `json:"text_recognition,omitempty"`
 }
 
 type arkCompletedOut struct {
@@ -428,6 +547,7 @@ func (arkCodec) decodeStreamEvent(ep *catgen.Endpoint, eventType string, data []
 			return []*canonical.StreamEvent{evt}, nil
 		}
 		image.Size = raw.Size
+		applyArkLayerMetadata(&image, arkImageItem{ZIndex: raw.ZIndex, BoundingBox: raw.BoundingBox, TextRecognition: raw.TextRecognition})
 		evt.MediaDelta = []canonical.ContentBlock{{Type: canonical.ContentTypeImage, Image: &image}}
 		evt.UsageDelta = imageUsage([]canonical.ImageContent{image}, "", "")
 	case arkEventPartialFailed:
@@ -487,6 +607,16 @@ func (e *arkStreamEncoder) PrepareStreamEvents(evt *canonical.StreamEvent) (*pro
 		} else {
 			item.URL = image.URL
 		}
+		if image.ZIndex != nil {
+			z := *image.ZIndex
+			item.ZIndex = &z
+		}
+		if raw := cleanArkRawJSON(image.BoundingBox); len(raw) > 0 {
+			item.BoundingBox = raw
+		}
+		if raw := cleanArkRawJSON(image.TextRecognition); len(raw) > 0 {
+			item.TextRecognition = raw
+		}
 		data, err := sonic.Marshal(item)
 		if err != nil {
 			return nil, err
@@ -530,6 +660,24 @@ func (e *arkStreamEncoder) PrepareStreamEvents(evt *canonical.StreamEvent) (*pro
 
 func arkStreamError(e *arkError) *canonical.StreamError {
 	return &canonical.StreamError{Type: firstNonEmpty(e.Type, e.Code), Message: e.Message}
+}
+
+func applyArkLayerMetadata(img *canonical.ImageContent, item arkImageItem) {
+	if item.ZIndex != nil {
+		z := *item.ZIndex
+		img.ZIndex = &z
+		if z == 0 {
+			img.LayerRole = "background"
+		} else {
+			img.LayerRole = "foreground"
+		}
+	}
+	if len(item.BoundingBox) > 0 && strings.TrimSpace(string(item.BoundingBox)) != "null" {
+		img.BoundingBox = append(json.RawMessage(nil), item.BoundingBox...)
+	}
+	if len(item.TextRecognition) > 0 && strings.TrimSpace(string(item.TextRecognition)) != "null" {
+		img.TextRecognition = append(json.RawMessage(nil), item.TextRecognition...)
+	}
 }
 
 func sizeOf(image canonical.ImageContent) string {

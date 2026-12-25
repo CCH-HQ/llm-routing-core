@@ -204,7 +204,8 @@ func (replicateCodec) encodeRequest(_ *catgen.Endpoint, req *Request, audit Audi
 	for k, v := range ownExtras(req, FormatReplicate) {
 		input[k] = json.RawMessage(v)
 	}
-	recordLossy(audit, image, FormatReplicate, map[string]bool{"negative_prompt": true, "seed": true, "n": true, "reference_images": true, "mask": true, "output_format": true})
+	outFmtSupported := strings.TrimSpace(image.OutputFormat) == "" || stabilityOutputFormat(image.OutputFormat) != ""
+	recordLossy(audit, image, FormatReplicate, map[string]bool{"negative_prompt": true, "seed": true, "n": true, "reference_images": true, "mask": true, "output_format": outFmtSupported, "output_compression": true})
 	data, err := requestJSON.Marshal(map[string]any{"input": input})
 	if err != nil {
 		return err

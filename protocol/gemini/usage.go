@@ -70,7 +70,8 @@ func canonicalUsageFromGemini(meta *geminiUsageMetadata, candidates []geminiCand
 			if part.Thought || part.InlineData == nil {
 				continue
 			}
-			mime := strings.ToLower(strings.TrimSpace(part.InlineData.MimeType))
+			baseMIME, _, _ := strings.Cut(part.InlineData.MimeType, ";")
+			mime := strings.ToLower(strings.TrimSpace(baseMIME))
 			if !strings.HasPrefix(mime, "image/") || mime == "image/svg+xml" {
 				continue
 			}

@@ -290,7 +290,8 @@ func DecodeCandidates(x *structure.Exchange) error {
 			continue
 		}
 		if c.Type == v4.LanguageModelContentTypeFile {
-			mt := strings.ToLower(strings.TrimSpace(structure.Deref(c.MediaType)))
+			baseMT, _, _ := strings.Cut(structure.Deref(c.MediaType), ";")
+			mt := strings.ToLower(strings.TrimSpace(baseMT))
 			if structure.TopLevelMediaType(mt) == "image" && mt != "image/svg+xml" {
 				images++
 			}

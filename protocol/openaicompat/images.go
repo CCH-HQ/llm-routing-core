@@ -23,6 +23,7 @@ import (
 	"github.com/CCH-HQ/llm-routing-core/catalog"
 	catgen "github.com/CCH-HQ/llm-routing-core/catalog/gen"
 	"github.com/CCH-HQ/llm-routing-core/convert/structure"
+	"github.com/CCH-HQ/llm-routing-core/internal/svgutil"
 	"github.com/CCH-HQ/llm-routing-core/protocol/jsonfacts"
 )
 
@@ -60,6 +61,10 @@ func imageVerbForOperation(operationID string) string {
 	return canonical.ImageVerbGenerate
 }
 
+type oaiImageSVG struct {
+	Model string `json:"model,omitempty"`
+}
+
 type oaiImageRequest struct {
 	Model             string          `json:"model,omitempty"`
 	Prompt            string          `json:"prompt,omitempty"`
@@ -80,6 +85,10 @@ type oaiImageRequest struct {
 	PartialImages     *int            `json:"partial_images,omitempty"`
 	User              string          `json:"user,omitempty"`
 	SafetyIdentifier  string          `json:"safety_identifier,omitempty"`
+	Complexity        string          `json:"complexity,omitempty"`
+	FrameCount        *int            `json:"frame_count,omitempty"`
+	FrameDurationMs   *int            `json:"frame_duration_ms,omitempty"`
+	SVG               *oaiImageSVG    `json:"svg,omitempty"`
 }
 
 var knownOpenAIImageRequestKeys = map[string]bool{
@@ -87,6 +96,7 @@ var knownOpenAIImageRequestKeys = map[string]bool{
 	"size": true, "quality": true, "style": true, "background": true, "output_format": true,
 	"output_compression": true, "response_format": true, "moderation": true, "input_fidelity": true,
 	"partial_images": true, "user": true, "safety_identifier": true,
+	"complexity": true, "frame_count": true, "frame_duration_ms": true, "svg": true,
 }
 
 type parsedOAIImageRequest struct {
@@ -146,6 +156,10 @@ func (a *Adapter) decodeImageRequest(body []byte, headers http.Header, path stri
 			User:              user,
 			InputFidelity:     raw.InputFidelity,
 			PartialImages:     raw.PartialImages,
+			Complexity:        raw.Complexity,
+			FrameCount:        raw.FrameCount,
+			FrameDurationMs:   raw.FrameDurationMs,
+			SVGModel:          oaiImageSVGModel(raw.SVG),
 			SourceImages:      parsed.Images,
 			Mask:              parsed.Mask,
 			Extras:            extras,
@@ -429,10 +443,36 @@ func applyImageFormField(parsed *parsedOAIImageRequest, name, value string) erro
 		raw.User = value
 	case "safety_identifier":
 		raw.SafetyIdentifier = value
+	case "complexity":
+		raw.Complexity = value
+	case "frame_count":
+		raw.FrameCount, err = intField()
+	case "frame_duration_ms":
+		raw.FrameDurationMs, err = intField()
+	case "svg":
+		if strings.TrimSpace(value) != "" {
+			var cfg oaiImageSVG
+			if jsonErr := sonic.Unmarshal([]byte(value), &cfg); jsonErr == nil {
+				raw.SVG = &cfg
+			} else {
+				raw.SVG = &oaiImageSVG{Model: value}
+			}
+		}
+	case "svg[model]", "svg.model":
+		if strings.TrimSpace(value) != "" {
+			raw.SVG = &oaiImageSVG{Model: value}
+		}
 	default:
 		parsed.ProviderFields["provider.openai.multipart."+name] = value
 	}
 	return err
+}
+
+func oaiImageSVGModel(cfg *oaiImageSVG) string {
+	if cfg == nil {
+		return ""
+	}
+	return cfg.Model
 }
 
 func openAIImageMultipartMediaType(part *multipart.Part, data []byte) string {
@@ -440,9 +480,15 @@ func openAIImageMultipartMediaType(part *multipart.Part, data []byte) string {
 		return mediaType
 	}
 	if ext := strings.ToLower(filepath.Ext(part.FileName())); ext != "" {
+		if ext == ".svg" {
+			return "image/svg+xml"
+		}
 		if inferred := mime.TypeByExtension(ext); strings.HasPrefix(inferred, "image/") {
 			return inferred
 		}
+	}
+	if svgutil.IsSVG(data) {
+		return "image/svg+xml"
 	}
 	if sniffed := http.DetectContentType(data); strings.HasPrefix(sniffed, "image/") {
 		return sniffed
@@ -488,6 +534,8 @@ func encodeOpenAIImageRequest(endpointKey string, req *canonical.Request) ([]byt
 	}
 	ep, _ := catalog.EndpointByID(endpointKey)
 	azureDated := ep != nil && ep.Provider == "azure" && ep.Variant == "dated"
+	outFmt := strings.ToLower(strings.TrimSpace(req.Image.OutputFormat))
+	op := outboundImageOperation(req)
 	if azureDated {
 		if req.Stream {
 			return nil, &structure.UnsupportedError{Field: "stream", Reason: "Azure OpenAI deployment-path image endpoints do not support streaming; use the v1 image endpoint"}
@@ -495,7 +543,7 @@ func encodeOpenAIImageRequest(endpointKey string, req *canonical.Request) ([]byt
 		if req.Image.PartialImages != nil {
 			return nil, &structure.UnsupportedError{Field: "partial_images", Reason: "Azure OpenAI deployment-path image endpoints do not support partial_images; use the v1 image endpoint"}
 		}
-		if strings.EqualFold(strings.TrimSpace(req.Image.OutputFormat), "webp") {
+		if outFmt == "webp" || outFmt == "gif" || outFmt == "svg" {
 			return nil, &structure.UnsupportedError{Field: "output_format", Reason: "Azure OpenAI deployment-path image endpoints only accept png or jpeg output_format"}
 		}
 		if strings.TrimSpace(req.Image.Moderation) != "" {
@@ -504,12 +552,26 @@ func encodeOpenAIImageRequest(endpointKey string, req *canonical.Request) ([]byt
 				SDKType:       "openai",
 				RequestFormat: "OpenAI Compatible",
 				EndpointType:  "image",
-				Operation:     outboundImageOperation(req),
+				Operation:     op,
 				WireLocation:  "json_body",
 				WirePath:      "$.image.moderation",
 				WireName:      "moderation",
 				Kind:          "lossy",
 				Reason:        "azure deployment-path images api does not declare moderation",
+			})
+		}
+		if strings.TrimSpace(req.Image.Complexity) != "" {
+			req.AddFieldAudit(canonical.FieldAuditEntry{
+				Direction:     "request",
+				SDKType:       "openai",
+				RequestFormat: "OpenAI Compatible",
+				EndpointType:  "image",
+				Operation:     op,
+				WireLocation:  "json_body",
+				WirePath:      "$.image.complexity",
+				WireName:      "complexity",
+				Kind:          "lossy",
+				Reason:        "azure deployment-path images api does not declare complexity",
 			})
 		}
 		if len(req.Image.Extras["safety_identifier"]) > 0 && len(req.Image.Extras["user"]) > 0 && req.ClientFormat == canonical.FormatOpenAI {
@@ -518,7 +580,7 @@ func encodeOpenAIImageRequest(endpointKey string, req *canonical.Request) ([]byt
 				SDKType:       "openai",
 				RequestFormat: "OpenAI Compatible",
 				EndpointType:  "image",
-				Operation:     outboundImageOperation(req),
+				Operation:     op,
 				WireLocation:  "json_body",
 				WirePath:      "$.image.safety_identifier",
 				WireName:      "safety_identifier",
@@ -527,8 +589,11 @@ func encodeOpenAIImageRequest(endpointKey string, req *canonical.Request) ([]byt
 			})
 		}
 	}
+	if (outFmt == "gif" || outFmt == "svg") && op != operationImageGenerate {
+		return nil, &structure.UnsupportedError{Field: "output_format", Reason: "openai images api supports output_format=" + outFmt + " only for generation (not edits or variations)"}
+	}
 	recordOpenAIImageLossy(req, azureDated)
-	switch outboundImageOperation(req) {
+	switch op {
 	case operationImageVariation:
 		return encodeOpenAIImageMultipart(req, operationImageVariation, !azureDated)
 	case operationImageEdit:
@@ -545,7 +610,7 @@ func encodeOpenAIImageRequest(endpointKey string, req *canonical.Request) ([]byt
 		body["model"] = req.Model
 	}
 	for key, value := range openAIImageOptions(req, operationImageGenerate, azureDated) {
-		if azureDated && (key == "moderation" || key == "stream" || key == "partial_images") {
+		if azureDated && (key == "moderation" || key == "stream" || key == "partial_images" || key == "complexity") {
 			continue
 		}
 		body[key] = value
@@ -571,19 +636,88 @@ func imageRefsReadable(image *canonical.ImageRequest) bool {
 }
 
 var openAIImageOptionKeys = map[string][]string{
-	operationImageGenerate:  {"stream", "n", "size", "quality", "style", "background", "output_format", "output_compression", "response_format", "moderation", "partial_images", "user", "safety_identifier"},
-	operationImageEdit:      {"stream", "n", "size", "quality", "background", "output_format", "output_compression", "response_format", "moderation", "input_fidelity", "partial_images", "user", "safety_identifier"},
+	operationImageGenerate:  {"stream", "n", "size", "quality", "style", "background", "output_format", "output_compression", "response_format", "moderation", "partial_images", "user", "safety_identifier", "complexity", "frame_count", "frame_duration_ms", "svg"},
+	operationImageEdit:      {"stream", "n", "size", "quality", "background", "output_format", "output_compression", "response_format", "moderation", "input_fidelity", "partial_images", "user", "safety_identifier", "complexity"},
 	operationImageVariation: {"n", "size", "response_format", "user", "safety_identifier"},
+}
+
+func normalizeOpenAIGIFFrameCount(n int) (int, bool) {
+	if n < 2 {
+		return 2, true
+	}
+	if n > 16 {
+		return 16, true
+	}
+	return n, false
+}
+
+func normalizeOpenAIGIFFrameDurationMs(ms int) (int, bool) {
+	clamped := ms
+	if clamped < 20 {
+		clamped = 20
+	} else if clamped > 2000 {
+		clamped = 2000
+	}
+	rounded := ((clamped + 5) / 10) * 10
+	if rounded < 20 {
+		rounded = 20
+	} else if rounded > 2000 {
+		rounded = 2000
+	}
+	return rounded, rounded != ms
+}
+
+func addOpenAIImageLossy(req *canonical.Request, op, name, reason string) {
+	req.AddFieldAudit(canonical.FieldAuditEntry{
+		Direction:     "request",
+		SDKType:       "openai",
+		RequestFormat: "OpenAI Compatible",
+		EndpointType:  "image",
+		Operation:     op,
+		WireLocation:  "json_body",
+		WirePath:      "$.image." + name,
+		WireName:      name,
+		Kind:          "lossy",
+		Reason:        reason,
+	})
 }
 
 func openAIImageOptions(req *canonical.Request, operationID string, azureDated bool) map[string]any {
 	image := req.Image
 	all := map[string]any{}
-	if req.Stream || req.Presence.ContainsKind("stream.enabled", canonical.PresenceKindFalse) {
-		all["stream"] = req.Stream
+	outFmt := strings.ToLower(strings.TrimSpace(image.OutputFormat))
+	isGIF := outFmt == "gif"
+	isSVG := outFmt == "svg"
+
+	if isGIF || isSVG {
+		if req.Stream {
+			addOpenAIImageLossy(req, operationID, "stream", "openai images api does not support stream with output_format="+outFmt)
+		}
+		if image.PartialImages != nil {
+			addOpenAIImageLossy(req, operationID, "partial_images", "openai images api does not support partial_images with output_format="+outFmt)
+		}
+		if image.OutputCompression != nil {
+			addOpenAIImageLossy(req, operationID, "output_compression", "openai images api does not support output_compression with output_format="+outFmt)
+		}
+	} else {
+		if req.Stream || req.Presence.ContainsKind("stream.enabled", canonical.PresenceKindFalse) {
+			all["stream"] = req.Stream
+		}
+		if image.OutputCompression != nil {
+			all["output_compression"] = *image.OutputCompression
+		}
+		if image.PartialImages != nil {
+			all["partial_images"] = *image.PartialImages
+		}
 	}
+
 	if image.N != nil {
-		all["n"] = *image.N
+		if isSVG && *image.N != 1 {
+			all["n"] = 1
+			addOpenAIImageLossy(req, operationID, "n", "openai images api requires n=1 for output_format=svg")
+		} else {
+			all["n"] = *image.N
+		}
 	}
 	if size := openAIImageSize(req.Model, image); size != "" {
 		all["size"] = size
@@ -597,10 +731,51 @@ func openAIImageOptions(req *canonical.Request, operationID string, azureDated b
 	if !isGPTImageModel(req.Model) && !isDallE2Model(req.Model) {
 		setString("style", image.Style)
 	}
-	setString("background", image.Background)
+	bg := strings.ToLower(strings.TrimSpace(image.Background))
+	if bg == "transparent" && (outFmt == "jpeg" || outFmt == "jpg" || outFmt == "gif") {
+		addOpenAIImageLossy(req, operationID, "background", "openai images api only supports background=transparent with png or webp output_format")
+	} else {
+		setString("background", image.Background)
+	}
 	setString("output_format", image.OutputFormat)
 	setString("moderation", image.Moderation)
 	setString("input_fidelity", image.InputFidelity)
+	if !azureDated {
+		setString("complexity", image.Complexity)
+	}
+
+	if isGIF {
+		if image.FrameCount != nil {
+			fc, adjusted := normalizeOpenAIGIFFrameCount(*image.FrameCount)
+			all["frame_count"] = fc
+			if adjusted {
+				addOpenAIImageLossy(req, operationID, "frame_count", "openai gif frame_count clamped to 2..16")
+			}
+		}
+		if image.FrameDurationMs != nil {
+			fd, adjusted := normalizeOpenAIGIFFrameDurationMs(*image.FrameDurationMs)
+			all["frame_duration_ms"] = fd
+			if adjusted {
+				addOpenAIImageLossy(req, operationID, "frame_duration_ms", "openai gif frame_duration_ms clamped to 20..2000 and rounded to 10ms increments")
+			}
+		}
+	} else {
+		if image.FrameCount != nil {
+			addOpenAIImageLossy(req, operationID, "frame_count", "openai images api frame_count applies only when output_format=gif")
+		}
+		if image.FrameDurationMs != nil {
+			addOpenAIImageLossy(req, operationID, "frame_duration_ms", "openai images api frame_duration_ms applies only when output_format=gif")
+		}
+	}
+
+	if isSVG {
+		if m := strings.TrimSpace(image.SVGModel); m != "" {
+			all["svg"] = map[string]any{"model": m}
+		}
+	} else if strings.TrimSpace(image.SVGModel) != "" {
+		addOpenAIImageLossy(req, operationID, "svg", "openai images api svg.model applies only when output_format=svg")
+	}
+
 	if len(image.Extras["safety_identifier"]) > 0 && req.ClientFormat == canonical.FormatOpenAI {
 		var origUser string
 		if len(image.Extras["user"]) > 0 {
@@ -631,12 +806,6 @@ func openAIImageOptions(req *canonical.Request, operationID string, azureDated b
 			responseFormat = "b64_json"
 		}
 		setString("response_format", responseFormat)
-	}
-	if image.OutputCompression != nil {
-		all["output_compression"] = *image.OutputCompression
-	}
-	if image.PartialImages != nil {
-		all["partial_images"] = *image.PartialImages
 	}
 	out := map[string]any{}
 	for _, key := range openAIImageOptionKeys[operationID] {
@@ -765,39 +934,30 @@ func gcd(a, b int64) int64 {
 	return a
 }
 
-func recordOpenAIImageLossy(req *canonical.Request, azureDated bool) {
+func recordOpenAIImageLossy(req *canonical.Request, _ bool) {
 	image := req.Image
 	op := outboundImageOperation(req)
 	jsonEdit := op == operationImageEdit && !imageRefsReadable(image)
-	multipartModerationDropped := !azureDated && strings.TrimSpace(image.Moderation) != "" && op == operationImageEdit && !jsonEdit
 	dropped := map[string]bool{
-		"negative_prompt":   image.NegativePrompt != "",
-		"seed":              image.Seed != nil,
-		"watermark":         image.Watermark != nil,
-		"prompt_extend":     image.PromptExtend != nil,
-		"mask_mode":         image.MaskMode != "",
-		"edit_mode":         image.EditMode != "",
-		"person_generation": image.PersonGeneration != "",
-		"style":             strings.TrimSpace(image.Style) != "" && (op != operationImageGenerate || isGPTImageModel(req.Model) || isDallE2Model(req.Model)),
-		"moderation":        multipartModerationDropped,
-		"response_format":   strings.EqualFold(strings.TrimSpace(image.ResponseFormat), "url") && (isGPTImageModel(req.Model) || jsonEdit),
+		"negative_prompt":        image.NegativePrompt != "",
+		"seed":                   image.Seed != nil,
+		"watermark":              image.Watermark != nil,
+		"prompt_extend":          image.PromptExtend != nil,
+		"mask_mode":              image.MaskMode != "",
+		"edit_mode":              image.EditMode != "",
+		"person_generation":      image.PersonGeneration != "",
+		"task":                   image.Task != "",
+		"layer_decomposition":    image.LayerDecomposition != nil,
+		"layer_max_images":       image.LayerMaxImages != nil,
+		"layer_text_recognition": image.LayerTextRecognition != nil,
+		"style":                  strings.TrimSpace(image.Style) != "" && (op != operationImageGenerate || isGPTImageModel(req.Model) || isDallE2Model(req.Model)),
+		"response_format":        strings.EqualFold(strings.TrimSpace(image.ResponseFormat), "url") && (isGPTImageModel(req.Model) || jsonEdit),
 	}
-	for _, name := range []string{"negative_prompt", "seed", "watermark", "prompt_extend", "mask_mode", "edit_mode", "person_generation", "style", "moderation", "response_format"} {
+	for _, name := range []string{"negative_prompt", "seed", "watermark", "prompt_extend", "mask_mode", "edit_mode", "person_generation", "task", "layer_decomposition", "layer_max_images", "layer_text_recognition", "style", "response_format"} {
 		if !dropped[name] {
 			continue
 		}
-		req.AddFieldAudit(canonical.FieldAuditEntry{
-			Direction:     "request",
-			SDKType:       "openai",
-			RequestFormat: "OpenAI Compatible",
-			EndpointType:  "image",
-			Operation:     op,
-			WireLocation:  "json_body",
-			WirePath:      "$.image." + name,
-			WireName:      name,
-			Kind:          "lossy",
-			Reason:        "openai images api target does not support " + name,
-		})
+		addOpenAIImageLossy(req, op, name, "openai images api target does not support "+name)
 	}
 }
 
@@ -816,7 +976,7 @@ func encodeOpenAIImageMultipart(req *canonical.Request, operationID string, writ
 	}
 	options := openAIImageOptions(req, operationID, !writeModel)
 	for _, key := range openAIImageOptionKeys[operationID] {
-		if key == "moderation" || (!writeModel && (key == "stream" || key == "partial_images")) {
+		if !writeModel && (key == "moderation" || key == "stream" || key == "partial_images" || key == "complexity") {
 			continue
 		}
 		value, ok := options[key]
@@ -865,7 +1025,11 @@ func writeMultipartImage(writer *multipart.Writer, fieldName, baseName string, r
 	}
 	mediaType := ref.MIMEType
 	if mediaType == "" {
-		mediaType = http.DetectContentType(data)
+		if svgutil.IsSVG(data) {
+			mediaType = "image/svg+xml"
+		} else {
+			mediaType = http.DetectContentType(data)
+		}
 	}
 	filename := ref.Filename
 	if filename == "" {
@@ -890,6 +1054,8 @@ func extensionForMediaType(mediaType string) string {
 		return ".webp"
 	case "gif":
 		return ".gif"
+	case "svg":
+		return ".svg"
 	}
 	return ".png"
 }
@@ -1041,7 +1207,7 @@ func validOpenAIResponseQuality(q string) string {
 
 func validOpenAIResponseBackground(bg string) string {
 	switch strings.ToLower(strings.TrimSpace(bg)) {
-	case "transparent", "opaque":
+	case "transparent", "opaque", "auto":
 		return strings.ToLower(strings.TrimSpace(bg))
 	}
 	return ""

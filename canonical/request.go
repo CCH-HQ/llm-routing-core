@@ -254,6 +254,15 @@ type ImageRequest struct {
 	Watermark        *bool
 	PromptExtend     *bool
 
+	Task                 string
+	Complexity           string
+	FrameCount           *int
+	FrameDurationMs      *int
+	SVGModel             string
+	LayerDecomposition   *bool
+	LayerMaxImages       *int
+	LayerTextRecognition *bool
+
 	Extras Extras
 }
 
@@ -391,6 +400,11 @@ type ImageContent struct {
 	OutputFormat  string
 	Action        string
 	ExpiresAt     *time.Time
+
+	ZIndex          *int            `json:",omitempty"`
+	LayerRole       string          `json:",omitempty"`
+	BoundingBox     json.RawMessage `json:",omitempty"`
+	TextRecognition json.RawMessage `json:",omitempty"`
 }
 
 type ReasoningContent struct {

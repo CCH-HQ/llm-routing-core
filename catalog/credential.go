@@ -67,6 +67,12 @@ func ApplyCredential(headers http.Header, cred catgen.Credential, key string, no
 	if err != nil {
 		return err
 	}
+	switch strings.ToLower(strings.TrimSpace(cred.HeaderName)) {
+	case "authorization":
+		headers.Del("x-api-key")
+	case "x-api-key":
+		headers.Del("Authorization")
+	}
 	headers.Set(cred.HeaderName, value)
 	return nil
 }

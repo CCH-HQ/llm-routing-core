@@ -168,21 +168,120 @@ func topSystemMessage(text string, format canonical.ClientFormat) composite.Mess
 	return m
 }
 
+type anthropicSystemToolChange struct {
+	Type         string          `json:"type"`
+	ToolName     *string         `json:"toolName,omitempty"`
+	Tool         json.RawMessage `json:"tool,omitempty"`
+	CacheControl json.RawMessage `json:"cacheControl,omitempty"`
+	BeforeText   bool            `json:"beforeText,omitempty"`
+}
+
+func isPlainToolReference(ref gjson.Result) bool {
+	if !ref.IsObject() || ref.Get("type").String() != "tool_reference" || ref.Get("name").Type != gjson.String {
+		return false
+	}
+	keys := 0
+	ref.ForEach(func(_, _ gjson.Result) bool {
+		keys++
+		return keys <= 2
+	})
+	return keys == 2
+}
+
 func listSystemMessages(m canonical.Message, index int, targetCodec string) []composite.Message {
 	carrier := ext.SystemBlockCarrierMessageSystem
 	if m.Role == canonical.RoleDeveloper {
 		carrier = ext.SystemBlockCarrierMessageDeveloper
 	}
 	out := make([]composite.Message, 0, len(m.Content))
+	var leadingChanges []anthropicSystemToolChange
+	var perTextChanges [][]anthropicSystemToolChange
+	clearAt := ""
+	effort := ""
 	for _, b := range m.Content {
-		if b.Type != canonical.ContentTypeText {
-			continue
+		if ca, _ := b.ProviderScopedFields[anthropic.MessageClearAtField].(string); ca != "" && clearAt == "" {
+			clearAt = ca
 		}
-		msg := systemMessage(b.Text, carrier, m.Role)
-		msg.Ext.SystemBlock.SourceIndex = ptr(int64(index))
-		msg.ProviderOptions = withCacheControl(msg.ProviderOptions, b.ProviderScopedFields)
-		msg.ProviderOptions = withOpenAIItemOptions(msg.ProviderOptions, b.ItemID, b.ProviderScopedFields, targetCodec)
-		out = append(out, msg)
+		if ef, _ := b.ProviderScopedFields[anthropic.MessageOutputEffortField].(string); ef != "" {
+			effort = ef
+		}
+		switch b.Type {
+		case canonical.ContentTypeText:
+			msg := systemMessage(b.Text, carrier, m.Role)
+			msg.Ext.SystemBlock.SourceIndex = ptr(int64(index))
+			msg.ProviderOptions = withCacheControl(msg.ProviderOptions, b.ProviderScopedFields)
+			msg.ProviderOptions = withOpenAIItemOptions(msg.ProviderOptions, b.ItemID, b.ProviderScopedFields, targetCodec)
+			out = append(out, msg)
+			perTextChanges = append(perTextChanges, nil)
+		case canonical.ContentTypeToolAddition, canonical.ContentTypeToolRemoval:
+			raw, _ := b.ProviderScopedFields[anthropic.BlockToolChangeField].(string)
+			if raw == "" {
+				continue
+			}
+			parsed := gjson.Parse(raw)
+			if !parsed.IsObject() {
+				continue
+			}
+			var cc json.RawMessage
+			if ccRaw, _ := b.ProviderScopedFields[anthropic.BlockCacheControlField].(string); ccRaw != "" {
+				cc = json.RawMessage(ccRaw)
+			}
+			var tc anthropicSystemToolChange
+			if isPlainToolReference(parsed) {
+				tc = anthropicSystemToolChange{
+					Type:         string(b.Type),
+					ToolName:     ptr(parsed.Get("name").Str),
+					CacheControl: cc,
+					BeforeText:   len(out) == 0,
+				}
+			} else {
+				tc = anthropicSystemToolChange{
+					Type:         string(b.Type),
+					Tool:         json.RawMessage(raw),
+					CacheControl: cc,
+					BeforeText:   len(out) == 0,
+				}
+			}
+			if len(out) == 0 {
+				leadingChanges = append(leadingChanges, tc)
+			} else {
+				perTextChanges[len(out)-1] = append(perTextChanges[len(out)-1], tc)
+			}
+		}
+	}
+	hasChanges := len(leadingChanges) > 0
+	for _, cs := range perTextChanges {
+		if len(cs) > 0 {
+			hasChanges = true
+			break
+		}
+	}
+	if targetCodec == "anthropic_messages" && (hasChanges || clearAt != "" || effort != "") {
+		if len(out) == 0 {
+			for i := range leadingChanges {
+				leadingChanges[i].BeforeText = false
+			}
+			msg := systemMessage("", carrier, m.Role)
+			msg.Ext.SystemBlock.SourceIndex = ptr(int64(index))
+			out = append(out, msg)
+			perTextChanges = [][]anthropicSystemToolChange{leadingChanges}
+		} else if len(leadingChanges) > 0 {
+			perTextChanges[0] = append(leadingChanges, perTextChanges[0]...)
+		}
+		for i := range out {
+			if len(perTextChanges[i]) > 0 {
+				out[i].ProviderOptions = mergeOptions(out[i].ProviderOptions, "anthropic", map[string]any{"toolChanges": perTextChanges[i]})
+			}
+		}
+		last := &out[len(out)-1]
+		if effort != "" {
+			last.ProviderOptions = mergeOptions(last.ProviderOptions, "anthropic", map[string]any{"effort": effort})
+		}
+		if clearAt != "" {
+			for i := range out {
+				out[i].ProviderOptions = mergeOptions(out[i].ProviderOptions, "anthropic", map[string]any{"clearAt": clearAt})
+			}
+		}
 	}
 	return out
 }

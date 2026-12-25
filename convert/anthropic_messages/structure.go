@@ -69,6 +69,7 @@ type messageOutputConfig struct {
 const (
 	betaMidConversationSystem      = "mid-conversation-system-2026-04-07"
 	betaMidConversationToolChanges = "mid-conversation-tool-changes-2026-07-01"
+	betaInlineTools                = "inline-tools-2026-09-15"
 	betaMidConversationClearAt     = "mid-conversation-system-clear-at-2026-08-21"
 	betaMidConversationOutput      = "mid-conversation-output-config-2026-07-01"
 )
@@ -80,15 +81,19 @@ type systemMessageOptions struct {
 }
 
 type systemToolChange struct {
-	Type     string  `json:"type"`
-	ToolName *string `json:"toolName"`
+	Type         string          `json:"type"`
+	ToolName     *string         `json:"toolName,omitempty"`
+	Tool         json.RawMessage `json:"tool,omitempty"`
+	CacheControl json.RawMessage `json:"cacheControl,omitempty"`
+	BeforeText   bool            `json:"beforeText,omitempty"`
 }
 
 type systemEntry struct {
-	content     []block
-	clearAt     string
-	effort      string
-	toolChanges int
+	content        []block
+	clearAt        string
+	effort         string
+	toolChanges    int
+	inlineToolDefs bool
 }
 
 func convertSystemMessage(m composite.Message) (systemEntry, error) {
@@ -100,10 +105,11 @@ func convertSystemMessage(m composite.Message) (systemEntry, error) {
 	}
 	var e systemEntry
 	if opts.ClearAt != nil {
-		if *opts.ClearAt != "next_user_message" {
+		ca := strings.TrimSpace(*opts.ClearAt)
+		if ca == "" {
 			return systemEntry{}, fmt.Errorf("system message providerOptions.anthropic.clearAt: unsupported value %q", *opts.ClearAt)
 		}
-		e.clearAt = *opts.ClearAt
+		e.clearAt = ca
 	}
 	if opts.Effort != nil {
 		switch *opts.Effort {
@@ -114,21 +120,49 @@ func convertSystemMessage(m composite.Message) (systemEntry, error) {
 		}
 	}
 	e.content = []block{}
+	appendChange := func(i int, c systemToolChange) error {
+		if c.Type != "tool_addition" && c.Type != "tool_removal" {
+			return fmt.Errorf("system message providerOptions.anthropic.toolChanges[%d].type: unsupported value %q", i, c.Type)
+		}
+		var ref json.RawMessage
+		switch {
+		case len(c.Tool) > 0:
+			parsed := gjson.ParseBytes(c.Tool)
+			if !parsed.IsObject() {
+				return fmt.Errorf("system message providerOptions.anthropic.toolChanges[%d].tool must be a JSON object", i)
+			}
+			ref = c.Tool
+			if parsed.Get("type").String() == "tool_definition" {
+				e.inlineToolDefs = true
+			}
+		case c.ToolName != nil:
+			var err error
+			ref, err = structure.MarshalRaw(map[string]string{"type": "tool_reference", "name": *c.ToolName})
+			if err != nil {
+				return err
+			}
+		default:
+			return fmt.Errorf("system message providerOptions.anthropic.toolChanges[%d].toolName is required", i)
+		}
+		e.content = append(e.content, block{Type: c.Type, Tool: ref, CacheControl: c.CacheControl})
+		return nil
+	}
+	for i, c := range opts.ToolChanges {
+		if c.BeforeText {
+			if err := appendChange(i, c); err != nil {
+				return systemEntry{}, err
+			}
+		}
+	}
 	if m.System != "" || (len(opts.ToolChanges) == 0 && e.clearAt == "" && e.effort == "") {
 		e.content = append(e.content, block{Type: "text", Text: structure.Ptr(m.System), CacheControl: cacheControl(m.ProviderOptions)})
 	}
 	for i, c := range opts.ToolChanges {
-		if c.Type != "tool_addition" && c.Type != "tool_removal" {
-			return systemEntry{}, fmt.Errorf("system message providerOptions.anthropic.toolChanges[%d].type: unsupported value %q", i, c.Type)
+		if !c.BeforeText {
+			if err := appendChange(i, c); err != nil {
+				return systemEntry{}, err
+			}
 		}
-		if c.ToolName == nil {
-			return systemEntry{}, fmt.Errorf("system message providerOptions.anthropic.toolChanges[%d].toolName is required", i)
-		}
-		ref, err := structure.MarshalRaw(map[string]string{"type": "tool_reference", "name": *c.ToolName})
-		if err != nil {
-			return systemEntry{}, err
-		}
-		e.content = append(e.content, block{Type: c.Type, Tool: ref})
 	}
 	e.toolChanges = len(opts.ToolChanges)
 	return e, nil
@@ -172,6 +206,7 @@ type systemGroup struct {
 }
 
 func convertSystemGroup(x *structure.Exchange, msgs []composite.Message, first, systemSet bool) (systemGroup, error) {
+	_ = systemSet
 	entries := make([]systemEntry, 0, len(msgs))
 	toolChanges, inlineOptions := 0, false
 	for _, m := range msgs {
@@ -185,14 +220,13 @@ func convertSystemGroup(x *structure.Exchange, msgs []composite.Message, first, 
 	}
 	var g systemGroup
 	limits := narrowerEndpoints[x.Call.Endpoint]
-	if first || (!systemSet && toolChanges == 0 && !inlineOptions) || (limits != nil && limits.noMidTurnSystem) {
+	if first || (limits != nil && limits.noMidTurnSystem) {
 		if !first && limits != nil && limits.noMidTurnSystem {
 			if toolChanges > 0 || inlineOptions {
 				return systemGroup{}, limits.unsupported(x, "messages", "mid-conversation system message options")
 			}
 			x.AuditTransformed("$.messages", "folded mid-turn system message into top-level system ("+limits.source+")")
 		}
-		g.topLevel = true
 		if toolChanges > 0 {
 			x.Warn(structure.Warning{Type: "other", Message: "tool changes on the initial system message are not supported by Anthropic. " +
 				"Configure the initial tool set via the tools option instead. The tool changes have been ignored."})
@@ -213,16 +247,40 @@ func convertSystemGroup(x *structure.Exchange, msgs []composite.Message, first, 
 				}
 			}
 		}
+		if len(g.system) > 0 || len(g.messages) == 0 {
+			g.topLevel = true
+		}
 		return g, nil
 	}
 	addBeta(x.Wire, betaMidConversationSystem)
-	for _, e := range entries {
-		msg := message{Role: "system", Content: e.content, ClearAt: e.clearAt}
-		if e.effort != "" {
-			msg.OutputConfig = &messageOutputConfig{Effort: e.effort}
+	var prevSource *int64
+	for idx, e := range entries {
+		var src *int64
+		if m := msgs[idx]; m.Ext != nil && m.Ext.SystemBlock != nil {
+			src = m.Ext.SystemBlock.SourceIndex
 		}
-		g.messages = append(g.messages, msg)
-		if e.toolChanges > 0 {
+		if len(g.messages) > 0 && src != nil && prevSource != nil && *src == *prevSource {
+			last := &g.messages[len(g.messages)-1]
+			if existing, ok := last.Content.([]block); ok {
+				last.Content = append(existing, e.content...)
+			}
+			if e.clearAt != "" && last.ClearAt == "" {
+				last.ClearAt = e.clearAt
+			}
+			if e.effort != "" {
+				last.OutputConfig = &messageOutputConfig{Effort: e.effort}
+			}
+		} else {
+			msg := message{Role: "system", Content: e.content, ClearAt: e.clearAt}
+			if e.effort != "" {
+				msg.OutputConfig = &messageOutputConfig{Effort: e.effort}
+			}
+			g.messages = append(g.messages, msg)
+		}
+		prevSource = src
+		if e.inlineToolDefs {
+			addBeta(x.Wire, betaInlineTools)
+		} else if e.toolChanges > 0 {
 			addBeta(x.Wire, betaMidConversationToolChanges)
 		}
 		if e.clearAt != "" {
@@ -310,6 +368,9 @@ func ConvertPrompt(x *structure.Exchange) error {
 			}
 		default:
 			return fmt.Errorf("unsupported role %q", m.Role)
+		}
+		if len(blocks) == 0 {
+			continue
 		}
 		if cc := cacheControl(m.ProviderOptions); cc != nil && len(blocks) > 0 {
 			blocks[len(blocks)-1].CacheControl = cc
@@ -635,7 +696,7 @@ func DecodePrompt(x *structure.Exchange) error {
 		if sys.Type == gjson.String {
 			prompt = append(prompt, composite.Message{Role: v4.LanguageModelMessageRoleSystem, System: sys.Str})
 		} else {
-			msgs, err := decodeSystem(x, gjson.Result{}, sys.Array())
+			msgs, err := decodeSystem(x, gjson.Result{}, sys.Array(), -1)
 			if err != nil {
 				return fmt.Errorf("system: %w", err)
 			}
@@ -682,7 +743,7 @@ func DecodePrompt(x *structure.Exchange) error {
 		}
 		switch role {
 		case "system":
-			msgs, err := decodeSystem(x, m, blocks)
+			msgs, err := decodeSystem(x, m, blocks, i)
 			if err != nil {
 				return fmt.Errorf("messages[%d]: %w", i, err)
 			}
@@ -722,9 +783,22 @@ func warnUncarriedBlock(x *structure.Exchange, role, blockType string) {
 	x.Tolerate(fmt.Sprintf("%s.content[].%s", role, blockType), structure.TolerateDropped)
 }
 
-func decodeSystem(x *structure.Exchange, msg gjson.Result, blocks []gjson.Result) ([]composite.Message, error) {
+func isPlainToolReference(ref gjson.Result) bool {
+	if !ref.IsObject() || ref.Get("type").String() != "tool_reference" || ref.Get("name").Type != gjson.String {
+		return false
+	}
+	keys := 0
+	ref.ForEach(func(_, _ gjson.Result) bool {
+		keys++
+		return keys <= 2
+	})
+	return keys == 2
+}
+
+func decodeSystem(x *structure.Exchange, msg gjson.Result, blocks []gjson.Result, msgIndex int) ([]composite.Message, error) {
 	var out []composite.Message
-	var changes []systemToolChange
+	var leadingChanges []systemToolChange
+	var perTextChanges [][]systemToolChange
 	for _, b := range blocks {
 		switch t := b.Get("type").String(); t {
 		case "text":
@@ -733,38 +807,76 @@ func decodeSystem(x *structure.Exchange, msg gjson.Result, blocks []gjson.Result
 				return nil, err
 			}
 			out = append(out, composite.Message{Role: v4.LanguageModelMessageRoleSystem, System: b.Get("text").String(), ProviderOptions: po})
+			perTextChanges = append(perTextChanges, nil)
 		case "tool_addition", "tool_removal":
-			if ref := b.Get("tool"); ref.Get("type").String() == "tool_reference" {
-				changes = append(changes, systemToolChange{Type: t, ToolName: structure.Ptr(ref.Get("name").String())})
+			ref := b.Get("tool")
+			if !ref.IsObject() {
+				warnUncarriedBlock(x, "system", t)
 				continue
 			}
-			warnUncarriedBlock(x, "system", t)
+			cc := rawOf(b.Get("cache_control"))
+			var tc systemToolChange
+			if isPlainToolReference(ref) {
+				tc = systemToolChange{Type: t, ToolName: structure.Ptr(ref.Get("name").Str), CacheControl: cc, BeforeText: len(out) == 0}
+			} else {
+				tc = systemToolChange{Type: t, Tool: json.RawMessage(ref.Raw), CacheControl: cc, BeforeText: len(out) == 0}
+			}
+			if len(out) == 0 {
+				leadingChanges = append(leadingChanges, tc)
+			} else {
+				perTextChanges[len(out)-1] = append(perTextChanges[len(out)-1], tc)
+			}
 		default:
 			warnUncarriedBlock(x, "system", t)
 		}
 	}
 	clearAt, effort := msg.Get("clear_at"), msg.Get("output_config.effort")
-	if len(changes) == 0 && !clearAt.Exists() && !effort.Exists() {
+	hasClearAt := clearAt.Exists() && clearAt.Type == gjson.String && clearAt.Str != ""
+	hasEffort := effort.Exists() && effort.Type == gjson.String && effort.Str != ""
+	hasChanges := len(leadingChanges) > 0
+	for _, cs := range perTextChanges {
+		if len(cs) > 0 {
+			hasChanges = true
+			break
+		}
+	}
+	if len(out) == 0 && !hasChanges && !hasClearAt && !hasEffort {
 		return out, nil
 	}
 	if len(out) == 0 {
+		for i := range leadingChanges {
+			leadingChanges[i].BeforeText = false
+		}
 		out = append(out, composite.Message{Role: v4.LanguageModelMessageRoleSystem})
+		perTextChanges = [][]systemToolChange{leadingChanges}
+	} else if len(leadingChanges) > 0 {
+		perTextChanges[0] = append(leadingChanges, perTextChanges[0]...)
 	}
 	var err error
+	for i := range out {
+		if len(perTextChanges[i]) > 0 {
+			if out[i].ProviderOptions, err = mergeOption(out[i].ProviderOptions, "toolChanges", perTextChanges[i]); err != nil {
+				return nil, err
+			}
+		}
+		if len(out) > 1 && msgIndex >= 0 {
+			out[i].Ext = &composite.MessageExt{
+				SystemBlock: &ext.SystemBlock{
+					Carrier:     ext.SystemBlockCarrierMessageSystem,
+					SourceIndex: structure.Ptr(int64(msgIndex)),
+				},
+			}
+		}
+	}
 	last := &out[len(out)-1]
-	if len(changes) > 0 {
-		if last.ProviderOptions, err = mergeOption(last.ProviderOptions, "toolChanges", changes); err != nil {
+	if hasEffort {
+		if last.ProviderOptions, err = mergeOption(last.ProviderOptions, "effort", effort.Str); err != nil {
 			return nil, err
 		}
 	}
-	if effort.Exists() {
-		if last.ProviderOptions, err = mergeOption(last.ProviderOptions, "effort", effort.String()); err != nil {
-			return nil, err
-		}
-	}
-	if clearAt.Exists() {
+	if hasClearAt {
 		for i := range out {
-			if out[i].ProviderOptions, err = mergeOption(out[i].ProviderOptions, "clearAt", clearAt.String()); err != nil {
+			if out[i].ProviderOptions, err = mergeOption(out[i].ProviderOptions, "clearAt", clearAt.Str); err != nil {
 				return nil, err
 			}
 		}

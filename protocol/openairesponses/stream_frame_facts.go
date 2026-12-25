@@ -318,7 +318,7 @@ func (s *responsesFrameState) synthesize(item responsesFinalItem) responsesFrame
 	produced := false
 	var out responsesFrameContent
 	switch item.Type {
-	case "message":
+	case "message", "":
 		var text strings.Builder
 		for _, part := range item.Content {
 			text.WriteString(part.Text)

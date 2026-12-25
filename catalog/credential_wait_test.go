@@ -32,6 +32,7 @@ func TestServiceAccountExchangeRegistersWait(t *testing.T) {
 		ts.handle(w, r)
 	}))
 	t.Cleanup(ts.server.Close)
+	t.Cleanup(allowCustomTokenEndpointForTest(ts.server.URL + "/token"))
 
 	key := serviceAccountJSON(t, ts.server.URL+"/token")
 	log := &waitLog{}

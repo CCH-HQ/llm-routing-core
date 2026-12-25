@@ -807,6 +807,7 @@ func (a *Adapter) DecodeResponse(body []byte, _ http.Header) (*canonical.Respons
 		Role:  candidate.Content.Role,
 		Parts: candidate.Content.Parts,
 	})
+	annotateGeminiResponseImageLayers(&message)
 	if err := attachGeminiCitations(&message, candidate.CitationMetadata); err != nil {
 		return nil, err
 	}
@@ -1420,14 +1421,59 @@ func applyGeminiPartImageMetadata(blk *canonical.ContentBlock, meta *geminiImage
 	}
 }
 
+func annotateGeminiResponseImageLayers(msg *canonical.Message) {
+	if msg == nil {
+		return
+	}
+	rasterIdx := make([]int, 0, len(msg.Content))
+	vectorIdx := make([]int, 0, len(msg.Content))
+	for i := range msg.Content {
+		blk := &msg.Content[i]
+		if blk.Type != canonical.ContentTypeImage || blk.Image == nil {
+			continue
+		}
+		baseMIME, _, _ := strings.Cut(blk.Image.MediaType, ";")
+		if strings.EqualFold(strings.TrimSpace(baseMIME), "image/svg+xml") {
+			vectorIdx = append(vectorIdx, i)
+		} else {
+			rasterIdx = append(rasterIdx, i)
+		}
+	}
+	if len(rasterIdx) >= 2 && len(vectorIdx) == 0 {
+		for z, idx := range rasterIdx {
+			zCopy := z
+			img := msg.Content[idx].Image
+			img.ZIndex = &zCopy
+			if z == 0 {
+				img.LayerRole = "background"
+			} else {
+				img.LayerRole = "foreground"
+			}
+		}
+	} else if len(vectorIdx) > 0 && len(rasterIdx) > 0 {
+		for _, idx := range vectorIdx {
+			msg.Content[idx].Image.LayerRole = "vector"
+		}
+		for _, idx := range rasterIdx {
+			msg.Content[idx].Image.LayerRole = "preview"
+		}
+	}
+}
+
 func canonicalBlockFromGeminiMedia(mediaType string, data string, uri string) canonical.ContentBlock {
-	if strings.HasPrefix(mediaType, "image/") {
+	mt := strings.TrimSpace(mediaType)
+	if mt == "" || strings.HasPrefix(strings.ToLower(mt), "text/") {
+		if data != "" && canonical.ImageMediaType("", data) == "image/svg+xml" {
+			mt = "image/svg+xml"
+		}
+	}
+	if strings.HasPrefix(strings.ToLower(mt), "image/") {
 		return canonical.ContentBlock{
 			Type: canonical.ContentTypeImage,
 			Image: &canonical.ImageContent{
 				Data:      data,
 				URL:       uri,
-				MediaType: mediaType,
+				MediaType: mt,
 			},
 		}
 	}

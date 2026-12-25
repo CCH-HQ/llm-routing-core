@@ -311,22 +311,29 @@ func TestCodexDeveloperMessagePreservesInstructionMetadataRoundTrip(t *testing.T
 	adapter := NewAdapter()
 	devBase := `{"type":"message","id":"msg_dev_1","role":"developer","content":[{"type":"input_text","text":"You are Codex."}],"internal_chat_message_metadata_passthrough":{"turn_id":"turn-1","content_item_kinds":["model.base_instructions"]}}`
 	devCtx := `{"type":"message","role":"developer","content":[{"type":"input_text","text":"Workspace AGENTS.md"}],"internal_chat_message_metadata_passthrough":{"turn_id":"turn-1","content_item_kinds":["model.instructions"]}}`
-	plainDev := `{"type":"message","role":"developer","content":[{"type":"input_text","text":"plain hoisted developer note"}]}`
+	plainDev := `{"type":"message","role":"developer","content":[{"type":"input_text","text":"plain developer note"}]}`
+	plainSys := `{"type":"message","role":"system","content":[{"type":"input_text","text":"plain hoisted system note"}]}`
 	userMsg := `{"type":"message","role":"user","content":[{"type":"input_text","text":"fix tests"}]}`
 
-	body := []byte(`{"model":"gpt-5.4","input":[` + devBase + `,` + devCtx + `,` + plainDev + `,` + userMsg + `]}`)
+	body := []byte(`{"model":"gpt-5.4","input":[` + devBase + `,` + devCtx + `,` + plainDev + `,` + plainSys + `,` + userMsg + `]}`)
 	req, err := adapter.DecodeRequest(body, http.Header{})
 	require.NoError(t, err)
+	require.Len(t, req.Messages, 5)
+	assert.Equal(t, canonical.RoleDeveloper, req.Messages[0].Role)
+	assert.Equal(t, canonical.RoleDeveloper, req.Messages[1].Role)
+	assert.Equal(t, canonical.RoleDeveloper, req.Messages[2].Role)
+	assert.Equal(t, canonical.RoleSystem, req.Messages[3].Role)
+	assert.Equal(t, canonical.RoleUser, req.Messages[4].Role)
 
 	encoded, err := adapter.EncodeRequest(req)
 	require.NoError(t, err)
 
-	// Plain developer message without item metadata is still hoisted into top-level instructions.
-	assert.Equal(t, "plain hoisted developer note", gjson.GetBytes(encoded, "instructions").String())
+	// Plain system message without item metadata is still hoisted into top-level instructions.
+	assert.Equal(t, "plain hoisted system note", gjson.GetBytes(encoded, "instructions").String())
 
-	// Developer messages carrying internal_chat_message_metadata_passthrough stay in input[] with role=developer and metadata intact.
+	// Developer messages (with or without item metadata) stay in input[] with role=developer and metadata intact.
 	input := gjson.GetBytes(encoded, "input").Array()
-	require.Len(t, input, 3)
+	require.Len(t, input, 4)
 
 	assert.Equal(t, "developer", input[0].Get("role").String())
 	assert.Equal(t, "msg_dev_1", input[0].Get("id").String())
@@ -338,6 +345,56 @@ func TestCodexDeveloperMessagePreservesInstructionMetadataRoundTrip(t *testing.T
 	assert.Equal(t, "Workspace AGENTS.md", input[1].Get("content.0.text").String())
 	assert.JSONEq(t, `{"turn_id":"turn-1","content_item_kinds":["model.instructions"]}`, input[1].Get("internal_chat_message_metadata_passthrough").Raw)
 
-	assert.Equal(t, "user", input[2].Get("role").String())
-	assert.Equal(t, "fix tests", input[2].Get("content.0.text").String())
+	assert.Equal(t, "developer", input[2].Get("role").String())
+	assert.Equal(t, "plain developer note", input[2].Get("content.0.text").String())
+
+	assert.Equal(t, "user", input[3].Get("role").String())
+	assert.Equal(t, "fix tests", input[3].Get("content.0.text").String())
+}
+
+func TestDecodeInputItemsPreservesDeveloperRoleAndContentFidelity(t *testing.T) {
+	raw := []byte(`[
+		{"type":"message","role":"developer","content":[{"type":"input_text","text":"dev rule 1"},{"type":"text","text":"dev rule 2"}]},
+		{"type":"message","role":"system","content":[{"type":"input_text","text":"sys rule"}]},
+		{"type":"message","role":"user","content":[{"type":"input_image","image_url":"https://example.com/a.png","file_id":"file_123","detail":"high"}]},
+		{"type":"message","role":"assistant","content":[{"type":"refusal","refusal":"cannot comply"}]}
+	]`)
+
+	msgs, err := DecodeInputItems(raw)
+	require.NoError(t, err)
+	require.Len(t, msgs, 4)
+
+	assert.Equal(t, canonical.RoleDeveloper, msgs[0].Role)
+	require.Len(t, msgs[0].Content, 2)
+	assert.Equal(t, "dev rule 1", msgs[0].Content[0].Text)
+	assert.Equal(t, "dev rule 2", msgs[0].Content[1].Text)
+
+	assert.Equal(t, canonical.RoleSystem, msgs[1].Role)
+	require.Len(t, msgs[1].Content, 1)
+	assert.Equal(t, "sys rule", msgs[1].Content[0].Text)
+
+	assert.Equal(t, canonical.RoleUser, msgs[2].Role)
+	require.Len(t, msgs[2].Content, 1)
+	require.NotNil(t, msgs[2].Content[0].Image)
+	assert.Equal(t, "https://example.com/a.png", msgs[2].Content[0].Image.URL)
+	assert.Equal(t, "file_123", msgs[2].Content[0].Image.FileID)
+	assert.Equal(t, "high", msgs[2].Content[0].Image.Detail)
+
+	assert.Equal(t, canonical.RoleAssistant, msgs[3].Role)
+	require.Len(t, msgs[3].Content, 1)
+	assert.Equal(t, "cannot comply", msgs[3].Content[0].Text)
+
+	// Verify EncodeRequest preserves developer role and input_image file_id/detail on round-trip.
+	encoded, err := NewAdapter().EncodeRequest(&canonical.Request{
+		Model:    "gpt-6.1-sol",
+		Messages: msgs,
+	})
+	require.NoError(t, err)
+	assert.Equal(t, "sys rule", gjson.GetBytes(encoded, "instructions").String())
+	encodedInput := gjson.GetBytes(encoded, "input").Array()
+	require.Len(t, encodedInput, 3)
+	assert.Equal(t, "developer", encodedInput[0].Get("role").String())
+	assert.Equal(t, "https://example.com/a.png", encodedInput[1].Get("content.0.image_url").String())
+	assert.Equal(t, "file_123", encodedInput[1].Get("content.0.file_id").String())
+	assert.Equal(t, "high", encodedInput[1].Get("content.0.detail").String())
 }

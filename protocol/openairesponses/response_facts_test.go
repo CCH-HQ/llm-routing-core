@@ -58,6 +58,8 @@ func TestResponseFactsTypeErrorsMatchDecode(t *testing.T) {
 		`{"id":"r","output":[{"type":"message","content":[{"type":"output_text","text":"a","annotations":[5]}]}]}`,
 		`{"id":"r","output":[{"type":"message","content":[{"type":"output_text","text":"a","annotations":[{"start_index":"1"}]}]}]}`,
 		`{"id":"r","output":[{"type":"message","content":[{"type":"output_text","text":"a","annotations":[null,{"type":"url_citation","URL":"https://a.example","start_index":0,"end_index":1}]}]}]}`,
+		`{"id":"r","output":[{"content":[{"type":"output_text","text":"![image](data:image/jpeg;base64,/9j/4AAQ)","annotations":[]}]}]}`,
+		`{"id":"r","output":[{"content":[{"type":"output_text","text":"a","annotations":[5]}]}]}`,
 		`{"id":"r","output":[{"type":"message","content":[{"type":"refusal","annotations":[5]}]}]}`,
 		`{"id":"r","output":[{"type":"reasoning","content":[{"type":"output_text","annotations":[5]}]}]}`,
 		`{"id":"r","output":[{"type":"custom_tool_call","call_id":"c","name":"apply_patch","input":"patch"}],"status":"completed"}`,

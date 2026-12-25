@@ -15,6 +15,7 @@ import (
 	azurecontentsafety "github.com/CCH-HQ/llm-routing-core/convert/azure_content_safety"
 	azureinferenceembedding "github.com/CCH-HQ/llm-routing-core/convert/azure_inference_embedding"
 	bedrockconverse "github.com/CCH-HQ/llm-routing-core/convert/bedrock_converse"
+	bedrockcounttokens "github.com/CCH-HQ/llm-routing-core/convert/bedrock_count_tokens"
 	cloudflareclef "github.com/CCH-HQ/llm-routing-core/convert/cloudflare_clef"
 	coherechat "github.com/CCH-HQ/llm-routing-core/convert/cohere_chat"
 	cohereembedding "github.com/CCH-HQ/llm-routing-core/convert/cohere_embedding"
@@ -72,6 +73,7 @@ import (
 	openaiimage "github.com/CCH-HQ/llm-routing-core/convert/openai_image"
 	openaimoderation "github.com/CCH-HQ/llm-routing-core/convert/openai_moderation"
 	openairesponses "github.com/CCH-HQ/llm-routing-core/convert/openai_responses"
+	openairesponsescounttokens "github.com/CCH-HQ/llm-routing-core/convert/openai_responses_count_tokens"
 	openaispeech "github.com/CCH-HQ/llm-routing-core/convert/openai_speech"
 	openaitranscription "github.com/CCH-HQ/llm-routing-core/convert/openai_transcription"
 	openaivideo "github.com/CCH-HQ/llm-routing-core/convert/openai_video"
@@ -120,6 +122,7 @@ func Registry() *structure.Registry {
 		azurecontentsafety.Register,
 		azureinferenceembedding.Register,
 		bedrockconverse.Register,
+		bedrockcounttokens.Register,
 		cloudflareclef.Register,
 		coherechat.Register,
 		mistralchat.Register,
@@ -177,6 +180,7 @@ func Registry() *structure.Registry {
 		openaiimage.Register,
 		openaimoderation.Register,
 		openairesponses.Register,
+		openairesponsescounttokens.Register,
 		openaispeech.Register,
 		pollyspeech.Register,
 		qianfanrerank.Register,

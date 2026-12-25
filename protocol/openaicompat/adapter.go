@@ -1878,12 +1878,28 @@ func reasoningBlockText(block canonical.ContentBlock) string {
 	return block.Text
 }
 
+func isDeepSeekV4OrNewerModel(model string) bool {
+	m := strings.ToLower(strings.TrimSpace(model))
+	idx := strings.Index(m, "deepseek-v")
+	if idx < 0 {
+		return false
+	}
+	rest := m[idx+len("deepseek-v"):]
+	if len(rest) == 0 || rest[0] < '0' || rest[0] > '9' {
+		return false
+	}
+	n := 0
+	for i := 0; i < len(rest) && rest[i] >= '0' && rest[i] <= '9'; i++ {
+		n = n*10 + int(rest[i]-'0')
+	}
+	return n >= 4
+}
+
 func openAICompatibleRequiresAssistantReasoningContent(req *canonical.Request) bool {
 	if req == nil || !openAICompatibleReasoningRequested(req.Reasoning) {
 		return false
 	}
-	model := strings.ToLower(strings.TrimSpace(req.Model))
-	return strings.Contains(model, "deepseek-v4")
+	return isDeepSeekV4OrNewerModel(req.Model)
 }
 
 func isDeepSeekReasonerModel(model string) bool {

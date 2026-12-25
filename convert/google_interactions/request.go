@@ -337,6 +337,15 @@ func ConvertResponseFormat(x *structure.Exchange) error {
 				entry[kv[1]] = json.RawMessage(v.Raw)
 			}
 		}
+		if typ == "image" && strings.EqualFold(strings.TrimSpace(e.Get("background").String()), "transparent") {
+			switch strings.ToLower(strings.TrimSpace(e.Get("mimeType").String())) {
+			case "image/jpeg", "image/jpg":
+				entry["mime_type"] = "image/png"
+				x.AuditLossy("response_format.mime_type", "google interactions background=transparent requires image/png; coerced image/jpeg to image/png")
+			case "":
+				entry["mime_type"] = "image/png"
+			}
+		}
 		hasImage = hasImage || typ == "image"
 		hasAudio = hasAudio || typ == "audio"
 		entries = append(entries, entry)

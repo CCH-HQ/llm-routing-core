@@ -29,17 +29,18 @@ type poolCells struct {
 
 // Build handles build.
 func Build(in EstimateInput) Snapshot {
-	pools := groupCells(in.Cells)
+	pools, keyCount, uaCount, outputCount := groupCells(in.Cells)
 	timing := timingFor(in.Basis)
+	byOperation := poolsByOperation(pools)
 	snap := Snapshot{
 		OrganizationID: in.OrganizationID,
 		TimingBasis:    in.Basis,
-		Hypers:         make(map[string]Hyper),
-		Scales:         make(map[string]Scales),
+		Hypers:         make(map[string]Hyper, len(byOperation)),
+		Scales:         make(map[string]Scales, len(byOperation)),
 		Pools:          make(map[string]PoolEstimate, len(pools)),
-		Keys:           make(map[string]Estimate),
-		UACells:        make(map[string]Estimate),
-		OutputTokens:   make(map[string]float64),
+		Keys:           make(map[string]Estimate, keyCount),
+		UACells:        make(map[string]Estimate, uaCount),
+		OutputTokens:   make(map[string]float64, outputCount),
 	}
 	sigmaT := make(map[Subject]float64, len(pools))
 	sigmaR := make(map[Subject]float64, len(pools))
@@ -47,7 +48,6 @@ func Build(in EstimateInput) Snapshot {
 		sigmaT[subject] = withinVariance(pc.keys, timing.logFirstSigma2, func(c DecayedCell) (float64, float64, float64) { return c.TTFTN, c.TTFTSum, c.TTFTSq })
 		sigmaR[subject] = withinVariance(pc.keys, timing.logTPSSigma2, func(c DecayedCell) (float64, float64, float64) { return c.TPSN, c.TPSSum, c.TPSSq })
 	}
-	byOperation := poolsByOperation(pools)
 	for op, opPools := range byOperation {
 		snap.Hypers[op] = estimateHyper(opPools, sigmaT, sigmaR, in.Basis)
 	}
@@ -93,8 +93,9 @@ func poolsByOperation(pools map[Subject]*poolCells) map[string]map[Subject]*pool
 	return out
 }
 
-func groupCells(cells map[CellKey]DecayedCell) map[Subject]*poolCells {
+func groupCells(cells map[CellKey]DecayedCell) (map[Subject]*poolCells, int, int, int) {
 	pools := make(map[Subject]*poolCells)
+	var keyCount, uaCount, outputCount int
 	get := func(subject Subject) *poolCells {
 		pc, ok := pools[subject]
 		if !ok {
@@ -109,17 +110,26 @@ func groupCells(cells map[CellKey]DecayedCell) map[Subject]*poolCells {
 		case k.ProviderKeyID == "" && k.UAClass == "":
 			pc.pool = c
 		case k.ProviderKeyID == "":
+			if _, exists := pc.poolU[k.UAClass]; !exists {
+				outputCount++
+			}
 			pc.poolU[k.UAClass] = c
 		case k.UAClass == "":
+			if _, exists := pc.keys[k.ProviderKeyID]; !exists {
+				keyCount++
+			}
 			pc.keys[k.ProviderKeyID] = c
 		default:
 			if pc.ua[k.ProviderKeyID] == nil {
 				pc.ua[k.ProviderKeyID] = map[string]DecayedCell{}
 			}
+			if _, exists := pc.ua[k.ProviderKeyID][k.UAClass]; !exists {
+				uaCount++
+			}
 			pc.ua[k.ProviderKeyID][k.UAClass] = c
 		}
 	}
-	return pools
+	return pools, keyCount, uaCount, outputCount
 }
 
 func withinVariance(keys map[string]DecayedCell, prior float64, moments func(DecayedCell) (n, sum, sq float64)) float64 {
@@ -321,9 +331,10 @@ func estimateScales(pools map[Subject]*poolCells, snap Snapshot, coefficients, l
 	acc := [4]pooledVariance{newPooled(cold[0] * cold[0]), newPooled(cold[1] * cold[1]), newPooled(cold[2] * cold[2]), newPooled(cold[3] * cold[3])}
 	for subject, pc := range pools {
 		pool := snap.Pools[subject.PoolID()]
-		relY, relV := []float64{}, []float64{}
-		timeY, timeV := []float64{}, []float64{}
-		cacheX, moneyX := []float64{}, []float64{}
+		nKeys := len(pc.keys)
+		relY, relV := make([]float64, 0, nKeys), make([]float64, 0, nKeys)
+		timeY, timeV := make([]float64, 0, nKeys), make([]float64, 0, nKeys)
+		cacheX, moneyX := make([]float64, 0, nKeys), make([]float64, 0, nKeys)
 		for key, cell := range pc.keys {
 			if cell.Attempts >= 1 {
 				raw := rawEstimate(cell, pool)

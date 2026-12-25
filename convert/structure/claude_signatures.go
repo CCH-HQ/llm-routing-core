@@ -15,10 +15,27 @@ import (
 // known Claude signer, separately from other models served over Converse.
 const BedrockClaudeSignatureNamespace = "bedrockClaude"
 
-var bedrockClaudeModelID = regexp.MustCompile(`^(?:arn:aws(?:-[a-z]+)?:bedrock:[a-z0-9-]+:[0-9]*:(?:foundation-model|inference-profile)/)?(?:(?:[a-z]{2}|apac|global)\.)?anthropic\.claude-[a-z0-9-]+(?::[0-9]+)?$`)
+var (
+	bedrockClaudeModelID = regexp.MustCompile(
+		`^(?:(?:arn:aws(?:-[a-z]+)*:bedrock:[a-z0-9-]+:[0-9]*:)?(?:foundation-model|inference-profile|application-inference-profile)/)?(?:(?:[a-z]{2}(?:-[a-z]+)?|apac|global)\.)?(?:anthropic\.|[a-z0-9._-]*-)?claude-[a-z0-9._-]+(?::[0-9]+)?$`,
+	)
+	bedrockApplicationInferenceProfile = regexp.MustCompile(
+		`^(?:arn:aws(?:-[a-z]+)*:bedrock:[a-z0-9-]+:[0-9]*:)?application-inference-profile/`,
+	)
+)
 
 func BedrockClaudeModel(model string) bool {
-	return bedrockClaudeModelID.MatchString(model)
+	return bedrockClaudeModelID.MatchString(strings.ToLower(strings.TrimSpace(model)))
+}
+
+// BedrockRejectsUnsignedReasoning reports whether a Bedrock Converse model ID
+// may require signatures on assistant reasoningText blocks and therefore must
+// not receive stripped unsigned plaintext reasoning. Opaque
+// application-inference-profile identifiers hide the underlying foundation model
+// ID (which may be Claude), so they fail safe by omitting unsigned reasoning.
+func BedrockRejectsUnsignedReasoning(model string) bool {
+	m := strings.ToLower(strings.TrimSpace(model))
+	return bedrockClaudeModelID.MatchString(m) || bedrockApplicationInferenceProfile.MatchString(m)
 }
 
 // AnthropicClaudeEndpoint identifies Messages endpoints backed by Claude.

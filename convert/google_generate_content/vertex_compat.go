@@ -410,11 +410,10 @@ func trafficTypeToServiceTier(trafficType string) string {
 }
 
 func FitsEndpoint(endpoint string, rawBody []byte) bool {
-	if !gjson.ValidBytes(rawBody) {
-		return true
-	}
-	normalized := CamelRequestKeys(rawBody)
-	root := gjson.ParseBytes(normalized)
+	return fitsEndpointBytesFast(endpoint, rawBody)
+}
+
+func fitsEndpointGJSON(endpoint string, root gjson.Result) bool {
 	vertex := IsVertexEndpoint(endpoint)
 	if vertex || strings.HasSuffix(endpoint, "~v1") {
 		for _, path := range discoveryOptions {

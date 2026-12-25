@@ -712,8 +712,9 @@ func ApplySampling(x *structure.Exchange) error {
 		v := x.Canonical.Get(p)
 		return v.Exists() && v.Type != gjson.Null
 	}
+	rejectsSampling := (caps.isKnownModel || caps.versionedModern) && caps.rejectsSamplingParameters
 	thinking := thinkingEnabled(x)
-	dropTopP := !thinking && !caps.rejectsSamplingParameters &&
+	dropTopP := !thinking && !rejectsSampling &&
 		(caps.isKnownModel || strings.Contains(x.Call.Model, "claude-")) && present("topP") && present("temperature")
 	for _, p := range []struct{ canonical, wire, feature string }{
 		{"temperature", "temperature", "temperature"},
@@ -724,7 +725,7 @@ func ApplySampling(x *structure.Exchange) error {
 			continue
 		}
 		switch {
-		case caps.rejectsSamplingParameters:
+		case rejectsSampling:
 			x.Warn(structure.Warning{Type: "unsupported", Feature: p.feature, Details: p.feature + " is not supported by " + x.Call.Model + " and will be ignored"})
 			continue
 		case thinking:

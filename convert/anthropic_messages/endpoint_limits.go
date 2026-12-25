@@ -31,7 +31,7 @@ func IsVertexEndpoint(endpoint string) bool {
 	return endpoint == VertexAnthropicMessagesEndpoint || endpoint == VertexAnthropicCountTokensEndpoint
 }
 
-var claudeSnapshotHyphenRe = regexp.MustCompile(`^(claude-(?:3|haiku-4-5|sonnet-4(?:-5)?|opus-4(?:-[15])?))-(\d{8})$`)
+var claudeSnapshotHyphenRe = regexp.MustCompile(`^(claude-[a-z0-9.-]+)-(\d{8})$`)
 
 // NormalizeVertexClaudeModelID handles normalize vertex claude model ID.
 func NormalizeVertexClaudeModelID(model string, countTokens bool) string {
@@ -354,8 +354,15 @@ func FitsEndpoint(endpoint string, body []byte) bool {
 	if l == nil {
 		return true
 	}
+	return fitsEndpointBytesFast(endpoint, l, body)
+}
+
+func fitsEndpointGJSON(endpoint string, doc gjson.Result) bool {
+	l := narrowerEndpoints[endpoint]
+	if l == nil {
+		return true
+	}
 	img := endpointImageInput(endpoint)
-	doc := gjson.ParseBytes(body)
 	if l.vertexEnvelope {
 		if doc.Get("model").Exists() || doc.Get("anthropic_version").String() == "" {
 			return false

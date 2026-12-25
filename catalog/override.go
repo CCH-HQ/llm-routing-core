@@ -191,7 +191,17 @@ func RenderEndpointURL(base string, ep *catgen.Endpoint, overrides PathOverrides
 	override, ok := overrides.For(ep)
 	path := override.Path
 	if stream && ep.Streaming.Mode == catgen.StreamingModePath && ep.Streaming.StreamTemplate != nil {
-		path = override.StreamPath
+		if override.StreamPath != "" {
+			path = override.StreamPath
+		} else if override.Path != "" {
+			if derived, derivedOK := deriveStreamOverridePath(override.Path); derivedOK {
+				path = derived
+			} else {
+				path = ""
+			}
+		} else {
+			path = ""
+		}
 	}
 	if !ok || path == "" {
 		return RenderURL(base, ep, values, stream)
@@ -214,6 +224,43 @@ func RenderEndpointURL(base string, ep *catgen.Endpoint, overrides PathOverrides
 	return joinBase(baseURL, rendered, query), nil
 }
 
+func deriveStreamOverridePath(rawPath string) (string, bool) {
+	pathPart, rawQuery, _ := strings.Cut(rawPath, "?")
+	switch {
+	case strings.HasSuffix(pathPart, ":generateContent"):
+		derivedPath := strings.TrimSuffix(pathPart, ":generateContent") + ":streamGenerateContent"
+		return ensureStreamAltSSE(derivedPath, rawQuery), true
+	case strings.HasSuffix(pathPart, ":rawPredict"):
+		derivedPath := strings.TrimSuffix(pathPart, ":rawPredict") + ":streamRawPredict"
+		if rawQuery != "" {
+			return derivedPath + "?" + rawQuery, true
+		}
+		return derivedPath, true
+	case strings.HasSuffix(pathPart, "/converse"):
+		derivedPath := strings.TrimSuffix(pathPart, "/converse") + "/converse-stream"
+		if rawQuery != "" {
+			return derivedPath + "?" + rawQuery, true
+		}
+		return derivedPath, true
+	default:
+		return "", false
+	}
+}
+
+func ensureStreamAltSSE(pathPart, rawQuery string) string {
+	if rawQuery == "" {
+		return pathPart + "?alt=sse"
+	}
+	q, err := url.ParseQuery(rawQuery)
+	if err != nil {
+		return pathPart + "?" + rawQuery + "&alt=sse"
+	}
+	if q.Has("alt") {
+		return pathPart + "?" + rawQuery
+	}
+	return pathPart + "?" + rawQuery + "&alt=sse"
+}
+
 // JoinBaseURL handles join base URL.
 func JoinBaseURL(base, operationPath string) (string, error) {
 	baseURL, err := url.Parse(strings.TrimSpace(base))
@@ -224,7 +271,7 @@ func JoinBaseURL(base, operationPath string) (string, error) {
 		return "", fmt.Errorf("catalog: base URL %q must include scheme and host", base)
 	}
 	path, query, _ := strings.Cut(strings.TrimSpace(operationPath), "?")
-	return joinBase(baseURL, foldVersion(baseURL, path), query), nil
+	return joinBase(baseURL, foldPathPrefix(baseURL, path), query), nil
 }
 
 // IsAPIVersionSegment reports whether the condition for is API version segment holds.
@@ -232,16 +279,49 @@ func IsAPIVersionSegment(segment string) bool {
 	return apiVersionSegment.MatchString(segment)
 }
 
-func foldVersion(baseURL *url.URL, path string) string {
-	segs := strings.Split(strings.TrimRight(baseURL.EscapedPath(), "/"), "/")
-	if !IsAPIVersionSegment(segs[len(segs)-1]) {
+func splitNonEmptySegments(p string) []string {
+	trimmed := strings.Trim(p, "/")
+	if trimmed == "" {
+		return nil
+	}
+	return strings.Split(trimmed, "/")
+}
+
+func foldPathPrefix(baseURL *url.URL, path string) string {
+	baseSegs := splitNonEmptySegments(baseURL.EscapedPath())
+	if len(baseSegs) == 0 {
 		return path
 	}
-	first, rest, _ := strings.Cut(strings.TrimLeft(path, "/"), "/")
-	if !IsAPIVersionSegment(first) {
+	pathSegs := splitNonEmptySegments(path)
+	if len(pathSegs) == 0 {
 		return path
 	}
-	return "/" + rest
+	// Longest contiguous suffix of baseURL.Path matching a prefix of operationPath.
+	for k := min(len(baseSegs), len(pathSegs)); k >= 1; k-- {
+		matched := true
+		for i := range k {
+			if baseSegs[len(baseSegs)-k+i] != pathSegs[i] {
+				matched = false
+				break
+			}
+		}
+		if matched {
+			rest := pathSegs[k:]
+			if len(rest) == 0 {
+				return ""
+			}
+			return "/" + strings.Join(rest, "/")
+		}
+	}
+	// Fallback: fold differing API version segment (e.g., base=/api/v4 + op=/v1/...).
+	if IsAPIVersionSegment(baseSegs[len(baseSegs)-1]) && IsAPIVersionSegment(pathSegs[0]) {
+		rest := pathSegs[1:]
+		if len(rest) == 0 {
+			return ""
+		}
+		return "/" + strings.Join(rest, "/")
+	}
+	return path
 }
 
 func joinBase(baseURL *url.URL, path, query string) string {

@@ -334,6 +334,14 @@ func encodeXAIImageRequest(ep *catgen.Endpoint, req *canonical.Request) ([]byte,
 		{"prompt_extend", image.PromptExtend != nil},
 		{"mask_mode", strings.TrimSpace(image.MaskMode) != ""},
 		{"edit_mode", strings.TrimSpace(image.EditMode) != ""},
+		{"task", strings.TrimSpace(image.Task) != ""},
+		{"complexity", strings.TrimSpace(image.Complexity) != ""},
+		{"frame_count", image.FrameCount != nil},
+		{"frame_duration_ms", image.FrameDurationMs != nil},
+		{"svg_model", strings.TrimSpace(image.SVGModel) != ""},
+		{"layer_decomposition", image.LayerDecomposition != nil},
+		{"layer_max_images", image.LayerMaxImages != nil},
+		{"layer_text_recognition", image.LayerTextRecognition != nil},
 	} {
 		if d.set {
 			addXAIImageLossy(req, op, d.name, "xai images api does not support "+d.name)

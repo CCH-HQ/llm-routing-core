@@ -69,6 +69,14 @@ var operationContentSamples = map[string]struct{ request, response string }{
 		request:  `{"model":"sample-model","system":"be brief","messages":[{"role":"user","content":[{"type":"text","text":"hello"}]},{"role":"assistant","content":[{"type":"text","text":"hi"}]}],"tools":[{"name":"lookup","description":"Look up item","input_schema":{"type":"object","properties":{"q":{"type":"string"}}}}]}`,
 		response: `{"input_tokens":42}`,
 	},
+	bedrockTokenCountEndpointID: {
+		request:  `{"input":{"converse":{"messages":[{"role":"user","content":[{"text":"hello"}]},{"role":"assistant","content":[{"text":"hi"}]}],"system":[{"text":"be brief"}],"toolConfig":{"tools":[{"toolSpec":{"name":"lookup","description":"Look up item","inputSchema":{"json":{"type":"object","properties":{"q":{"type":"string"}}}}}}]}}}}`,
+		response: `{"inputTokens":42}`,
+	},
+	bedrockTokenCountSigV4EndpointID: {
+		request:  `{"input":{"converse":{"messages":[{"role":"user","content":[{"text":"hello"}]},{"role":"assistant","content":[{"text":"hi"}]}],"system":[{"text":"be brief"}],"toolConfig":{"tools":[{"toolSpec":{"name":"lookup","description":"Look up item","inputSchema":{"json":{"type":"object","properties":{"q":{"type":"string"}}}}}}]}}}}`,
+		response: `{"inputTokens":42}`,
+	},
 	arkTokenCountEndpointID: {
 		request:  `{"model":"sample-model","system":"be brief","messages":[{"role":"user","content":[{"type":"text","text":"hello"}]},{"role":"assistant","content":[{"type":"text","text":"hi"}]}],"tools":[{"name":"lookup","description":"Look up item","input_schema":{"type":"object","properties":{"q":{"type":"string"}}}}]}`,
 		response: `{"input_tokens":42}`,
@@ -81,6 +89,14 @@ var operationContentSamples = map[string]struct{ request, response string }{
 	googleVertexTokenCountEndpointID: {
 		request:  `{"contents":[{"role":"user","parts":[{"text":"hello"}]},{"role":"model","parts":[{"text":"hi"}]}],"systemInstruction":{"role":"user","parts":[{"text":"be brief"}]},"tools":[{"functionDeclarations":[{"name":"lookup","description":"Look up item","parametersJsonSchema":{"type":"object","properties":{"q":{"type":"string"}}}}]}]}`,
 		response: `{"totalTokens":42,"totalBillableCharacters":20}`,
+	},
+	googleVertexExpressTokenCountEndpointID: {
+		request:  `{"contents":[{"role":"user","parts":[{"text":"hello"}]},{"role":"model","parts":[{"text":"hi"}]}],"systemInstruction":{"role":"user","parts":[{"text":"be brief"}]},"tools":[{"functionDeclarations":[{"name":"lookup","description":"Look up item","parametersJsonSchema":{"type":"object","properties":{"q":{"type":"string"}}}}]}]}`,
+		response: `{"totalTokens":42,"totalBillableCharacters":20}`,
+	},
+	azureAnthropicTokenCountEndpointID: {
+		request:  `{"model":"sample-model","system":"be brief","messages":[{"role":"user","content":[{"type":"text","text":"hello"}]},{"role":"assistant","content":[{"type":"text","text":"hi"}]}],"tools":[{"name":"lookup","description":"Look up item","input_schema":{"type":"object","properties":{"q":{"type":"string"}}}}]}`,
+		response: `{"input_tokens":42}`,
 	},
 	googleVertexAnthropicTokenCountEndpointID: {
 		request:  `{"anthropic_version":"vertex-2023-10-16","model":"sample-model","system":"be brief","messages":[{"role":"user","content":[{"type":"text","text":"hello"}]},{"role":"assistant","content":[{"type":"text","text":"hi"}]}],"tools":[{"name":"lookup","description":"Look up item","input_schema":{"type":"object","properties":{"q":{"type":"string"}}}}]}`,

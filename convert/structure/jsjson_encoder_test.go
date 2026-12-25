@@ -9,6 +9,8 @@ import (
 	"math"
 	"reflect"
 	"testing"
+
+	"github.com/tidwall/gjson"
 )
 
 func stdJSMarshal(v any) ([]byte, error) {
@@ -28,9 +30,11 @@ func TestJSMarshalMatchesEncodingJSON(t *testing.T) {
 	values := []any{
 		0.1, 1.0, 0.0, math.Copysign(0, -1), 1e20, 1e21, 1e-6, 1e-7, 123456789012345678.0, 3.14159265358979, -2.5e-10, math.MaxFloat64, math.SmallestNonzeroFloat64,
 		float32(0.1), int64(math.MaxInt64), uint64(math.MaxUint64), -42,
-		"plain", "<a>&b</a>", "line sep x", "tab\tnew\nquote\"back\\", "bad\xffutf8\xc3", "中文😀", "",
+		"plain", "<a>&b</a>", "line\u2028sep\u2029x", "tab\tnew\nquote\"back\\", "bs\bff\f", "bad\xffutf8\xc3", "中文😀", "",
 		map[string]any{"b": 1, "a": []any{"<", 2.5, nil, true}, "c": map[string]int{"z": 1, "y": 2}},
-		Object{{Key: "z", Value: 1}, {Key: "a", Value: "<x>"}, {Key: "m", Value: Object{{Key: "k", Value: 0.5}}}},
+		Object{{Key: "z", Value: 1}, {Key: "a", Value: "<x>"}, {Key: "g", Value: gjson.Parse(`{"k":"a<b"}`)}, {Key: "m", Value: Object{{Key: "k", Value: 0.5}}}},
+		json.RawMessage(nil),
+		json.RawMessage{},
 		json.RawMessage(`{ "spaced" : [1, 2 , {"x":"<y>"}] }`),
 		[]json.RawMessage{json.RawMessage(`{"a": 1}`), json.RawMessage(`"<"`)},
 		struct {
@@ -66,6 +70,26 @@ func TestMarshalRawMatchesEncodingJSON(t *testing.T) {
 	}
 	if out, err := MarshalPrompt("<a>&b</a>\u2028", 0); err != nil || string(out) != "\"<a>&b</a>\u2028\"" {
 		t.Fatalf("MarshalPrompt escaped HTML characters: %s (%v)", out, err)
+	}
+	if out, err := MarshalPrompt(`literal \u2028 and \u2029 plus actual `+"\u2028\u2029", 0); err != nil ||
+		string(out) != `"literal \\u2028 and \\u2029 plus actual `+"\u2028\u2029"+`"` {
+		t.Fatalf("MarshalPrompt mishandled escaped vs literal line separators: %s (%v)", out, err)
+	}
+	for _, extra := range []any{
+		"bs\bff\f",
+		Object{{Key: "x", Value: gjson.Parse(`"a<b"`)}},
+		gjson.Parse(`"a<b"`),
+		json.RawMessage(nil),
+		json.RawMessage{},
+	} {
+		want, werr := json.Marshal(extra)
+		got, gerr := MarshalRaw(extra)
+		if (werr != nil) != (gerr != nil) {
+			t.Fatalf("extra (%#v): MarshalRaw error %v, want %v", extra, gerr, werr)
+		}
+		if !bytes.Equal(got, want) {
+			t.Errorf("extra (%#v): MarshalRaw\n got %s\nwant %s", extra, got, want)
+		}
 	}
 	for i, v := range values {
 		want, werr := json.Marshal(v)

@@ -394,15 +394,18 @@ func fitsEndpointImageURL(doc gjson.Result) bool {
 }
 
 func FitsEndpoint(endpoint string, body []byte) bool {
-	doc := gjson.ParseBytes(body)
+	return fitsEndpointBytesFast(endpoint, body)
+}
+
+func fitsEndpointGJSON(endpoint string, doc gjson.Result) bool {
 	if !fitsCommonChatToolRules(doc) {
 		return false
 	}
 	if endpoint == infiniaiChatEndpoint {
-		return fitsInfiniAIChatEndpoint(body)
+		return fitsInfiniAIChatEndpointGJSON(doc)
 	}
 	if endpoint == qianfanChatEndpoint {
-		return fitsQianfanChatEndpoint(body)
+		return fitsQianfanChatEndpointGJSON(doc)
 	}
 	rejectsImageURL := endpointRejectsImageURL(endpoint)
 	l := narrowerChatEndpoints[endpoint]

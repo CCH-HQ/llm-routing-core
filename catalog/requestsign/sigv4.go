@@ -62,6 +62,7 @@ var sigV4UnsignedHeaders = map[string]struct{}{
 
 var sigV4StaleAuthHeaders = map[string]struct{}{
 	"authorization":        {},
+	"x-api-key":            {},
 	"x-amz-content-sha256": {},
 	"x-amz-date":           {},
 	"x-amz-security-token": {},

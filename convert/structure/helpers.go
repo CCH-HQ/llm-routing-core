@@ -4,10 +4,6 @@
 package structure
 
 import (
-	"github.com/bytedance/sonic"
-	sonicencoder "github.com/bytedance/sonic/encoder"
-	"unicode/utf8"
-
 	"bytes"
 	"crypto/rand"
 	"encoding/json"
@@ -219,18 +215,7 @@ func Deref[T any](p *T) T {
 
 // MarshalRaw handles marshal raw.
 func MarshalRaw(v any) ([]byte, error) {
-	b, err := rawEncoder.Marshal(v)
-	if err != nil {
-		return nil, fmt.Errorf("structure: marshal: %w", err)
-	}
-	return stdIfInvalid(b, v)
-}
-
-func stdIfInvalid(out []byte, v any) ([]byte, error) {
-	if utf8.Valid(out) {
-		return out, nil
-	}
-	b, err := json.Marshal(v)
+	b, err := appendJSValue(nil, v, true)
 	if err != nil {
 		return nil, fmt.Errorf("structure: marshal: %w", err)
 	}
@@ -293,37 +278,21 @@ func RawArray(items []json.RawMessage) []byte {
 
 // MarshalTrusted handles marshal trusted.
 func MarshalTrusted(v any) ([]byte, error) {
-	b, err := trustedEncoder.Marshal(v)
+	b, err := encodeTrustedFallback(v)
 	if err != nil {
 		return nil, fmt.Errorf("structure: marshal: %w", err)
 	}
-	return stdIfInvalid(b, v)
+	return b, nil
 }
 
 // MarshalPrompt handles marshal prompt.
 func MarshalPrompt(v any, size int) ([]byte, error) {
-	buf := make([]byte, 0, size+size/8+4096)
-	if err := sonicencoder.EncodeInto(&buf, v, promptOptions); err != nil {
+	b, err := encodePromptFallback(v, size)
+	if err != nil {
 		return nil, fmt.Errorf("structure: marshal: %w", err)
 	}
-	return stdIfInvalid(buf, v)
+	return b, nil
 }
-
-const promptOptions = sonicencoder.SortMapKeys | sonicencoder.NoValidateJSONMarshaler | sonicencoder.NoEncoderNewline
-
-var trustedEncoder = sonic.Config{
-	EscapeHTML:              true,
-	SortMapKeys:             true,
-	NoValidateJSONMarshaler: true,
-	NoEncoderNewline:        true,
-}.Froze()
-
-var rawEncoder = sonic.Config{
-	EscapeHTML:       true,
-	SortMapKeys:      true,
-	CompactMarshaler: true,
-	NoEncoderNewline: true,
-}.Froze()
 
 // ToolErrorText handles tool error text.
 func ToolErrorText(value json.RawMessage) (string, error) {

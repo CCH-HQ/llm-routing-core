@@ -102,7 +102,9 @@ type responseToolOutput struct {
 type responseContentItem struct {
 	Type     string `json:"type"`
 	Text     string `json:"text,omitempty"`
+	Refusal  string `json:"refusal,omitempty"`
 	ImageURL string `json:"image_url,omitempty"`
+	Detail   string `json:"detail,omitempty"`
 	FileData string `json:"file_data,omitempty"`
 	FileID   string `json:"file_id,omitempty"`
 	Filename string `json:"filename,omitempty"`
@@ -173,7 +175,12 @@ type responseOutputItem struct {
 	Input     toolCallArguments `json:"input,omitempty"`
 	Namespace string            `json:"namespace,omitempty"`
 
-	Action json.RawMessage `json:"action,omitempty"`
+	Action        json.RawMessage `json:"action,omitempty"`
+	OutputFormat  string          `json:"output_format,omitempty"`
+	Background    string          `json:"background,omitempty"`
+	Quality       string          `json:"quality,omitempty"`
+	Size          string          `json:"size,omitempty"`
+	RevisedPrompt string          `json:"revised_prompt,omitempty"`
 }
 
 type responseReasoningSummaryPart struct {
@@ -441,6 +448,9 @@ func (a *Adapter) DecodeRequest(body []byte, _ http.Header) (*canonical.Request,
 }
 
 func (a *Adapter) EncodeRequest(req *canonical.Request) ([]byte, error) {
+	if req != nil && (req.TokenCount != nil || req.Operation == canonical.OperationCountTokens) {
+		return a.encodeCountTokensRequest(req)
+	}
 	raw := responseRequest{
 		Model:        req.Model,
 		Instructions: strings.TrimSpace(req.SystemPrompt),
@@ -579,7 +589,12 @@ func (a *Adapter) EncodeRequest(req *canonical.Request) ([]byte, error) {
 					if err != nil {
 						return nil, err
 					}
-					runContent = append(runContent, responseContentItem{Type: "input_image", ImageURL: imageURL})
+					runContent = append(runContent, responseContentItem{
+						Type:     "input_image",
+						ImageURL: imageURL,
+						FileID:   block.Image.FileID,
+						Detail:   block.Image.Detail,
+					})
 				}
 			case canonical.ContentTypeDocument:
 				if block.Document != nil && canonical.IsAudioMediaType(block.Document.MediaType) {
@@ -769,7 +784,7 @@ func (a *Adapter) EncodeRequest(req *canonical.Request) ([]byte, error) {
 		})
 	}
 	if req.Image != nil && !hasResponsesImageGenerationTool(req.Tools) {
-		tools = append(tools, synthesizeResponsesImageGenerationTool(req.Image))
+		tools = append(tools, synthesizeResponsesImageGenerationTool(req, req.Image))
 	}
 	if req.ToolChoice != nil {
 		switch req.ToolChoice.Type {
@@ -836,11 +851,32 @@ func hasResponsesImageGenerationTool(tools []canonical.Tool) bool {
 	return false
 }
 
-func synthesizeResponsesImageGenerationTool(img *canonical.ImageRequest) map[string]any {
+func addResponsesImageToolLossy(req *canonical.Request, name, reason string) {
+	if req == nil {
+		return
+	}
+	req.AddFieldAudit(canonical.FieldAuditEntry{
+		Direction:     "request",
+		SDKType:       "openai",
+		RequestFormat: "OpenAI Responses",
+		EndpointType:  "responses",
+		WireLocation:  "json_body",
+		WirePath:      "$.tools[type=image_generation]." + name,
+		WireName:      name,
+		Kind:          "lossy",
+		Reason:        reason,
+	})
+}
+
+func synthesizeResponsesImageGenerationTool(req *canonical.Request, img *canonical.ImageRequest) map[string]any {
 	tool := map[string]any{"type": canonical.ImageGenerationToolType}
 	if img == nil {
 		return tool
 	}
+	outFmt := strings.ToLower(strings.TrimSpace(img.OutputFormat))
+	isGIF := outFmt == "gif"
+	isSVG := outFmt == "svg"
+
 	if sz := strings.TrimSpace(img.Size); sz != "" {
 		tool["size"] = sz
 	} else if w, h := canonical.ImageRequestDimensions(img); w > 0 && h > 0 {
@@ -857,13 +893,21 @@ func synthesizeResponsesImageGenerationTool(img *canonical.ImageRequest) map[str
 		tool["quality"] = q
 	}
 	if bg := strings.TrimSpace(img.Background); bg != "" {
-		tool["background"] = bg
+		if strings.EqualFold(bg, "transparent") && (outFmt == "jpeg" || outFmt == "jpg" || outFmt == "gif") {
+			addResponsesImageToolLossy(req, "background", "openai image_generation tool only supports background=transparent with png or webp output_format")
+		} else {
+			tool["background"] = bg
+		}
 	}
 	if of := strings.TrimSpace(img.OutputFormat); of != "" {
 		tool["output_format"] = of
 	}
 	if img.OutputCompression != nil {
-		tool["output_compression"] = *img.OutputCompression
+		if isGIF || isSVG {
+			addResponsesImageToolLossy(req, "output_compression", "openai image_generation tool does not support output_compression with output_format="+outFmt)
+		} else {
+			tool["output_compression"] = *img.OutputCompression
+		}
 	}
 	if mod := strings.TrimSpace(img.Moderation); mod != "" {
 		tool["moderation"] = mod
@@ -871,11 +915,66 @@ func synthesizeResponsesImageGenerationTool(img *canonical.ImageRequest) map[str
 	if inf := strings.TrimSpace(img.InputFidelity); inf != "" {
 		tool["input_fidelity"] = inf
 	}
+	if c := strings.TrimSpace(img.Complexity); c != "" {
+		tool["complexity"] = c
+	}
 	if img.PartialImages != nil {
-		tool["partial_images"] = *img.PartialImages
+		if isGIF || isSVG {
+			addResponsesImageToolLossy(req, "partial_images", "openai image_generation tool does not support partial_images with output_format="+outFmt)
+		} else {
+			tool["partial_images"] = *img.PartialImages
+		}
+	}
+	if isGIF {
+		if img.FrameCount != nil {
+			fc := *img.FrameCount
+			if fc < 2 {
+				fc = 2
+				addResponsesImageToolLossy(req, "frame_count", "openai gif frame_count clamped to 2..16")
+			} else if fc > 16 {
+				fc = 16
+				addResponsesImageToolLossy(req, "frame_count", "openai gif frame_count clamped to 2..16")
+			}
+			tool["frame_count"] = fc
+		}
+		if img.FrameDurationMs != nil {
+			ms := *img.FrameDurationMs
+			clamped := ms
+			if clamped < 20 {
+				clamped = 20
+			} else if clamped > 2000 {
+				clamped = 2000
+			}
+			rounded := ((clamped + 5) / 10) * 10
+			if rounded < 20 {
+				rounded = 20
+			} else if rounded > 2000 {
+				rounded = 2000
+			}
+			if rounded != ms {
+				addResponsesImageToolLossy(req, "frame_duration_ms", "openai gif frame_duration_ms clamped to 20..2000 and rounded to 10ms increments")
+			}
+			tool["frame_duration_ms"] = rounded
+		}
+	} else {
+		if img.FrameCount != nil {
+			addResponsesImageToolLossy(req, "frame_count", "openai image_generation frame_count applies only when output_format=gif")
+		}
+		if img.FrameDurationMs != nil {
+			addResponsesImageToolLossy(req, "frame_duration_ms", "openai image_generation frame_duration_ms applies only when output_format=gif")
+		}
+	}
+	if isSVG {
+		if m := strings.TrimSpace(img.SVGModel); m != "" {
+			tool["svg"] = map[string]any{"model": m}
+		}
+	} else if strings.TrimSpace(img.SVGModel) != "" {
+		addResponsesImageToolLossy(req, "svg", "openai image_generation svg.model applies only when output_format=svg")
 	}
 	if img.Mask != nil {
-		if len(img.Mask.Inline) > 0 {
+		if isGIF {
+			addResponsesImageToolLossy(req, "input_image_mask", "openai image_generation tool does not support input_image_mask with output_format=gif")
+		} else if len(img.Mask.Inline) > 0 {
 			mimeType := strings.TrimSpace(img.Mask.MIMEType)
 			if mimeType == "" {
 				mimeType = "image/png"
@@ -895,6 +994,9 @@ func synthesizeResponsesImageGenerationTool(img *canonical.ImageRequest) map[str
 }
 
 func (a *Adapter) EncodeResponse(resp *canonical.Response) ([]byte, error) {
+	if resp != nil && resp.Resource.OperationID == operationTokenCountCreate {
+		return encodeOpenAIResponsesCountTokensResponse(resp)
+	}
 	raw := responseObject{
 		ID:     resp.ID,
 		Object: "response",
@@ -971,12 +1073,23 @@ func (a *Adapter) EncodeResponse(resp *canonical.Response) ([]byte, error) {
 			case canonical.ContentTypeImage:
 				if block.Image != nil {
 					flushMessage()
-					raw.Output = append(raw.Output, responseOutputItem{
-						ID:     block.ItemID,
-						Type:   "image_generation_call",
-						Status: "completed",
-						Result: stripResponseImageDataURL(firstString(block.Image.Data, block.Image.URL)),
-					})
+					item := responseOutputItem{
+						ID:            block.ItemID,
+						Type:          "image_generation_call",
+						Status:        "completed",
+						Result:        stripResponseImageDataURL(firstString(block.Image.Data, block.Image.URL)),
+						OutputFormat:  firstString(block.Image.OutputFormat, canonical.ImageFormatOf(block.Image.MediaType)),
+						Background:    block.Image.Background,
+						Quality:       block.Image.Quality,
+						Size:          block.Image.Size,
+						RevisedPrompt: block.Image.RevisedPrompt,
+					}
+					if strings.TrimSpace(block.Image.Action) != "" {
+						if encodedAction, err := json.Marshal(strings.TrimSpace(block.Image.Action)); err == nil {
+							item.Action = encodedAction
+						}
+					}
+					raw.Output = append(raw.Output, item)
 				}
 			case canonical.ContentTypeCompaction:
 				item, err := compactionOutputItem(block)
@@ -1077,7 +1190,7 @@ func (a *Adapter) DecodeResponse(body []byte, _ http.Header) (*canonical.Respons
 
 		itemStart := len(message.Content)
 		switch item.Type {
-		case "message":
+		case "message", "":
 			for _, content := range item.Content {
 				if content.Type == "output_text" {
 					citations, err := canonicalCitationsFromResponses(content.Annotations)
@@ -1106,10 +1219,26 @@ func (a *Adapter) DecodeResponse(body []byte, _ http.Header) (*canonical.Respons
 			resp.MarkExtracted("reasoning.item", "$.output[].summary")
 		case "image_generation_call":
 			if strings.TrimSpace(item.Result) != "" {
+				action := ""
+				if len(item.Action) > 0 {
+					var s string
+					if err := sonic.Unmarshal(item.Action, &s); err == nil {
+						action = s
+					}
+				}
 				message.Content = append(message.Content, canonical.ContentBlock{
 					Type:   canonical.ContentTypeImage,
 					ItemID: item.ID,
-					Image:  &canonical.ImageContent{Data: item.Result, MediaType: "image/png"},
+					Image: &canonical.ImageContent{
+						Data:          item.Result,
+						MediaType:     canonical.ImageMediaType(item.OutputFormat, item.Result),
+						OutputFormat:  item.OutputFormat,
+						Background:    item.Background,
+						Quality:       item.Quality,
+						Size:          item.Size,
+						RevisedPrompt: item.RevisedPrompt,
+						Action:        action,
+					},
 				})
 			}
 		case itemTypeCompaction, itemTypeCompactionSummary, itemTypeContextCompaction:
@@ -1298,8 +1427,9 @@ func (a *Adapter) decodeStreamEvent(
 		return responsesBinaryDataURLStreamEvent(evt, responsesDataURL("audio/octet-stream", rawStringValue(probe["delta"])), "$.delta"), nil
 
 	case "response.image_generation_call.partial_image":
-
-		return responsesBinaryDataURLStreamEvent(evt, responsesDataURL("image/png", rawStringValue(probe["partial_image_b64"])), "$.partial_image_b64"), nil
+		b64 := rawStringValue(probe["partial_image_b64"])
+		mt := canonical.ImageMediaType(rawStringValue(probe["output_format"]), b64)
+		return responsesBinaryDataURLStreamEvent(evt, responsesDataURL(mt, b64), "$.partial_image_b64"), nil
 
 	case "response.output_text.done", "response.refusal.done", "response.audio.transcript.done":
 		text := firstContent(
@@ -1571,7 +1701,7 @@ func (d *responsesStreamDecoder) synthesizeItemContent(item responsesFinalItem, 
 	}
 	var out []*canonical.StreamEvent
 	switch item.Type {
-	case "message":
+	case "message", "":
 		var text strings.Builder
 		for _, part := range item.Content {
 			text.WriteString(part.Text)
@@ -2253,17 +2383,31 @@ func decodeStandardInputItem(raw json.RawMessage, probe map[string]json.RawMessa
 	}
 	for _, content := range contentItems {
 		switch content.Type {
-		case "input_text", "output_text":
+		case "input_text", "output_text", "text":
 			msg.Content = append(msg.Content, canonical.ContentBlock{
 				Type:   canonical.ContentTypeText,
 				ItemID: item.ID,
 				Text:   content.Text,
 			})
+		case "refusal":
+			text := content.Refusal
+			if text == "" {
+				text = content.Text
+			}
+			msg.Content = append(msg.Content, canonical.ContentBlock{
+				Type:   canonical.ContentTypeText,
+				ItemID: item.ID,
+				Text:   text,
+			})
 		case "input_image":
 			msg.Content = append(msg.Content, canonical.ContentBlock{
 				Type:   canonical.ContentTypeImage,
 				ItemID: item.ID,
-				Image:  &canonical.ImageContent{URL: content.ImageURL},
+				Image: &canonical.ImageContent{
+					URL:    content.ImageURL,
+					FileID: content.FileID,
+					Detail: content.Detail,
+				},
 			})
 		case "input_file":
 			msg.Content = append(msg.Content, canonical.ContentBlock{
@@ -2360,8 +2504,12 @@ func decodeFunctionCallOutput(callID string, raw json.RawMessage) (*canonical.To
 			parts = append(parts, canonical.ContentBlock{Type: canonical.ContentTypeText, Text: item.Text})
 		case "input_image":
 			parts = append(parts, canonical.ContentBlock{
-				Type:  canonical.ContentTypeImage,
-				Image: &canonical.ImageContent{URL: item.ImageURL},
+				Type: canonical.ContentTypeImage,
+				Image: &canonical.ImageContent{
+					URL:    item.ImageURL,
+					FileID: item.FileID,
+					Detail: item.Detail,
+				},
 			})
 		case "input_file":
 			parts = append(parts, canonical.ContentBlock{
@@ -2373,6 +2521,16 @@ func decodeFunctionCallOutput(callID string, raw json.RawMessage) (*canonical.To
 					MediaType: responsesMediaTypeFromDataURL(item.FileData),
 				},
 			})
+		case "input_audio":
+			if item.InputAudio != nil {
+				parts = append(parts, canonical.ContentBlock{
+					Type: canonical.ContentTypeDocument,
+					Document: &canonical.DocumentContent{
+						Data:      item.InputAudio.Data,
+						MediaType: responsesInputAudioMediaType(item.InputAudio.Format),
+					},
+				})
+			}
 		case "encrypted_content":
 			encrypted = true
 		default:
@@ -2684,10 +2842,23 @@ func encodeFunctionCallOutput(result *canonical.ToolResult) (json.RawMessage, er
 			if err != nil {
 				return nil, err
 			}
-			items = append(items, responseContentItem{Type: "input_image", ImageURL: imageURL})
+			items = append(items, responseContentItem{
+				Type:     "input_image",
+				ImageURL: imageURL,
+				FileID:   part.Image.FileID,
+				Detail:   part.Image.Detail,
+			})
 		case canonical.ContentTypeDocument:
 			if part.Document == nil {
 				return nil, fmt.Errorf("encode function_call_output: document part without document")
+			}
+			if canonical.IsAudioMediaType(part.Document.MediaType) {
+				audio, err := responsesInputAudio(part.Document)
+				if err != nil {
+					return nil, err
+				}
+				items = append(items, audio)
+				continue
 			}
 			items = append(items, responseContentItem{
 				Type:     "input_file",
@@ -2762,7 +2933,9 @@ func decodeRole(role string) canonical.Role {
 	switch role {
 	case "assistant":
 		return canonical.RoleAssistant
-	case "developer", "system":
+	case "developer":
+		return canonical.RoleDeveloper
+	case "system":
 		return canonical.RoleSystem
 	case "tool":
 		return canonical.RoleTool

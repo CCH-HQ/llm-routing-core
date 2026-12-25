@@ -96,6 +96,7 @@ func (d Dialect) ConvertInput(x *structure.Exchange) error {
 	stateless := statelessHistory(x.Call.Endpoint)
 	inlineItems := !store || stateless || x.Call.InlineAssistantItems
 	var input []json.RawMessage
+	var instructions []string
 	for _, m := range prompt {
 		switch m.Role {
 		case v4.LanguageModelMessageRoleSystem:
@@ -120,7 +121,15 @@ func (d Dialect) ConvertInput(x *structure.Exchange) error {
 					}
 				}
 				msg := map[string]any{"role": role, "content": m.System}
-				if d.applyMessageItemOptions(msg, m.ProviderOptions) {
+				itemOptions := d.applyMessageItemOptions(msg, m.ProviderOptions)
+				if explicitMode == "" && !itemOptions && sentAsInstructions(m) {
+					// The client sent this text in the request's top-level instructions field. It goes back there, so
+					// a request the gateway re-encodes (expanded history, a recomposed turn) has the shape of the
+					// client's own request instead of opening its input with one more developer message.
+					instructions = append(instructions, m.System)
+					continue
+				}
+				if itemOptions {
 					msg["type"] = "message"
 					msg["content"] = []map[string]any{{"type": "input_text", "text": m.System}}
 				}
@@ -162,7 +171,7 @@ func (d Dialect) ConvertInput(x *structure.Exchange) error {
 			if stateless && v.Get("type").String() == "item_reference" {
 				return &structure.UnsupportedError{Field: "input", Reason: "this Responses endpoint requires inline history and cannot resolve item references"}
 			}
-			if v.Get("type").String() == "reasoning" && v.Get("encrypted_content").String() == "" {
+			if v.Get("type").String() == "reasoning" && v.Get("encrypted_content").String() == "" && !reasoningItemHasPlaintext(v) {
 				dropped = true
 				continue
 			}
@@ -174,7 +183,35 @@ func (d Dialect) ConvertInput(x *structure.Exchange) error {
 		}
 	}
 
+	if len(instructions) > 0 {
+		if err := x.Wire.Set("instructions", strings.Join(instructions, "\n\n")); err != nil {
+			return err
+		}
+	}
 	return x.Wire.SetRaw("input", structure.RawArray(input))
+}
+
+// sentAsInstructions reports a system message that carries the top-level instructions field of a Responses
+// request (the gateway records where each system text came from; a message built from another format's system
+// prompt, or one that sat in the input list, is not one).
+func sentAsInstructions(m composite.Message) bool {
+	return m.System != "" && m.Ext != nil &&
+		m.Ext.SystemBlock != nil && m.Ext.SystemBlock.Carrier == ext.SystemBlockCarrierOpenaiInstructions &&
+		m.Ext.MessageSource != nil && m.Ext.MessageSource.Placement != nil
+}
+
+func reasoningItemHasPlaintext(item gjson.Result) bool {
+	for _, s := range item.Get("summary").Array() {
+		if strings.TrimSpace(s.Get("text").String()) != "" {
+			return true
+		}
+	}
+	for _, c := range item.Get("content").Array() {
+		if c.Get("type").String() != "encrypted_content" && strings.TrimSpace(c.Get("text").String()) != "" {
+			return true
+		}
+	}
+	return false
 }
 
 func (d Dialect) encodeUserContent(parts []composite.UserPart, audio bool) ([]map[string]any, error) {
@@ -644,14 +681,7 @@ func (d Dialect) DecodeInput(x *structure.Exchange) error {
 			if ec := it.Get("encrypted_content"); ec.Type == gjson.String {
 				po["reasoningEncryptedContent"] = ec.Str
 			}
-			summaries := it.Get("summary").Array()
-			texts := []string{""}
-			if len(summaries) > 0 {
-				texts = texts[:0]
-				for _, s := range summaries {
-					texts = append(texts, s.Get("text").String())
-				}
-			}
+			texts := reasoningTexts(it)
 			opts, err := d.options(po)
 			if err != nil {
 				return err

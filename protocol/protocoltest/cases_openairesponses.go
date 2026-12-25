@@ -140,8 +140,17 @@ func openAIResponsesCases() []ConversionCase {
 		},
 		{
 			Name: p + "/decode_request/developer_message_item_role", Protocol: p, Direction: DirDecodeRequest,
-			Field: "input message item role=developer → RoleSystem", SourceRef: "openairesponses/adapter.go decodeRole(developer/system→system)",
+			Field: "input message item role=developer → RoleDeveloper", SourceRef: "openairesponses/adapter.go decodeRole(developer→developer, system→system)",
 			WireBody: `{"model":"gpt-4o","input":[{"type":"message","role":"developer","content":[{"type":"input_text","text":"dev rules"}]}]}`,
+			CheckRequest: func(t *testing.T, req *canonical.Request) {
+				require.NotEmpty(t, req.Messages)
+				assert.Equal(t, canonical.RoleDeveloper, req.Messages[0].Role)
+			},
+		},
+		{
+			Name: p + "/decode_request/system_message_item_role", Protocol: p, Direction: DirDecodeRequest,
+			Field: "input message item role=system → RoleSystem", SourceRef: "openairesponses/adapter.go decodeRole(system→system)",
+			WireBody: `{"model":"gpt-4o","input":[{"type":"message","role":"system","content":[{"type":"input_text","text":"sys rules"}]}]}`,
 			CheckRequest: func(t *testing.T, req *canonical.Request) {
 				require.NotEmpty(t, req.Messages)
 				assert.Equal(t, canonical.RoleSystem, req.Messages[0].Role)

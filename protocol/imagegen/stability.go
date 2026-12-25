@@ -188,7 +188,8 @@ func (stabilityCodec) encodeRequest(ep *catgen.Endpoint, req *canonical.Request)
 	if image.ResponseFormat == stabilityResponseFormatBinary && req.ClientFormat == canonical.ClientFormat(FormatStability) {
 		accept = "image/*"
 	}
-	fields := map[string]bool{"negative_prompt": !fastUpscale, "seed": !fastUpscale, "style": styleSupported, "output_format": true, "reference_images": ep.Operation != "image.generate" || ep.Variant != "", "mask": ep.Operation == "image.edit"}
+	outFmtSupported := strings.TrimSpace(image.OutputFormat) == "" || stabilityOutputFormat(image.OutputFormat) != ""
+	fields := map[string]bool{"negative_prompt": !fastUpscale, "seed": !fastUpscale, "style": styleSupported, "output_format": outFmtSupported, "reference_images": ep.Operation != "image.generate" || ep.Variant != "", "mask": ep.Operation == "image.edit"}
 	recordLossy(req, FormatStability, fields)
 	return data, http.Header{"Content-Type": {contentType}, "Accept": {accept}}, nil
 }

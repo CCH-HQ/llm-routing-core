@@ -154,4 +154,22 @@ func TestNanoBanana3_InteractionsLayerDecompositionAndSVGLayering(t *testing.T) 
 			t.Fatalf("stream ImageOutputCount = %v, want 1", finishCount)
 		}
 	})
+
+	t.Run("parameterized image/svg+xml; charset=utf-8 is not double-billed", func(t *testing.T) {
+		body := `{
+			"id":"int_svg_param",
+			"model":"gemini-nano-banana-3",
+			"status":"completed",
+			"steps":[{"type":"model_output","content":[
+				{"type":"image","mime_type":"image/svg+xml; charset=utf-8","data":"` + svgB64 + `"},
+				{"type":"image","mime_type":"image/png","data":"` + pngB64 + `"}
+			]}],
+			"usage":{"total_input_tokens":80,"total_output_tokens":2800}
+		}`
+		resp := decodeResponse(t, codecID, body)
+		u, _ := resp.Usage()
+		if u.Ext.ImageOutputCount == nil || *u.Ext.ImageOutputCount != 1 {
+			t.Fatalf("parameterized SVG ImageOutputCount = %v, want 1", u.Ext.ImageOutputCount)
+		}
+	})
 }

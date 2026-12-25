@@ -37,6 +37,7 @@ var (
 	responsesContentItemSpec = jsonfacts.NewSpec(
 		jsonfacts.F{Name: "type", Kind: jsonfacts.KindString},
 		jsonfacts.F{Name: "text", Kind: jsonfacts.KindString},
+		jsonfacts.F{Name: "refusal", Kind: jsonfacts.KindString},
 		jsonfacts.F{Name: "image_url", Kind: jsonfacts.KindString},
 		jsonfacts.F{Name: "file_data", Kind: jsonfacts.KindString},
 		jsonfacts.F{Name: "file_id", Kind: jsonfacts.KindString},
@@ -212,7 +213,7 @@ func responsesInputItemView(item jsondoc.Value) rawview.Message {
 		}
 	default:
 		rawview.ElementsOf(f.Get("content"), func(part jsondoc.Value) bool {
-			if block, ok := responsesContentPartView(part); ok {
+			if block, ok := responsesMessageContentPartView(part); ok {
 				msg.Blocks = append(msg.Blocks, block)
 				return true
 			}
@@ -223,6 +224,26 @@ func responsesInputItemView(item jsondoc.Value) rawview.Message {
 		})
 	}
 	return msg
+}
+
+func responsesMessageContentPartView(part jsondoc.Value) (rawview.Block, bool) {
+	pf := jsonfacts.CollectDoc(part, responsesContentItemSpec)
+	switch rawview.StringOf(pf.Get("type")) {
+	case "input_text", "output_text", "text":
+		return rawview.Block{Type: canonical.ContentTypeText, Text: pf.Text("text")}, true
+	case "refusal":
+		text := pf.Text("refusal")
+		if text.IsEmpty() {
+			text = pf.Text("text")
+		}
+		return rawview.Block{Type: canonical.ContentTypeText, Text: text}, true
+	case "input_image":
+		return rawview.Block{Type: canonical.ContentTypeImage, Image: rawview.MediaFromData("", rawview.StringOf(pf.Get("image_url")), "")}, true
+	case "input_file":
+		data := pf.Text("file_data")
+		return rawview.Block{Type: canonical.ContentTypeDocument, Document: rawview.MediaFromText(rawview.DataURLMediaType(data), "", data)}, true
+	}
+	return rawview.Block{}, false
 }
 
 func responsesContentPartView(part jsondoc.Value) (rawview.Block, bool) {

@@ -55,7 +55,7 @@ func TestOpenAIImagesOptions(t *testing.T) {
 	require.Equal(t, "safe-only", gjson.GetBytes(onlySafetyWire, "safety_identifier").String())
 	require.False(t, gjson.GetBytes(onlySafetyWire, "user").Exists())
 
-	// 2) IMG-117: moderation preserved on JSON /v1/images/edits, omitted & audited lossy on multipart.
+	// 2) IMG-117 / GPT Image 2.6: moderation preserved on both JSON and multipart /v1/images/edits (only azure~dated omits moderation).
 	editAdapter, err := NewAdapter().ForEndpoint("openai.image.edit")
 	require.NoError(t, err)
 	jsonEditReq := &canonical.Request{
@@ -63,7 +63,7 @@ func TestOpenAIImagesOptions(t *testing.T) {
 		OperationID:         operationImageEdit,
 		InboundEndpointType: "image",
 		ClientFormat:        canonical.FormatOpenAI,
-		Model:               "gpt-image-1.5",
+		Model:               "gpt-image-2.6-sunburst",
 		Image: &canonical.ImageRequest{
 			Verb:         canonical.ImageVerbEdit,
 			Prompt:       "edit sky",
@@ -80,7 +80,7 @@ func TestOpenAIImagesOptions(t *testing.T) {
 		OperationID:         operationImageEdit,
 		InboundEndpointType: "image",
 		ClientFormat:        canonical.FormatOpenAI,
-		Model:               "gpt-image-1",
+		Model:               "gpt-image-2.6-sunburst",
 		ProviderScopedFields: map[string]any{
 			"provider.openai.image.multipart": true,
 		},
@@ -93,14 +93,37 @@ func TestOpenAIImagesOptions(t *testing.T) {
 	}
 	mpEditWire, err := editAdapter.EncodeRequest(mpEditReq)
 	require.NoError(t, err)
-	require.NotContains(t, string(mpEditWire), `name="moderation"`)
-	var hasModLossy bool
+	require.Contains(t, string(mpEditWire), `name="moderation"`)
+	require.Contains(t, string(mpEditWire), "\r\n\r\nlow\r\n")
 	for _, f := range mpEditReq.FieldAudit {
+		require.NotEqual(t, "moderation", f.WireName, "unexpected lossy audit for OpenAI multipart moderation")
+	}
+
+	azDatedEditAdapter, err := NewAdapter().ForEndpoint("azure.image.edit~dated")
+	require.NoError(t, err)
+	azDatedEditReq := &canonical.Request{
+		Operation:           canonical.OperationGenerate,
+		OperationID:         operationImageEdit,
+		InboundEndpointType: "image",
+		ClientFormat:        canonical.FormatOpenAI,
+		Model:               "gpt-image-1",
+		Image: &canonical.ImageRequest{
+			Verb:         canonical.ImageVerbEdit,
+			Prompt:       "edit sky",
+			Moderation:   "low",
+			SourceImages: []canonical.MediaRef{{Kind: canonical.MediaKindImage, MIMEType: "image/png", Inline: []byte("\x89PNG\r\n\x1a\n")}},
+		},
+	}
+	azDatedEditWire, err := azDatedEditAdapter.EncodeRequest(azDatedEditReq)
+	require.NoError(t, err)
+	require.NotContains(t, string(azDatedEditWire), `name="moderation"`)
+	var hasModLossy bool
+	for _, f := range azDatedEditReq.FieldAudit {
 		if f.Kind == "lossy" && f.WireName == "moderation" {
 			hasModLossy = true
 		}
 	}
-	require.True(t, hasModLossy, "expected lossy audit for multipart moderation, got %+v", mpEditReq.FieldAudit)
+	require.True(t, hasModLossy, "expected lossy audit for azure~dated multipart moderation, got %+v", azDatedEditReq.FieldAudit)
 
 	// 3) IMG-120: free-form total-pixel floor (655_360) and ceiling (8_294_400).
 	sw, sh := clampOpenAIFreeFormDimensions(512, 512)

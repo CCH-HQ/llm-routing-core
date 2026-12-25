@@ -198,6 +198,10 @@ func keeps(v Value, n int) bool {
 }
 
 func (d *Doc) iterate(v Value, yield func(entry) bool) {
+	if v.end-v.start < tableMinChildBytes {
+		d.each(v, yield)
+		return
+	}
 	t, decided := d.cached(v)
 	switch {
 	case t != nil:
@@ -255,6 +259,7 @@ func (d *Doc) each(v Value, yield func(entry) bool) {
 	if raw[i] == '}' || raw[i] == ']' {
 		return
 	}
+	cursor := -1
 	var keyBuf [64]byte
 	for {
 		var keyStart, keyEnd int32
@@ -272,7 +277,7 @@ func (d *Doc) each(v Value, yield func(entry) bool) {
 			i = skipSpace(raw, end)
 			i = skipSpace(raw, i+1) // ':'
 		}
-		e := d.member(idx, i)
+		e := d.member(idx, i, &cursor)
 		e.keyStart, e.keyEnd = keyStart, keyEnd
 		if !yield(e) {
 			return
@@ -285,20 +290,69 @@ func (d *Doc) each(v Value, yield func(entry) bool) {
 	}
 }
 
-func (d *Doc) member(idx *Index, i int) entry {
+func (x *Index) spanFrom(start int, cursor *int) (end int, escaped, ok bool) {
+	starts := x.starts
+	n := len(starts)
+	if n == 0 {
+		return 0, false, false
+	}
+	target := int32(start) // #nosec G115 -- validated or intentional usage
+	c := *cursor
+	if c < 0 {
+		pos, found := slices.BinarySearch(starts, target)
+		if found {
+			*cursor = pos + 1
+			e := x.ends[pos]
+			return int(e &^ escapedEnd), e&escapedEnd != 0, true
+		}
+		*cursor = pos
+		return 0, false, false
+	}
+	if c >= n {
+		return 0, false, false
+	}
+	s := starts[c]
+	if s > target {
+		return 0, false, false
+	}
+	if s == target {
+		*cursor = c + 1
+		e := x.ends[c]
+		return int(e &^ escapedEnd), e&escapedEnd != 0, true
+	}
+	// Galloping advance from monotonic cursor c.
+	lo := c + 1
+	step := 1
+	for lo+step < n && starts[lo+step] < target {
+		lo += step
+		step <<= 1
+	}
+	hi := min(lo+step+1, n)
+	rel, found := slices.BinarySearch(starts[lo:hi], target)
+	pos := lo + rel
+	if found {
+		*cursor = pos + 1
+		e := x.ends[pos]
+		return int(e &^ escapedEnd), e&escapedEnd != 0, true
+	}
+	*cursor = pos
+	return 0, false, false
+}
+
+func (d *Doc) member(idx *Index, i int, cursor *int) entry {
 	raw := d.raw
 	e := entry{start: int32(i), kind: kindOf(raw[i])} // #nosec G115 -- validated or intentional usage
 	var end int
 	switch e.kind {
 	case Object, Array:
-		spanEnd, _, ok := idx.span(i)
+		spanEnd, _, ok := idx.spanFrom(i, cursor)
 		if !ok {
 			panic(fmt.Sprintf("jsondoc: the container at %d is not in the structural index", i))
 		}
 		end = spanEnd
 	case String:
 		var ok bool
-		if end, e.esc, ok = idx.span(i); !ok {
+		if end, e.esc, ok = idx.spanFrom(i, cursor); !ok {
 			end, e.esc = quotedEnd(raw, i)
 		}
 	case True, Null:
@@ -409,6 +463,10 @@ func (v Value) Get(key string) Value {
 }
 
 func (d *Doc) lookup(v Value, visit func(entry) bool) {
+	if v.end-v.start < tableMinChildBytes {
+		d.each(v, visit)
+		return
+	}
 	t, decided := d.cached(v)
 	switch {
 	case t != nil:

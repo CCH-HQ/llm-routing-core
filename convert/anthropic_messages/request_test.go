@@ -149,7 +149,7 @@ func TestDecodePromptKeepsSystemMessagesInPlaceAndWarnsOnUncarriedBlocks(t *test
 			t.Fatalf("prompt = %v, want %v", got, want)
 		}
 	}
-	midBlock := `{"cacheControl":{"type":"ephemeral"},"toolChanges":[{"type":"tool_removal","toolName":"t"}],"clearAt":"next_user_message"}`
+	midBlock := `{"cacheControl":{"type":"ephemeral"},"toolChanges":[{"type":"tool_addition","tool":{"type":"tool_definition","definition":{"name":"q","input_schema":{"type":"object"}}},"beforeText":true},{"type":"tool_removal","toolName":"t","beforeText":true}],"clearAt":"next_user_message"}`
 	if po := string(req.Language.Prompt[3].ProviderOptions["anthropic"]); !jsonEqual(t, midBlock, po) {
 		t.Fatalf("mid-conversation system providerOptions.anthropic = %s, want %s", po, midBlock)
 	}
@@ -173,7 +173,7 @@ func TestDecodePromptKeepsSystemMessagesInPlaceAndWarnsOnUncarriedBlocks(t *test
 		features = append(features, w.Feature)
 	}
 	wantFeatures := []string{
-		"messages[].content[].future_block", "messages[].content[].tool_addition",
+		"messages[].content[].future_block",
 		"messages[].content[].mcp_tool_listing", "messages[].content[].mcp_tool_listing",
 	}
 	if len(features) != len(wantFeatures) || tolerated != len(wantFeatures) {

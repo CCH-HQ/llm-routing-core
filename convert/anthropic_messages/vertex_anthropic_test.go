@@ -35,17 +35,28 @@ func TestVertexAnthropicPartnerEnvelopeAndLimits(t *testing.T) {
 	}
 
 	t.Run("model_id_normalization", func(t *testing.T) {
-		if got := anthropicmessages.NormalizeVertexClaudeModelID("claude-haiku-4-5-20251001", false); got != "claude-haiku-4-5@20251001" {
-			t.Fatalf("rawPredict model = %q, want claude-haiku-4-5@20251001", got)
+		cases := []struct {
+			in          string
+			countTokens bool
+			want        string
+		}{
+			{"claude-3-5-sonnet-20241022", false, "claude-3-5-sonnet@20241022"},
+			{"claude-3-7-sonnet-20250219", false, "claude-3-7-sonnet@20250219"},
+			{"claude-haiku-4-5-20251001", false, "claude-haiku-4-5@20251001"},
+			{"claude-sonnet-4-6-20260217", false, "claude-sonnet-4-6@20260217"},
+			{"claude-opus-4-7-20260401", false, "claude-opus-4-7@20260401"},
+			{"claude-sonnet-5-20260801", false, "claude-sonnet-5@20260801"},
+			{"claude-opus-5-5-20261201", false, "claude-opus-5-5@20261201"},
+			{"claude-sonnet-4-6", false, "claude-sonnet-4-6"},
+			{"claude-sonnet-5", false, "claude-sonnet-5"},
+			{"claude-sonnet-4-6@default", true, "claude-sonnet-4-6"},
+			{"claude-haiku-4-5@20251001", true, "claude-haiku-4-5-20251001"},
+			{"claude-opus-4-7@20260401", true, "claude-opus-4-7-20260401"},
 		}
-		if got := anthropicmessages.NormalizeVertexClaudeModelID("claude-sonnet-4-6", false); got != "claude-sonnet-4-6" {
-			t.Fatalf("4.6 model = %q, want claude-sonnet-4-6", got)
-		}
-		if got := anthropicmessages.NormalizeVertexClaudeModelID("claude-sonnet-4-6@default", true); got != "claude-sonnet-4-6" {
-			t.Fatalf("count-tokens @default model = %q, want claude-sonnet-4-6", got)
-		}
-		if got := anthropicmessages.NormalizeVertexClaudeModelID("claude-haiku-4-5@20251001", true); got != "claude-haiku-4-5-20251001" {
-			t.Fatalf("count-tokens @20251001 model = %q, want claude-haiku-4-5-20251001", got)
+		for _, tc := range cases {
+			if got := anthropicmessages.NormalizeVertexClaudeModelID(tc.in, tc.countTokens); got != tc.want {
+				t.Fatalf("NormalizeVertexClaudeModelID(%q, %v) = %q, want %q", tc.in, tc.countTokens, got, tc.want)
+			}
 		}
 	})
 

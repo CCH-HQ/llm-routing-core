@@ -7,6 +7,7 @@ package xairesponses
 import (
 	"fmt"
 	"regexp"
+	"strings"
 
 	"github.com/tidwall/gjson"
 
@@ -56,8 +57,15 @@ func ApplyReasoning(x *structure.Exchange) error {
 		}
 	}
 	if effort == "" && level == "" && !modelsWithoutReasoningEffort.MatchString(x.Call.Model) {
-		if effort = x.Canonical.Get("ext.ReasoningConfig.effort").String(); effort != "" {
+		cfg := x.Canonical.Get("ext.ReasoningConfig")
+		if effort = cfg.Get("effort").String(); effort != "" {
 			effort, _ = x.ResolveReasoningEffort("reasoning.effort", effort, nil)
+		} else {
+			thinkingOff := strings.EqualFold(strings.TrimSpace(cfg.Get("mode").String()), "disabled") ||
+				(cfg.Get("enabled").IsBool() && !cfg.Get("enabled").Bool())
+			if thinkingOff && x.Call.HasReasoningEfforts() {
+				effort, _ = x.ResolveReasoningEffort("reasoning.effort", "none", nil)
+			}
 		}
 	}
 	if effort != "" {

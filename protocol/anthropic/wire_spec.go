@@ -42,9 +42,14 @@ var (
 		jsonfacts.F{Name: "url", Kind: jsonfacts.KindString},
 		jsonfacts.F{Name: "file_id", Kind: jsonfacts.KindString},
 	)
+	anthropicOutputConfigSpec = jsonfacts.NewSpec(
+		jsonfacts.F{Name: "effort", Kind: jsonfacts.KindString},
+	)
 	anthropicMessageSpec = jsonfacts.NewSpec(
 		jsonfacts.F{Name: "role", Kind: jsonfacts.KindString},
 		jsonfacts.F{Name: "content", Kind: jsonfacts.KindAny},
+		jsonfacts.F{Name: "clear_at", Kind: jsonfacts.KindAny},
+		jsonfacts.F{Name: "output_config", Kind: jsonfacts.KindAny},
 	)
 )
 

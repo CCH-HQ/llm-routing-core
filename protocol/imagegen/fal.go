@@ -21,6 +21,7 @@ import (
 var falKnownKeys = map[string]bool{
 	"prompt": true, "negative_prompt": true, "image_size": true, "num_images": true, "seed": true, "image_url": true,
 	"image_urls": true, "mask_url": true, "mask_image_url": true, "output_format": true, "aspect_ratio": true, "resolution": true,
+	"background": true, "output_compression": true,
 }
 
 type falCodec struct{}
@@ -77,6 +78,12 @@ func (falCodec) decodeRequest(ep *catgen.Endpoint, body []byte, _ http.Header, r
 		image.OutputFormat = "jpeg"
 	} else {
 		image.OutputFormat = outFmt
+	}
+	if image.Background, err = stringField(doc, "background"); err != nil {
+		return err
+	}
+	if image.OutputCompression, err = intPtr(doc, "output_compression"); err != nil {
+		return err
 	}
 	urls := doc.Get("image_urls").Array()
 	if u := doc.Get("image_url"); u.Type == gjson.String {
@@ -177,9 +184,39 @@ func (falCodec) encodeRequest(_ *catgen.Endpoint, req *canonical.Request) ([]byt
 	if image.NegativePrompt != "" {
 		body["negative_prompt"] = image.NegativePrompt
 	}
+	outputFmtSupported := strings.TrimSpace(image.OutputFormat) == ""
+	resolvedFmt := ""
 	switch format := stabilityOutputFormat(image.OutputFormat); format {
 	case "jpeg", "png", "webp":
 		body["output_format"] = format
+		resolvedFmt = format
+		outputFmtSupported = true
+	}
+	bgSupported := false
+	if bg := strings.ToLower(strings.TrimSpace(image.Background)); bg != "" {
+		if bg == "transparent" && resolvedFmt == "jpeg" {
+			addImageLossy(req, FormatFal, "background", "fal transparent background is incompatible with jpeg output_format; omitted")
+			bgSupported = true
+		} else if bg == "auto" || bg == "opaque" || bg == "transparent" {
+			body["background"] = bg
+			bgSupported = true
+		}
+	}
+	compSupported := false
+	if image.OutputCompression != nil {
+		if resolvedFmt == "png" {
+			addImageLossy(req, FormatFal, "output_compression", "fal output_compression applies only to jpeg or webp; omitted for png")
+			compSupported = true
+		} else {
+			c := *image.OutputCompression
+			if c < 0 || c > 100 {
+				clamped := min(100, max(0, c))
+				addImageLossy(req, FormatFal, "output_compression", fmt.Sprintf("fal output_compression range is [0, 100]; clamped %d to %d", c, clamped))
+				c = clamped
+			}
+			body["output_compression"] = c
+			compSupported = true
+		}
 	}
 	switch {
 	case len(image.SourceImages) == 0:
@@ -216,7 +253,16 @@ func (falCodec) encodeRequest(_ *catgen.Endpoint, req *canonical.Request) ([]byt
 			body[k] = json.RawMessage(v)
 		}
 	}
-	recordLossy(req, FormatFal, map[string]bool{"negative_prompt": true, "seed": true, "n": true, "reference_images": true, "mask": true, "output_format": true})
+	recordLossy(req, FormatFal, map[string]bool{
+		"negative_prompt":    true,
+		"seed":               true,
+		"n":                  true,
+		"reference_images":   true,
+		"mask":               true,
+		"output_format":      outputFmtSupported,
+		"background":         bgSupported,
+		"output_compression": compSupported,
+	})
 	data, err := requestJSON.Marshal(body)
 	return data, http.Header{"Content-Type": {"application/json"}}, err
 }
@@ -226,6 +272,8 @@ type falImage struct {
 	Width       int    `json:"width,omitempty"`
 	Height      int    `json:"height,omitempty"`
 	ContentType string `json:"content_type,omitempty"`
+	ZIndex      *int   `json:"z_index,omitempty"`
+	LayerRole   string `json:"layer_role,omitempty"`
 }
 
 type falResult struct {
@@ -234,6 +282,7 @@ type falResult struct {
 	StatusURL       string     `json:"status_url,omitempty"`
 	CancelURL       string     `json:"cancel_url,omitempty"`
 	Images          []falImage `json:"images,omitempty"`
+	Layers          []falImage `json:"layers,omitempty"`
 	Image           *falImage  `json:"image,omitempty"`
 	Seed            *int64     `json:"seed,omitempty"`
 	HasNSFWConcepts []bool     `json:"has_nsfw_concepts,omitempty"`
@@ -245,6 +294,11 @@ func (falCodec) decodeResponse(ep *catgen.Endpoint, body []byte, _ http.Header) 
 		return nil, fmt.Errorf("fal decode response: %w", err)
 	}
 	items := raw.Images
+	fromLayers := false
+	if len(items) == 0 && len(raw.Layers) > 0 {
+		items = raw.Layers
+		fromLayers = true
+	}
 	if len(items) == 0 && raw.Image != nil && raw.Image.URL != "" {
 		items = []falImage{*raw.Image}
 	}
@@ -265,6 +319,22 @@ func (falCodec) decodeResponse(ep *catgen.Endpoint, body []byte, _ http.Header) 
 		}
 		if item.Width > 0 && item.Height > 0 {
 			img.Width, img.Height = item.Width, item.Height
+		}
+		if item.ZIndex != nil {
+			z := *item.ZIndex
+			img.ZIndex = &z
+		} else if fromLayers {
+			z := i
+			img.ZIndex = &z
+		}
+		if item.LayerRole != "" {
+			img.LayerRole = item.LayerRole
+		} else if img.ZIndex != nil {
+			if *img.ZIndex == 0 {
+				img.LayerRole = "background"
+			} else {
+				img.LayerRole = "foreground"
+			}
 		}
 		images = append(images, img)
 	}
@@ -287,7 +357,19 @@ func (falCodec) encodeResponse(_ *catgen.Endpoint, resp *canonical.Response) ([]
 	}
 	out := falResult{}
 	for _, image := range images {
-		out.Images = append(out.Images, falImage{URL: dashScopeImageValue(image), Width: image.Width, Height: image.Height, ContentType: image.MediaType})
+		var zCopy *int
+		if image.ZIndex != nil {
+			z := *image.ZIndex
+			zCopy = &z
+		}
+		out.Images = append(out.Images, falImage{
+			URL:         dashScopeImageValue(image),
+			Width:       image.Width,
+			Height:      image.Height,
+			ContentType: image.MediaType,
+			ZIndex:      zCopy,
+			LayerRole:   image.LayerRole,
+		})
 		out.HasNSFWConcepts = append(out.HasNSFWConcepts, false)
 	}
 	data, err := sonic.Marshal(out)

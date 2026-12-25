@@ -294,3 +294,49 @@ func TestDiscoveryGenerateStream(t *testing.T) {
 		})
 	}
 }
+
+func TestTransparentBackgroundEnforcesImagePNGAndParameterizedSVGNotDoubleBilled(t *testing.T) {
+	c := geminiCodec(t)
+
+	// background=TRANSPARENT with omitted responseFormat.image.mimeType sets IMAGE_PNG on beta endpoint.
+	inOmitted := []byte(`{"contents":[{"role":"user","parts":[{"text":"sticker"}]}],"generation_config":{"image_config":{"background":"TRANSPARENT"}}}`)
+	req, _, err := c.DecodeRequest(discoveryCall(docrules.GeminiGenerateContent), &structure.Wire{Body: inOmitted})
+	if err != nil {
+		t.Fatal(err)
+	}
+	wire, _, err := c.EncodeRequest(discoveryCall(docrules.GeminiGenerateContent), req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	checkDiscoveryField(t, gjson.ParseBytes(wire.Body), "generationConfig.imageConfig.background", "TRANSPARENT")
+	checkDiscoveryField(t, gjson.ParseBytes(wire.Body), "generationConfig.responseFormat.image.mimeType", "IMAGE_PNG")
+
+	// background=TRANSPARENT with IMAGE_JPEG coerces to IMAGE_PNG with lossy audit.
+	inJPEG := []byte(`{"contents":[{"role":"user","parts":[{"text":"sticker"}]}],"generation_config":{"image_config":{"background":"TRANSPARENT"},"response_format":{"image":{"mime_type":"IMAGE_JPEG"}}}}`)
+	reqJPEG, _, err := c.DecodeRequest(discoveryCall(docrules.GeminiGenerateContent), &structure.Wire{Body: inJPEG})
+	if err != nil {
+		t.Fatal(err)
+	}
+	wireJPEG, auditJPEG, err := c.EncodeRequest(discoveryCall(docrules.GeminiGenerateContent), reqJPEG)
+	if err != nil {
+		t.Fatal(err)
+	}
+	checkDiscoveryField(t, gjson.ParseBytes(wireJPEG.Body), "generationConfig.responseFormat.image.mimeType", "IMAGE_PNG")
+	if len(auditJPEG) == 0 {
+		t.Fatalf("expected lossy audit for IMAGE_JPEG coercion under TRANSPARENT background")
+	}
+
+	// Parameterized image/svg+xml; charset=utf-8 must not be double-billed alongside PNG preview.
+	respBody := []byte(`{"candidates":[{"index":0,"content":{"role":"model","parts":[` +
+		`{"inlineData":{"mimeType":"image/svg+xml; charset=utf-8","data":"PHN2ZyB3aWR0aD0iMTAiIGhlaWdodD0iMTAiLz4="}},` +
+		`{"inlineData":{"mimeType":"image/png","data":"iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+X2dIAAAAASUVORK5CYII="}}` +
+		`]},"finishReason":"STOP"}]}`)
+	resp, _, err := c.DecodeResponse(discoveryCall(docrules.GeminiGenerateContent), &structure.Wire{Body: respBody})
+	if err != nil {
+		t.Fatal(err)
+	}
+	u, _ := resp.Usage()
+	if u.Ext.ImageOutputCount == nil || *u.Ext.ImageOutputCount != 1 {
+		t.Fatalf("parameterized SVG ImageOutputCount = %v, want 1", u.Ext.ImageOutputCount)
+	}
+}

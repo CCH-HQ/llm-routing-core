@@ -3,7 +3,10 @@
 
 package derive
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 func TestClaudeCodeBillingFingerprint(t *testing.T) {
 	cases := []struct {
@@ -45,7 +48,43 @@ func TestFirstUserTextAnthropic(t *testing.T) {
 	if got := FirstUserTextAnthropic([]byte(`{"messages":[{"role":"user","content":"plain"}]}`)); got != "plain" {
 		t.Fatalf("FirstUserTextAnthropic = %q, want %q", got, "plain")
 	}
+	// content appearing before role / is_meta snake_case skipped.
+	if got := FirstUserTextAnthropic([]byte(`{"messages":[{"content":"skip-me","is_meta":true,"role":"user"},{"content":[{"text":"after","type":"text"}],"role":"user"}]}`)); got != "after" {
+		t.Fatalf("FirstUserTextAnthropic reordered = %q, want %q", got, "after")
+	}
+	if got := FirstUserTextAnthropic([]byte(`{"messages":[{"role":"user","content":null}]}`)); got != "" {
+		t.Fatalf("FirstUserTextAnthropic null content = %q, want empty", got)
+	}
 	if got := FirstUserTextAnthropic([]byte(`not json`)); got != "" {
 		t.Fatalf("FirstUserTextAnthropic = %q, want empty", got)
+	}
+}
+
+func BenchmarkClaudeCodeBillingFingerprint(b *testing.B) {
+	longText := strings.Repeat("hello world 你好世界 😀 ", 2000)
+	b.ReportAllocs()
+	for b.Loop() {
+		_ = ClaudeCodeBillingFingerprint(longText, "2.1.270")
+	}
+}
+
+func BenchmarkFirstUserTextAnthropic(b *testing.B) {
+	var sb strings.Builder
+	sb.WriteString(`{"model":"claude-opus-4-6","system":"`)
+	sb.WriteString(strings.Repeat("system instruction ", 500))
+	sb.WriteString(`","messages":[{"role":"user","content":"first user message here"}`)
+	for range 80 {
+		sb.WriteString(`,{"role":"assistant","content":"`)
+		sb.WriteString(strings.Repeat("long assistant reply ", 100))
+		sb.WriteString(`"}`)
+	}
+	sb.WriteString(`]}`)
+	body := []byte(sb.String())
+	b.ReportAllocs()
+	b.SetBytes(int64(len(body)))
+	for b.Loop() {
+		if got := FirstUserTextAnthropic(body); got != "first user message here" {
+			b.Fatalf("got %q", got)
+		}
 	}
 }

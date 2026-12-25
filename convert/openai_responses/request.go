@@ -496,6 +496,13 @@ func (d Dialect) ApplyReasoning(x *structure.Exchange) error {
 	// Persistent reasoning is an OpenAI Responses client's explicit choice; a model-trait guess never drops it. From
 	// other clients an effort like "disabled" is an ordinary unknown effort.
 	persistent := x.Call.ClientCodec == "openai_responses" && canonical.IsPersistentReasoning(effort, d.option(x, "reasoningExperimental"))
+	reasoningMode := d.option(x, "reasoningMode")
+	reasoningContext := d.option(x, "reasoningContext")
+	reasoningGenerateSummary := d.option(x, "reasoningGenerateSummary")
+	explicitResponsesReasoning := x.Call.ClientCodec == "openai_responses" &&
+		((reasoningContext.Exists() && reasoningContext.Type != gjson.Null) ||
+			(reasoningGenerateSummary.Exists() && reasoningGenerateSummary.Type != gjson.Null) ||
+			(reasoningMode.Exists() && reasoningMode.Type != gjson.Null))
 	if !reasoning && len(x.Call.ReasoningEfforts) == 0 && !persistent {
 		if summary.Exists() {
 			x.Warn(structure.Warning{Type: "unsupported", Feature: "reasoningSummary", Details: "reasoningSummary is not supported for non-reasoning models"})
@@ -503,7 +510,30 @@ func (d Dialect) ApplyReasoning(x *structure.Exchange) error {
 		if effort != "" {
 			x.Warn(structure.Warning{Type: "unsupported", Feature: "reasoningEffort", Details: "reasoningEffort is not supported for non-reasoning models"})
 		}
+		if !explicitResponsesReasoning {
+			return nil
+		}
+		out := map[string]any{}
+		if reasoningMode.Exists() && reasoningMode.Type != gjson.Null {
+			out["mode"] = reasoningMode.String()
+		}
+		if reasoningContext.Exists() && reasoningContext.Type != gjson.Null {
+			out["context"] = json.RawMessage(reasoningContext.Raw)
+		}
+		if reasoningGenerateSummary.Exists() && reasoningGenerateSummary.Type != gjson.Null {
+			out["generate_summary"] = json.RawMessage(reasoningGenerateSummary.Raw)
+		}
+		if len(out) > 0 {
+			return x.Wire.Set("reasoning", out)
+		}
 		return nil
+	}
+	if effort == "" {
+		thinkingOff := strings.EqualFold(strings.TrimSpace(cfg.Get("mode").String()), "disabled") ||
+			(cfg.Get("enabled").IsBool() && !cfg.Get("enabled").Bool())
+		if thinkingOff && (reasoning || len(x.Call.ReasoningEfforts) > 0) {
+			effort = "none"
+		}
 	}
 	if effort == "" && !summary.Exists() && cfg.Get("budgetTokens").Exists() {
 		x.Warn(structure.Warning{Type: "unsupported", Feature: "reasoning.budgetTokens", Details: "Responses accepts reasoning.effort only"})
@@ -519,11 +549,14 @@ func (d Dialect) ApplyReasoning(x *structure.Exchange) error {
 	case effort != "" && effort != "none" && !persistent:
 		out["summary"] = "detailed"
 	}
-	if m := d.option(x, "reasoningMode"); m.Exists() {
-		out["mode"] = m.String()
+	if reasoningMode.Exists() && reasoningMode.Type != gjson.Null {
+		out["mode"] = reasoningMode.String()
 	}
-	if c := d.option(x, "reasoningContext"); c.Exists() {
-		out["context"] = json.RawMessage(c.Raw)
+	if reasoningContext.Exists() && reasoningContext.Type != gjson.Null {
+		out["context"] = json.RawMessage(reasoningContext.Raw)
+	}
+	if reasoningGenerateSummary.Exists() && reasoningGenerateSummary.Type != gjson.Null {
+		out["generate_summary"] = json.RawMessage(reasoningGenerateSummary.Raw)
 	}
 	if e := d.option(x, "reasoningExperimental"); e.IsObject() {
 		out["experimental"] = json.RawMessage(e.Raw)
@@ -576,10 +609,21 @@ func (d Dialect) DecodeReasoning(x *structure.Exchange) error {
 			return err
 		}
 	}
-	// reasoning.mode and reasoning.experimental (persistent reasoning: {persistent: {deadline: "24h"}}) only exist on
-	// the Responses API; keep them so a Responses upstream gets them back (ApplyReasoning) and other formats refuse them.
+	// reasoning.mode, reasoning.context, reasoning.generate_summary, and reasoning.experimental
+	// (persistent reasoning: {persistent: {deadline: "24h"}}) only exist on the Responses API;
+	// keep them so a Responses upstream gets them back (ApplyReasoning) and other formats refuse them.
 	if m := r.Get("mode"); m.Type == gjson.String {
 		if err := x.Canonical.Set("providerOptions."+d.Namespace+".reasoningMode", m.Str); err != nil {
+			return err
+		}
+	}
+	if c := r.Get("context"); c.Exists() && c.Type != gjson.Null {
+		if err := x.Canonical.Set("providerOptions."+d.Namespace+".reasoningContext", json.RawMessage(c.Raw)); err != nil {
+			return err
+		}
+	}
+	if gs := r.Get("generate_summary"); gs.Exists() && gs.Type != gjson.Null {
+		if err := x.Canonical.Set("providerOptions."+d.Namespace+".reasoningGenerateSummary", json.RawMessage(gs.Raw)); err != nil {
 			return err
 		}
 	}

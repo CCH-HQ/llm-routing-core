@@ -131,6 +131,14 @@ var Providers = []Provider{
 				ID:     "dated",
 				Reason: "部署路径 API(POST /openai/deployments/{deployment_id}/chat/completions?api-version=…)与 v1 API(POST /openai/v1/chat/completions)同属 conversation.chat_completions.create,路径与查询参数不同,deployment_id 是路径变量,api-version 必填。",
 			},
+			{
+				ID: "anthropic",
+				Credential: &Credential{
+					HeaderName: "x-api-key",
+					Scheme:     CredentialSchemeAPIKey,
+				},
+				Reason: "Microsoft Foundry 托管 Anthropic Claude 的 token 计数接口(POST /anthropic/v1/messages/count_tokens,x-api-key 鉴权并带 anthropic-version: 2023-06-01,https://learn.microsoft.com/en-us/azure/foundry/foundry-models/how-to/use-foundry-models-claude)。",
+			},
 		},
 	},
 	{
@@ -475,6 +483,23 @@ var Providers = []Provider{
 					Scheme:      CredentialSchemeAPIKey,
 				},
 				Reason: "Google Cloud Model Armor(POST /v1/projects/{project}/locations/{location}/templates/{template}:sanitizeUserPrompt,modelarmor.<location>.rep.googleapis.com),单条提示词安全筛查。",
+			},
+			{
+				ID: "vertex_express",
+				Credential: &Credential{
+					HeaderName: "x-goog-api-key",
+					Scheme:     CredentialSchemeAPIKey,
+				},
+				Reason: "Vertex AI Express Mode(项目无关 API Key,POST /v1/publishers/google/models/{model}:generateContent / :streamGenerateContent / :countTokens,x-goog-api-key 鉴权,https://docs.cloud.google.com/gemini/platform/start/express-mode/overview)。",
+			},
+			{
+				ID: "openai",
+				Credential: &Credential{
+					HeaderName:  "Authorization",
+					ValuePrefix: "Bearer ",
+					Scheme:      CredentialSchemeAPIKey,
+				},
+				Reason: "Google AI Studio / Gemini Developer API 的 OpenAI 兼容表面(POST /v1beta/openai/chat/completions、POST /v1beta/openai/embeddings、GET /v1beta/openai/models,Authorization: Bearer 鉴权,https://aistudio.google.com/docs/openai)。",
 			},
 		},
 	},

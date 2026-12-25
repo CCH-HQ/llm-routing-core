@@ -328,9 +328,10 @@ func DecodeTools(x *structure.Exchange) error {
 			if key == "functionDeclarations" {
 				for j, fd := range v.Array() {
 					schema := fd.Get("parametersJsonSchema")
-					if !schema.Exists() {
+					if !schema.Exists() || schema.Type == gjson.Null {
 						schema = fd.Get("parameters")
 					}
+					schema = normalizeOpenAPISchemaTypes(schema)
 					js, dropped := structure.DecodeToolSchema(schema)
 					for _, field := range dropped {
 						x.Tolerate(fmt.Sprintf("tools[%d].functionDeclarations[%d].parameters.%s", i, j, field), structure.TolerateSchemaFieldsDropped)
@@ -481,12 +482,173 @@ func DecodeResponseFormat(x *structure.Exchange) error {
 		return nil
 	}
 	rf := map[string]any{"type": "json"}
-	if s := gc.Get("responseJsonSchema"); s.Exists() {
-		rf["schema"] = json.RawMessage(s.Raw)
-	} else if s := gc.Get("responseSchema"); s.Exists() {
-		rf["schema"] = json.RawMessage(s.Raw)
+	if s := gc.Get("responseJsonSchema"); s.Exists() && s.Type != gjson.Null {
+		rf["schema"] = json.RawMessage(normalizeOpenAPISchemaTypes(s).Raw)
+	} else if s := gc.Get("responseSchema"); s.Exists() && s.Type != gjson.Null {
+		rf["schema"] = json.RawMessage(normalizeOpenAPISchemaTypes(s).Raw)
 	}
 	return x.Canonical.Set("responseFormat", rf)
+}
+
+func openAPITypeToJSONSchema(raw string) (lower string, omit bool, changed bool) {
+	trimmed := strings.TrimSpace(raw)
+	switch strings.ToUpper(trimmed) {
+	case "STRING", "NUMBER", "INTEGER", "BOOLEAN", "ARRAY", "OBJECT", "NULL":
+		lower = strings.ToLower(trimmed)
+		return lower, false, lower != raw
+	case "TYPE_UNSPECIFIED":
+		return "", true, true
+	default:
+		return raw, false, false
+	}
+}
+
+func normalizeOpenAPISchemaTypes(v gjson.Result) gjson.Result {
+	if !v.IsObject() {
+		return v
+	}
+	normalized, changed := normalizeOpenAPISchemaObject(v)
+	if !changed {
+		return v
+	}
+	b, err := structure.MarshalRaw(normalized)
+	if err != nil {
+		return v
+	}
+	return gjson.ParseBytes(b)
+}
+
+func normalizeOpenAPISchemaObject(v gjson.Result) (map[string]any, bool) {
+	out := map[string]any{}
+	changed := false
+	v.ForEach(func(k, val gjson.Result) bool {
+		key := k.String()
+		switch key {
+		case "type":
+			switch {
+			case val.Type == gjson.String:
+				lower, omit, c := openAPITypeToJSONSchema(val.Str)
+				if c {
+					changed = true
+				}
+				if !omit {
+					out[key] = lower
+				}
+			case val.IsArray():
+				arr := val.Array()
+				items := make([]any, 0, len(arr))
+				for _, elem := range arr {
+					if elem.Type == gjson.String {
+						lower, omit, c := openAPITypeToJSONSchema(elem.Str)
+						if c {
+							changed = true
+						}
+						if !omit {
+							items = append(items, lower)
+						}
+						continue
+					}
+					items = append(items, json.RawMessage(elem.Raw))
+				}
+				if len(arr) == 0 || len(items) > 0 {
+					out[key] = items
+				} else {
+					changed = true
+				}
+			default:
+				out[key] = json.RawMessage(val.Raw)
+			}
+		case "enum", "const", "default", "examples", "example":
+			out[key] = json.RawMessage(val.Raw)
+		case "properties", "patternProperties", "$defs", "definitions", "dependentSchemas":
+			if !val.IsObject() {
+				out[key] = json.RawMessage(val.Raw)
+				return true
+			}
+			mapped := map[string]any{}
+			val.ForEach(func(name, sub gjson.Result) bool {
+				if sub.IsObject() {
+					n, c := normalizeOpenAPISchemaObject(sub)
+					if c {
+						changed = true
+					}
+					mapped[name.String()] = n
+				} else {
+					mapped[name.String()] = json.RawMessage(sub.Raw)
+				}
+				return true
+			})
+			out[key] = mapped
+		case "dependencies":
+			if !val.IsObject() {
+				out[key] = json.RawMessage(val.Raw)
+				return true
+			}
+			mapped := map[string]any{}
+			val.ForEach(func(name, sub gjson.Result) bool {
+				if sub.IsObject() {
+					n, c := normalizeOpenAPISchemaObject(sub)
+					if c {
+						changed = true
+					}
+					mapped[name.String()] = n
+				} else {
+					mapped[name.String()] = json.RawMessage(sub.Raw)
+				}
+				return true
+			})
+			out[key] = mapped
+		case "anyOf", "oneOf", "allOf", "prefixItems":
+			if !val.IsArray() {
+				out[key] = json.RawMessage(val.Raw)
+				return true
+			}
+			arr := val.Array()
+			items := make([]any, 0, len(arr))
+			for _, elem := range arr {
+				if elem.IsObject() {
+					n, c := normalizeOpenAPISchemaObject(elem)
+					if c {
+						changed = true
+					}
+					items = append(items, n)
+				} else {
+					items = append(items, json.RawMessage(elem.Raw))
+				}
+			}
+			out[key] = items
+		case "items", "additionalProperties", "additionalItems", "not", "if", "then", "else", "contains", "propertyNames", "unevaluatedProperties", "unevaluatedItems":
+			switch {
+			case val.IsObject():
+				n, c := normalizeOpenAPISchemaObject(val)
+				if c {
+					changed = true
+				}
+				out[key] = n
+			case val.IsArray():
+				arr := val.Array()
+				items := make([]any, 0, len(arr))
+				for _, elem := range arr {
+					if elem.IsObject() {
+						n, c := normalizeOpenAPISchemaObject(elem)
+						if c {
+							changed = true
+						}
+						items = append(items, n)
+					} else {
+						items = append(items, json.RawMessage(elem.Raw))
+					}
+				}
+				out[key] = items
+			default:
+				out[key] = json.RawMessage(val.Raw)
+			}
+		default:
+			out[key] = json.RawMessage(val.Raw)
+		}
+		return true
+	})
+	return out, changed
 }
 
 // These Discovery settings have no portable generation option. Store individual
@@ -533,6 +695,22 @@ func transferDiscoveryOptions(x *structure.Exchange, decode bool) error {
 		}
 		if err := x.Wire.SetRaw(path, []byte(v.Raw)); err != nil {
 			return err
+		}
+	}
+	if !decode && strings.EqualFold(x.Wire.Get("generationConfig.imageConfig.background").String(), "TRANSPARENT") {
+		mime := strings.TrimSpace(x.Wire.Get("generationConfig.responseFormat.image.mimeType").String())
+		switch {
+		case strings.EqualFold(mime, "IMAGE_JPEG"):
+			if err := x.Wire.Set("generationConfig.responseFormat.image.mimeType", "IMAGE_PNG"); err != nil {
+				return err
+			}
+			x.AuditLossy("generationConfig.responseFormat.image.mimeType", "gemini background=TRANSPARENT requires IMAGE_PNG; coerced IMAGE_JPEG to IMAGE_PNG")
+		case mime == "":
+			if discoveryOptionSupported(x.Call.Endpoint, "generationConfig.responseFormat.image.mimeType", gjson.Parse(`"IMAGE_PNG"`)) {
+				if err := x.Wire.Set("generationConfig.responseFormat.image.mimeType", "IMAGE_PNG"); err != nil {
+					return err
+				}
+			}
 		}
 	}
 	return nil

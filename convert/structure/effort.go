@@ -33,5 +33,13 @@ func (x *Exchange) ResolveReasoningEffort(wirePath, effort string, protocol []st
 }
 
 func (x *Exchange) HasReasoningEfforts(protocol []string) bool {
+	if protocol == nil {
+		protocol = effortlevel.Scale()
+	}
 	return slices.ContainsFunc(protocol, func(v string) bool { return slices.Contains(x.Call.ReasoningEfforts, v) })
+}
+
+// HasReasoningEfforts reports whether the call declares at least one effort on the canonical scale.
+func (c Call) HasReasoningEfforts() bool {
+	return slices.ContainsFunc(effortlevel.Scale(), func(v string) bool { return slices.Contains(c.ReasoningEfforts, v) })
 }

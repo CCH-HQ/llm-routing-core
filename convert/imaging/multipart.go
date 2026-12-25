@@ -92,6 +92,8 @@ func extensionFor(mediaType string) string {
 		return ".webp"
 	case "gif":
 		return ".gif"
+	case "svg":
+		return ".svg"
 	}
 	return ".png"
 }

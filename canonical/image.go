@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"image"
+	"io"
 
 	_ "image/gif"
 	_ "image/jpeg"
@@ -20,6 +21,7 @@ import (
 	_ "golang.org/x/image/webp"
 
 	"github.com/CCH-HQ/llm-routing-core/internal/base64util"
+	"github.com/CCH-HQ/llm-routing-core/internal/svgutil"
 )
 
 var GeminiImageAspectRatios = []string{"1:1", "1:4", "4:1", "1:8", "8:1", "2:3", "3:2", "3:4", "4:3", "4:5", "5:4", "9:16", "16:9", "21:9"}
@@ -280,6 +282,9 @@ func ImageMediaType(outputFormat, data string) string {
 	if mt := ImageFormatMediaType(outputFormat); mt != "" {
 		return mt
 	}
+	if mt := DataURLMediaType(data); mt != "" {
+		return mt
+	}
 	if mt := sniffImageMediaType(data); mt != "" {
 		return mt
 	}
@@ -295,6 +300,9 @@ func sniffImageMediaType(data string) string {
 	raw, err := base64util.DecodeHead(payload)
 	if err != nil {
 		return ""
+	}
+	if svgutil.IsSVG(raw) {
+		return "image/svg+xml"
 	}
 	mt := http.DetectContentType(raw)
 	if strings.HasPrefix(mt, "image/") {
@@ -325,26 +333,60 @@ func DataURLMediaType(value string) string {
 	return strings.TrimSpace(mt)
 }
 
-// DecodeImageDimensions decodes image dimensions from wire format.
+type limitedHeadWriter struct {
+	buf       []byte
+	limit     int
+	truncated bool
+}
+
+func (w *limitedHeadWriter) Write(p []byte) (int, error) {
+	if rem := w.limit - len(w.buf); rem > 0 {
+		if len(p) <= rem {
+			w.buf = append(w.buf, p...)
+		} else {
+			w.buf = append(w.buf, p[:rem]...)
+			w.truncated = true
+		}
+	} else if len(p) > 0 {
+		w.truncated = true
+	}
+	return len(p), nil
+}
+
+// DecodeImageDimensions decodes image dimensions from wire format without buffering
+// multi-megabyte payloads into memory.
 func DecodeImageDimensions(data string) (width, height int64, ok bool) {
 	payload := StripDataURL(data)
 	if payload == "" {
 		return 0, 0, false
 	}
-	raw, err := base64util.Decode(payload)
-	if err != nil {
+	head := &limitedHeadWriter{limit: svgutil.MaxScanBytes}
+	if _, err := io.Copy(head, base64util.NewDecoder(payload)); err != nil {
 		return 0, 0, false
 	}
-	return DecodeImageBytesDimensions(raw)
+	cfg, _, err := image.DecodeConfig(bytes.NewReader(head.buf))
+	if err == nil && cfg.Width > 0 && cfg.Height > 0 {
+		return int64(cfg.Width), int64(cfg.Height), true
+	}
+	if svgutil.IsSVG(head.buf) {
+		return svgutil.ParseDimensions(head.buf)
+	}
+	if head.truncated {
+		cfg, _, err = image.DecodeConfig(base64util.NewDecoder(payload))
+		if err == nil && cfg.Width > 0 && cfg.Height > 0 {
+			return int64(cfg.Width), int64(cfg.Height), true
+		}
+	}
+	return 0, 0, false
 }
 
 // DecodeImageBytesDimensions decodes image bytes dimensions from wire format.
 func DecodeImageBytesDimensions(raw []byte) (width, height int64, ok bool) {
 	cfg, _, err := image.DecodeConfig(bytes.NewReader(raw))
-	if err != nil || cfg.Width <= 0 || cfg.Height <= 0 {
-		return 0, 0, false
+	if err == nil && cfg.Width > 0 && cfg.Height > 0 {
+		return int64(cfg.Width), int64(cfg.Height), true
 	}
-	return int64(cfg.Width), int64(cfg.Height), true
+	return svgutil.ParseDimensions(raw)
 }
 
 // ErrMediaRefUnreadable indicates media ref unreadable.

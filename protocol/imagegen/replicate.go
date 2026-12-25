@@ -206,7 +206,8 @@ func (replicateCodec) encodeRequest(_ *catgen.Endpoint, req *canonical.Request) 
 			input[k] = json.RawMessage(v)
 		}
 	}
-	recordLossy(req, FormatReplicate, map[string]bool{"negative_prompt": true, "seed": true, "n": true, "reference_images": true, "mask": true, "output_format": true})
+	outFmtSupported := strings.TrimSpace(image.OutputFormat) == "" || stabilityOutputFormat(image.OutputFormat) != ""
+	recordLossy(req, FormatReplicate, map[string]bool{"negative_prompt": true, "seed": true, "n": true, "reference_images": true, "mask": true, "output_format": outFmtSupported, "output_compression": true})
 	data, err := requestJSON.Marshal(map[string]any{"input": input})
 	return data, http.Header{"Content-Type": {"application/json"}, "Prefer": {replicatePreferWait}}, err
 }

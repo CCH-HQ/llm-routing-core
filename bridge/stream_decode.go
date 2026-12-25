@@ -18,6 +18,7 @@ import (
 	"github.com/CCH-HQ/llm-routing-core/convert/structure"
 	"github.com/CCH-HQ/llm-routing-core/jsonview"
 	"github.com/CCH-HQ/llm-routing-core/protocol"
+	"github.com/CCH-HQ/llm-routing-core/protocol/openairesponses"
 )
 
 var (
@@ -571,13 +572,18 @@ func oldCompactionBlock(kind string, md map[string]json.RawMessage) (canonical.C
 	if ph := meta.Get("phase"); ph.Exists() && ph.Type != gjson.Null {
 		setScoped(phaseKey, ph.Value())
 	}
-	if extra := meta.Get("extra"); extra.IsObject() {
+	extra := meta.Get("extra")
+	if extra.IsObject() {
 		setScoped(compactionExtraFieldsKey, extra.Value())
+	}
+	summary := openairesponses.ExtractCompactionPlaintext(meta)
+	if summary == "" && extra.IsObject() {
+		summary = openairesponses.ExtractCompactionPlaintext(extra)
 	}
 	return canonical.ContentBlock{
 		Type:                 canonical.ContentTypeCompaction,
 		ItemID:               itemID,
-		Compaction:           &canonical.CompactionContent{EncryptedContent: enc.String()},
+		Compaction:           &canonical.CompactionContent{EncryptedContent: enc.String(), Summary: summary},
 		ProviderScopedFields: scoped,
 	}, true
 }

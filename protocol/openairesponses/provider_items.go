@@ -258,7 +258,10 @@ func decodeResponsesProviderItem(itemType string, raw json.RawMessage, probe map
 		role = canonical.RoleAssistant
 		block.Type = canonical.ContentTypeCompaction
 		block.ItemID = item.ID
-		block.Compaction = &canonical.CompactionContent{EncryptedContent: item.EncryptedContent}
+		block.Compaction = &canonical.CompactionContent{
+			EncryptedContent: item.EncryptedContent,
+			Summary:          ExtractCompactionPlaintext(gjson.ParseBytes(raw)),
+		}
 	case itemTypeCompactionTrigger:
 		block.Type = canonical.ContentTypeCompactionTrigger
 	case itemTypeConfigurationUpdate:
@@ -417,6 +420,49 @@ func compactionOutputBlock(item responseOutputItem) canonical.ContentBlock {
 		Compaction:           &canonical.CompactionContent{EncryptedContent: item.EncryptedContent},
 		ProviderScopedFields: outputItemProviderScopedFields(item),
 	}
+}
+
+// ExtractCompactionPlaintext extracts any non-empty plaintext summary/content/text
+// from an upstream Responses compaction item, deduplicating identical fragments
+// and ignoring encrypted_content objects.
+func ExtractCompactionPlaintext(item gjson.Result) string {
+	var parts []string
+	seen := map[string]struct{}{}
+	add := func(s string) {
+		s = strings.TrimSpace(s)
+		if s == "" {
+			return
+		}
+		if _, dup := seen[s]; dup {
+			return
+		}
+		seen[s] = struct{}{}
+		parts = append(parts, s)
+	}
+	for _, field := range []string{"summary", "content", "text"} {
+		v := item.Get(field)
+		switch {
+		case v.Type == gjson.String:
+			add(v.Str)
+		case v.IsArray():
+			v.ForEach(func(_, elem gjson.Result) bool {
+				switch {
+				case elem.Type == gjson.String:
+					add(elem.Str)
+				case elem.IsObject() && elem.Get("type").String() != "encrypted_content":
+					if t := elem.Get("text"); t.Type == gjson.String {
+						add(t.Str)
+					}
+				}
+				return true
+			})
+		case v.IsObject() && v.Get("type").String() != "encrypted_content":
+			if t := v.Get("text"); t.Type == gjson.String {
+				add(t.Str)
+			}
+		}
+	}
+	return strings.Join(parts, "\n\n")
 }
 
 func compactionOutputItem(block canonical.ContentBlock) (responseOutputItem, error) {

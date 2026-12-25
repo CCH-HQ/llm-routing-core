@@ -394,6 +394,13 @@ func ApplyReasoning(x *structure.Exchange) error {
 		effort = cfg.Get("effort").String()
 	}
 	if effort == "" {
+		thinkingOff := strings.EqualFold(strings.TrimSpace(cfg.Get("mode").String()), "disabled") ||
+			(cfg.Get("enabled").IsBool() && !cfg.Get("enabled").Bool())
+		if thinkingOff && x.Call.HasReasoningEfforts() {
+			effort = "none"
+		}
+	}
+	if effort == "" {
 		if cfg.Get("budgetTokens").Exists() {
 			x.Warn(structure.Warning{Type: "unsupported", Feature: "reasoning.budgetTokens", Details: "Chat Completions accepts reasoning_effort only"})
 		}

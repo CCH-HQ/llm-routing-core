@@ -2071,6 +2071,1434 @@ var Endpoints = []Endpoint{
 		},
 	},
 	{
+		Key:       "amazon_bedrock.conversation.anthropic_messages.create~mantle",
+		Provider:  "amazon_bedrock",
+		Operation: "conversation.anthropic_messages.create",
+		Variant:   "mantle",
+		Method:    EndpointMethodPost,
+		Path:      "/anthropic/v1/messages",
+		Template: PathTemplate{
+			Segments: []PathSegment{
+				{
+					Kind:    PathSegmentKindLiteral,
+					Literal: "anthropic",
+				},
+				{
+					Kind:    PathSegmentKindLiteral,
+					Literal: "v1",
+				},
+				{
+					Kind:    PathSegmentKindLiteral,
+					Literal: "messages",
+				},
+			},
+			Pattern: regexp.MustCompile("^/anthropic/v1/messages$"),
+		},
+		Parameters: []Parameter{
+			{
+				Name:       "anthropic-version",
+				In:         ParameterInHeader,
+				Required:   true,
+				Default:    "2023-06-01",
+				HasDefault: true,
+			},
+		},
+		RequestBodyKind:   EndpointRequestBodyKindJSON,
+		ResponseBodyKind:  EndpointResponseBodyKindJSON,
+		EndpointType:      "conversation",
+		Format:            "anthropic_messages",
+		Codec:             "anthropic_messages",
+		ProviderNamespace: "anthropic",
+		Transport:         EndpointTransportHTTP,
+		Streaming: Streaming{
+			Mode: StreamingModeBodyFlag,
+			FlagPath: &Path{
+				Path:  "stream",
+				GJSON: "stream",
+			},
+		},
+		Credential: Credential{
+			HeaderName:  "Authorization",
+			ValuePrefix: "Bearer ",
+			Scheme:      CredentialSchemeAPIKey,
+		},
+		Eligibility: Eligibility{
+			ProviderOutbound: true,
+		},
+		Runtime: Runtime{
+			Supported: true,
+		},
+		SideEffect: SideEffect{
+			Idempotency: SideEffectIdempotencyGeneration,
+			Effect:      SideEffectEffectGeneration,
+		},
+		ContentSignal: ContentSignal{
+			Transport:          ContentSignalTransportJSON,
+			FirstContent:       ContentSignalFirstContentFirstNonEmpty,
+			UnknownEventPolicy: ContentSignalUnknownEventPolicyNeutral,
+			Stream: &ContentSignalStream{
+				ContentRules: []FrameRule{
+					{
+						EventTypes: []string{"content_block_delta"},
+						AnyPaths: []Path{
+							{
+								Path:  "delta.text",
+								GJSON: "delta.text",
+							},
+							{
+								Path:  "delta.partial_json",
+								GJSON: "delta.partial_json",
+							},
+							{
+								Path:  "delta.thinking",
+								GJSON: "delta.thinking",
+							},
+							{
+								Path:  "delta.signature",
+								GJSON: "delta.signature",
+							},
+							{
+								Path:  "delta.citation",
+								GJSON: "delta.citation",
+							},
+							{
+								Path:  "delta.content",
+								GJSON: "delta.content",
+							},
+						},
+						Note: "text_delta / input_json_delta / thinking_delta / signature_delta / citations_delta / compaction_delta",
+					},
+					{
+						EventTypes: []string{"content_block_start"},
+						AnyPaths: []Path{
+							{
+								Path:  "content_block.content",
+								GJSON: "content_block.content",
+							},
+						},
+						Note: "compaction start 帧可携带非空 summary",
+					},
+					{
+						EventTypes: []string{"content_block_start"},
+						ValueMatches: []ValueMatch{
+							{
+								Path: Path{
+									Path:  "content_block.type",
+									GJSON: "content_block.type",
+								},
+								Values: []string{"tool_use", "server_tool_use", "mcp_tool_use", "redacted_thinking"},
+							},
+						},
+						Note: "start 帧即携带实体 payload 的内容块",
+					},
+				},
+				NeutralEvents:  []string{"message_delta", "content_block_stop", "ping"},
+				ProgressEvents: []string{"message_start"},
+				ProgressRules: []FrameRule{
+					{
+						EventTypes: []string{"content_block_start"},
+						ValueMatches: []ValueMatch{
+							{
+								Path: Path{
+									Path:  "content_block.type",
+									GJSON: "content_block.type",
+								},
+								Values: []string{"thinking"},
+							},
+						},
+						Note: "thinking 块开始",
+					},
+				},
+				ErrorRules: []FrameRule{
+					{
+						EventTypes: []string{"error"},
+						Note:       "SSE event: error",
+					},
+					{
+						AnyPaths: []Path{
+							{
+								Path:  "error",
+								GJSON: "error",
+							},
+						},
+						Note: "任意帧携带非空顶层 error 对象",
+					},
+				},
+				TerminalEvents: []string{"message_stop"},
+			},
+			Body: ContentSignalBody{
+				RequireContent: true,
+				ContentPaths: []Path{
+					{
+						Path:  "content",
+						GJSON: "content",
+					},
+				},
+				AcceptValueMatches: []ValueMatch{
+					{
+						Path: Path{
+							Path:  "stop_reason",
+							GJSON: "stop_reason",
+						},
+						Values: []string{"refusal"},
+					},
+				},
+				ErrorPaths: []Path{
+					{
+						Path:  "error",
+						GJSON: "error",
+					},
+				},
+				ErrorValueMatches: []ValueMatch{
+					{
+						Path: Path{
+							Path:  "type",
+							GJSON: "type",
+						},
+						Values: []string{"error"},
+					},
+				},
+			},
+		},
+		Usage: &UsageRule{
+			StreamSemantics: UsageRuleStreamSemanticsCumulativeSnapshot,
+			Roots: UsageRuleRoots{
+				Body: &Path{
+					Path:  "usage",
+					GJSON: "usage",
+				},
+				Stream: []UsageStreamRoot{
+					{
+						EventTypes: []string{"message_start"},
+						Path: Path{
+							Path:  "message.usage",
+							GJSON: "message.usage",
+						},
+					},
+					{
+						EventTypes: []string{"message_delta"},
+						Path: Path{
+							Path:  "usage",
+							GJSON: "usage",
+						},
+					},
+				},
+			},
+			Fields: []UsageField{
+				{
+					Target: UsageTargetInputTokens,
+					Expr: Expr{
+						Kind: ExprKindOp,
+						Op:   ExprOpAdd,
+						Args: []Expr{
+							{
+								Kind: ExprKindOp,
+								Op:   ExprOpCoalesce,
+								Args: []Expr{
+									{
+										Kind: ExprKindOp,
+										Op:   ExprOpSum,
+										Args: []Expr{
+											{
+												Kind: ExprKindRef,
+												Ref: &Operand{
+													Side: OperandSideWire,
+													Path: Path{
+														Path:  "iterations[](type=compaction).input_tokens",
+														GJSON: "iterations.#(type==\"compaction\")#.input_tokens",
+													},
+													From: OperandFromUsage,
+												},
+											},
+										},
+									},
+									{
+										Kind: ExprKindConst,
+									},
+								},
+							},
+							{
+								Kind: ExprKindOp,
+								Op:   ExprOpCoalesce,
+								Args: []Expr{
+									{
+										Kind: ExprKindOp,
+										Op:   ExprOpSum,
+										Args: []Expr{
+											{
+												Kind: ExprKindRef,
+												Ref: &Operand{
+													Side: OperandSideWire,
+													Path: Path{
+														Path:  "iterations[](type=message).input_tokens",
+														GJSON: "iterations.#(type==\"message\")#.input_tokens",
+													},
+													From: OperandFromUsage,
+												},
+											},
+										},
+									},
+									{
+										Kind: ExprKindConst,
+									},
+								},
+							},
+							{
+								Kind: ExprKindRef,
+								Ref: &Operand{
+									Side: OperandSideWire,
+									Path: Path{
+										Path:  "cache_read_input_tokens",
+										GJSON: "cache_read_input_tokens",
+									},
+									From: OperandFromUsage,
+								},
+								HasDefault: true,
+							},
+							{
+								Kind: ExprKindOp,
+								Op:   ExprOpMax,
+								Args: []Expr{
+									{
+										Kind: ExprKindRef,
+										Ref: &Operand{
+											Side: OperandSideWire,
+											Path: Path{
+												Path:  "cache_creation_input_tokens",
+												GJSON: "cache_creation_input_tokens",
+											},
+											From: OperandFromUsage,
+										},
+										HasDefault: true,
+									},
+									{
+										Kind: ExprKindOp,
+										Op:   ExprOpAdd,
+										Args: []Expr{
+											{
+												Kind: ExprKindRef,
+												Ref: &Operand{
+													Side: OperandSideWire,
+													Path: Path{
+														Path:  "cache_creation.ephemeral_5m_input_tokens",
+														GJSON: "cache_creation.ephemeral_5m_input_tokens",
+													},
+													From: OperandFromUsage,
+												},
+												HasDefault: true,
+											},
+											{
+												Kind: ExprKindRef,
+												Ref: &Operand{
+													Side: OperandSideWire,
+													Path: Path{
+														Path:  "cache_creation.ephemeral_1h_input_tokens",
+														GJSON: "cache_creation.ephemeral_1h_input_tokens",
+													},
+													From: OperandFromUsage,
+												},
+												HasDefault: true,
+											},
+										},
+									},
+								},
+							},
+						},
+					},
+					When: &Condition{
+						Kind: ConditionKindAll,
+						All: []Condition{
+							{
+								Kind: ConditionKindAny,
+								Any: []Condition{
+									{
+										Kind: ConditionKindRef,
+										Ref: &Operand{
+											Side: OperandSideWire,
+											Path: Path{
+												Path:  "type",
+												GJSON: "type",
+											},
+											From: OperandFromDocument,
+										},
+										Op:    ConditionOpEquals,
+										Value: json.RawMessage("\"message\""),
+									},
+									{
+										Kind: ConditionKindRef,
+										Ref: &Operand{
+											Side: OperandSideWire,
+											Path: Path{
+												Path:  "type",
+												GJSON: "type",
+											},
+											From: OperandFromDocument,
+										},
+										Op:    ConditionOpEquals,
+										Value: json.RawMessage("\"message_delta\""),
+									},
+								},
+							},
+							{
+								Kind: ConditionKindAny,
+								Any: []Condition{
+									{
+										Kind: ConditionKindRef,
+										Ref: &Operand{
+											Side: OperandSideWire,
+											Path: Path{
+												Path:  "iterations[](type=compaction)",
+												GJSON: "iterations.#(type==\"compaction\")#",
+											},
+											From: OperandFromUsage,
+										},
+										Op: ConditionOpExists,
+									},
+									{
+										Kind: ConditionKindRef,
+										Ref: &Operand{
+											Side: OperandSideWire,
+											Path: Path{
+												Path:  "iterations[](type=message)",
+												GJSON: "iterations.#(type==\"message\")#",
+											},
+											From: OperandFromUsage,
+										},
+										Op: ConditionOpExists,
+									},
+								},
+							},
+							{
+								Kind: ConditionKindNot,
+								Not: &Condition{
+									Kind: ConditionKindRef,
+									Ref: &Operand{
+										Side: OperandSideWire,
+										Path: Path{
+											Path:  "iterations[](type=fallback_message)",
+											GJSON: "iterations.#(type==\"fallback_message\")#",
+										},
+										From: OperandFromUsage,
+									},
+									Op: ConditionOpExists,
+								},
+							},
+						},
+					},
+				},
+				{
+					Target: UsageTargetInputTokens,
+					Expr: Expr{
+						Kind: ExprKindOp,
+						Op:   ExprOpAdd,
+						Args: []Expr{
+							{
+								Kind: ExprKindRef,
+								Ref: &Operand{
+									Side: OperandSideWire,
+									Path: Path{
+										Path:  "input_tokens",
+										GJSON: "input_tokens",
+									},
+									From: OperandFromUsage,
+								},
+								HasDefault: true,
+							},
+							{
+								Kind: ExprKindRef,
+								Ref: &Operand{
+									Side: OperandSideWire,
+									Path: Path{
+										Path:  "cache_read_input_tokens",
+										GJSON: "cache_read_input_tokens",
+									},
+									From: OperandFromUsage,
+								},
+								HasDefault: true,
+							},
+							{
+								Kind: ExprKindOp,
+								Op:   ExprOpMax,
+								Args: []Expr{
+									{
+										Kind: ExprKindRef,
+										Ref: &Operand{
+											Side: OperandSideWire,
+											Path: Path{
+												Path:  "cache_creation_input_tokens",
+												GJSON: "cache_creation_input_tokens",
+											},
+											From: OperandFromUsage,
+										},
+										HasDefault: true,
+									},
+									{
+										Kind: ExprKindOp,
+										Op:   ExprOpAdd,
+										Args: []Expr{
+											{
+												Kind: ExprKindRef,
+												Ref: &Operand{
+													Side: OperandSideWire,
+													Path: Path{
+														Path:  "cache_creation.ephemeral_5m_input_tokens",
+														GJSON: "cache_creation.ephemeral_5m_input_tokens",
+													},
+													From: OperandFromUsage,
+												},
+												HasDefault: true,
+											},
+											{
+												Kind: ExprKindRef,
+												Ref: &Operand{
+													Side: OperandSideWire,
+													Path: Path{
+														Path:  "cache_creation.ephemeral_1h_input_tokens",
+														GJSON: "cache_creation.ephemeral_1h_input_tokens",
+													},
+													From: OperandFromUsage,
+												},
+												HasDefault: true,
+											},
+										},
+									},
+								},
+							},
+						},
+					},
+					When: &Condition{
+						Kind: ConditionKindNot,
+						Not: &Condition{
+							Kind: ConditionKindAll,
+							All: []Condition{
+								{
+									Kind: ConditionKindAny,
+									Any: []Condition{
+										{
+											Kind: ConditionKindRef,
+											Ref: &Operand{
+												Side: OperandSideWire,
+												Path: Path{
+													Path:  "type",
+													GJSON: "type",
+												},
+												From: OperandFromDocument,
+											},
+											Op:    ConditionOpEquals,
+											Value: json.RawMessage("\"message\""),
+										},
+										{
+											Kind: ConditionKindRef,
+											Ref: &Operand{
+												Side: OperandSideWire,
+												Path: Path{
+													Path:  "type",
+													GJSON: "type",
+												},
+												From: OperandFromDocument,
+											},
+											Op:    ConditionOpEquals,
+											Value: json.RawMessage("\"message_delta\""),
+										},
+									},
+								},
+								{
+									Kind: ConditionKindAny,
+									Any: []Condition{
+										{
+											Kind: ConditionKindRef,
+											Ref: &Operand{
+												Side: OperandSideWire,
+												Path: Path{
+													Path:  "iterations[](type=compaction)",
+													GJSON: "iterations.#(type==\"compaction\")#",
+												},
+												From: OperandFromUsage,
+											},
+											Op: ConditionOpExists,
+										},
+										{
+											Kind: ConditionKindRef,
+											Ref: &Operand{
+												Side: OperandSideWire,
+												Path: Path{
+													Path:  "iterations[](type=message)",
+													GJSON: "iterations.#(type==\"message\")#",
+												},
+												From: OperandFromUsage,
+											},
+											Op: ConditionOpExists,
+										},
+									},
+								},
+								{
+									Kind: ConditionKindNot,
+									Not: &Condition{
+										Kind: ConditionKindRef,
+										Ref: &Operand{
+											Side: OperandSideWire,
+											Path: Path{
+												Path:  "iterations[](type=fallback_message)",
+												GJSON: "iterations.#(type==\"fallback_message\")#",
+											},
+											From: OperandFromUsage,
+										},
+										Op: ConditionOpExists,
+									},
+								},
+							},
+						},
+					},
+				},
+				{
+					Target: UsageTargetOutputTokens,
+					Expr: Expr{
+						Kind: ExprKindOp,
+						Op:   ExprOpAdd,
+						Args: []Expr{
+							{
+								Kind: ExprKindOp,
+								Op:   ExprOpCoalesce,
+								Args: []Expr{
+									{
+										Kind: ExprKindOp,
+										Op:   ExprOpSum,
+										Args: []Expr{
+											{
+												Kind: ExprKindRef,
+												Ref: &Operand{
+													Side: OperandSideWire,
+													Path: Path{
+														Path:  "iterations[](type=compaction).output_tokens",
+														GJSON: "iterations.#(type==\"compaction\")#.output_tokens",
+													},
+													From: OperandFromUsage,
+												},
+											},
+										},
+									},
+									{
+										Kind: ExprKindConst,
+									},
+								},
+							},
+							{
+								Kind: ExprKindOp,
+								Op:   ExprOpCoalesce,
+								Args: []Expr{
+									{
+										Kind: ExprKindOp,
+										Op:   ExprOpSum,
+										Args: []Expr{
+											{
+												Kind: ExprKindRef,
+												Ref: &Operand{
+													Side: OperandSideWire,
+													Path: Path{
+														Path:  "iterations[](type=message).output_tokens",
+														GJSON: "iterations.#(type==\"message\")#.output_tokens",
+													},
+													From: OperandFromUsage,
+												},
+											},
+										},
+									},
+									{
+										Kind: ExprKindConst,
+									},
+								},
+							},
+						},
+					},
+					When: &Condition{
+						Kind: ConditionKindAll,
+						All: []Condition{
+							{
+								Kind: ConditionKindAny,
+								Any: []Condition{
+									{
+										Kind: ConditionKindRef,
+										Ref: &Operand{
+											Side: OperandSideWire,
+											Path: Path{
+												Path:  "type",
+												GJSON: "type",
+											},
+											From: OperandFromDocument,
+										},
+										Op:    ConditionOpEquals,
+										Value: json.RawMessage("\"message\""),
+									},
+									{
+										Kind: ConditionKindRef,
+										Ref: &Operand{
+											Side: OperandSideWire,
+											Path: Path{
+												Path:  "type",
+												GJSON: "type",
+											},
+											From: OperandFromDocument,
+										},
+										Op:    ConditionOpEquals,
+										Value: json.RawMessage("\"message_delta\""),
+									},
+								},
+							},
+							{
+								Kind: ConditionKindAny,
+								Any: []Condition{
+									{
+										Kind: ConditionKindRef,
+										Ref: &Operand{
+											Side: OperandSideWire,
+											Path: Path{
+												Path:  "iterations[](type=compaction)",
+												GJSON: "iterations.#(type==\"compaction\")#",
+											},
+											From: OperandFromUsage,
+										},
+										Op: ConditionOpExists,
+									},
+									{
+										Kind: ConditionKindRef,
+										Ref: &Operand{
+											Side: OperandSideWire,
+											Path: Path{
+												Path:  "iterations[](type=message)",
+												GJSON: "iterations.#(type==\"message\")#",
+											},
+											From: OperandFromUsage,
+										},
+										Op: ConditionOpExists,
+									},
+								},
+							},
+							{
+								Kind: ConditionKindNot,
+								Not: &Condition{
+									Kind: ConditionKindRef,
+									Ref: &Operand{
+										Side: OperandSideWire,
+										Path: Path{
+											Path:  "iterations[](type=fallback_message)",
+											GJSON: "iterations.#(type==\"fallback_message\")#",
+										},
+										From: OperandFromUsage,
+									},
+									Op: ConditionOpExists,
+								},
+							},
+						},
+					},
+				},
+				{
+					Target: UsageTargetOutputTokens,
+					Expr: Expr{
+						Kind: ExprKindRef,
+						Ref: &Operand{
+							Side: OperandSideWire,
+							Path: Path{
+								Path:  "output_tokens",
+								GJSON: "output_tokens",
+							},
+							From: OperandFromUsage,
+						},
+					},
+					When: &Condition{
+						Kind: ConditionKindAll,
+						All: []Condition{
+							{
+								Kind: ConditionKindAny,
+								Any: []Condition{
+									{
+										Kind: ConditionKindRef,
+										Ref: &Operand{
+											Side: OperandSideWire,
+											Path: Path{
+												Path:  "type",
+												GJSON: "type",
+											},
+											From: OperandFromDocument,
+										},
+										Op:    ConditionOpEquals,
+										Value: json.RawMessage("\"message\""),
+									},
+									{
+										Kind: ConditionKindRef,
+										Ref: &Operand{
+											Side: OperandSideWire,
+											Path: Path{
+												Path:  "type",
+												GJSON: "type",
+											},
+											From: OperandFromDocument,
+										},
+										Op:    ConditionOpEquals,
+										Value: json.RawMessage("\"message_delta\""),
+									},
+								},
+							},
+							{
+								Kind: ConditionKindNot,
+								Not: &Condition{
+									Kind: ConditionKindAll,
+									All: []Condition{
+										{
+											Kind: ConditionKindAny,
+											Any: []Condition{
+												{
+													Kind: ConditionKindRef,
+													Ref: &Operand{
+														Side: OperandSideWire,
+														Path: Path{
+															Path:  "iterations[](type=compaction)",
+															GJSON: "iterations.#(type==\"compaction\")#",
+														},
+														From: OperandFromUsage,
+													},
+													Op: ConditionOpExists,
+												},
+												{
+													Kind: ConditionKindRef,
+													Ref: &Operand{
+														Side: OperandSideWire,
+														Path: Path{
+															Path:  "iterations[](type=message)",
+															GJSON: "iterations.#(type==\"message\")#",
+														},
+														From: OperandFromUsage,
+													},
+													Op: ConditionOpExists,
+												},
+											},
+										},
+										{
+											Kind: ConditionKindNot,
+											Not: &Condition{
+												Kind: ConditionKindRef,
+												Ref: &Operand{
+													Side: OperandSideWire,
+													Path: Path{
+														Path:  "iterations[](type=fallback_message)",
+														GJSON: "iterations.#(type==\"fallback_message\")#",
+													},
+													From: OperandFromUsage,
+												},
+												Op: ConditionOpExists,
+											},
+										},
+									},
+								},
+							},
+						},
+					},
+				},
+				{
+					Target: UsageTargetReasoningTokens,
+					Expr: Expr{
+						Kind: ExprKindRef,
+						Ref: &Operand{
+							Side: OperandSideWire,
+							Path: Path{
+								Path:  "output_tokens_details.thinking_tokens",
+								GJSON: "output_tokens_details.thinking_tokens",
+							},
+							From: OperandFromUsage,
+						},
+					},
+					When: &Condition{
+						Kind: ConditionKindAny,
+						Any: []Condition{
+							{
+								Kind: ConditionKindRef,
+								Ref: &Operand{
+									Side: OperandSideWire,
+									Path: Path{
+										Path:  "type",
+										GJSON: "type",
+									},
+									From: OperandFromDocument,
+								},
+								Op:    ConditionOpEquals,
+								Value: json.RawMessage("\"message\""),
+							},
+							{
+								Kind: ConditionKindRef,
+								Ref: &Operand{
+									Side: OperandSideWire,
+									Path: Path{
+										Path:  "type",
+										GJSON: "type",
+									},
+									From: OperandFromDocument,
+								},
+								Op:    ConditionOpEquals,
+								Value: json.RawMessage("\"message_delta\""),
+							},
+						},
+					},
+				},
+				{
+					Target: UsageTargetCachedInputTokens,
+					Expr: Expr{
+						Kind: ExprKindRef,
+						Ref: &Operand{
+							Side: OperandSideWire,
+							Path: Path{
+								Path:  "cache_read_input_tokens",
+								GJSON: "cache_read_input_tokens",
+							},
+							From: OperandFromUsage,
+						},
+						HasDefault: true,
+					},
+				},
+				{
+					Target: UsageTargetCacheWriteTokens5m,
+					Expr: Expr{
+						Kind: ExprKindOp,
+						Op:   ExprOpSub,
+						Args: []Expr{
+							{
+								Kind: ExprKindOp,
+								Op:   ExprOpMax,
+								Args: []Expr{
+									{
+										Kind: ExprKindRef,
+										Ref: &Operand{
+											Side: OperandSideWire,
+											Path: Path{
+												Path:  "cache_creation_input_tokens",
+												GJSON: "cache_creation_input_tokens",
+											},
+											From: OperandFromUsage,
+										},
+										HasDefault: true,
+									},
+									{
+										Kind: ExprKindOp,
+										Op:   ExprOpAdd,
+										Args: []Expr{
+											{
+												Kind: ExprKindRef,
+												Ref: &Operand{
+													Side: OperandSideWire,
+													Path: Path{
+														Path:  "cache_creation.ephemeral_5m_input_tokens",
+														GJSON: "cache_creation.ephemeral_5m_input_tokens",
+													},
+													From: OperandFromUsage,
+												},
+												HasDefault: true,
+											},
+											{
+												Kind: ExprKindRef,
+												Ref: &Operand{
+													Side: OperandSideWire,
+													Path: Path{
+														Path:  "cache_creation.ephemeral_1h_input_tokens",
+														GJSON: "cache_creation.ephemeral_1h_input_tokens",
+													},
+													From: OperandFromUsage,
+												},
+												HasDefault: true,
+											},
+										},
+									},
+								},
+							},
+							{
+								Kind: ExprKindRef,
+								Ref: &Operand{
+									Side: OperandSideWire,
+									Path: Path{
+										Path:  "cache_creation.ephemeral_1h_input_tokens",
+										GJSON: "cache_creation.ephemeral_1h_input_tokens",
+									},
+									From: OperandFromUsage,
+								},
+								HasDefault: true,
+							},
+						},
+					},
+				},
+				{
+					Target: UsageTargetCacheWriteTokens1h,
+					Expr: Expr{
+						Kind: ExprKindRef,
+						Ref: &Operand{
+							Side: OperandSideWire,
+							Path: Path{
+								Path:  "cache_creation.ephemeral_1h_input_tokens",
+								GJSON: "cache_creation.ephemeral_1h_input_tokens",
+							},
+							From: OperandFromUsage,
+						},
+						HasDefault: true,
+					},
+				},
+				{
+					Target: UsageTargetWebSearchCalls,
+					Expr: Expr{
+						Kind: ExprKindRef,
+						Ref: &Operand{
+							Side: OperandSideWire,
+							Path: Path{
+								Path:  "server_tool_use.web_search_requests",
+								GJSON: "server_tool_use.web_search_requests",
+							},
+							From: OperandFromUsage,
+						},
+						HasDefault: true,
+					},
+				},
+				{
+					Target: UsageTargetWebFetchCalls,
+					Expr: Expr{
+						Kind: ExprKindRef,
+						Ref: &Operand{
+							Side: OperandSideWire,
+							Path: Path{
+								Path:  "server_tool_use.web_fetch_requests",
+								GJSON: "server_tool_use.web_fetch_requests",
+							},
+							From: OperandFromUsage,
+						},
+						HasDefault: true,
+					},
+					Merge: UsageFieldMergeMax,
+				},
+			},
+		},
+		InPlaceRewrites: []InPlaceRewrite{
+			{
+				ID:     InPlaceRewriteIDModelRedirect,
+				Target: InPlaceRewriteTargetBody,
+				Path: &Path{
+					Path:  "model",
+					GJSON: "model",
+				},
+				Value: InPlaceRewriteValueUpstreamModel,
+			},
+			{
+				ID:     InPlaceRewriteIDUpstreamStream,
+				Target: InPlaceRewriteTargetBody,
+				Paths: []Path{
+					{
+						Path:  "stream",
+						GJSON: "stream",
+					},
+				},
+			},
+			{
+				ID:     InPlaceRewriteIDAnthropicReasoning,
+				Target: InPlaceRewriteTargetBody,
+				Paths: []Path{
+					{
+						Path:  "thinking",
+						GJSON: "thinking",
+					},
+					{
+						Path:  "output_config.effort",
+						GJSON: "output_config.effort",
+					},
+					{
+						Path:  "output_config",
+						GJSON: "output_config",
+					},
+				},
+			},
+			{
+				ID:     InPlaceRewriteIDServiceTier,
+				Target: InPlaceRewriteTargetBody,
+				Paths: []Path{
+					{
+						Path:  "service_tier",
+						GJSON: "service_tier",
+					},
+				},
+			},
+			{
+				ID:     InPlaceRewriteIDClaudeCodeSimulation,
+				Target: InPlaceRewriteTargetBody,
+				Paths: []Path{
+					{
+						Path:  "metadata.user_id",
+						GJSON: "metadata.user_id",
+					},
+					{
+						Path:  "system",
+						GJSON: "system",
+					},
+					{
+						Path:  "messages[].content",
+						GJSON: "messages.#.content",
+					},
+				},
+			},
+		},
+		RequestFeatures: []RequestFeature{
+			{
+				Feature: RequestFeatureFeatureModel,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "model",
+						GJSON: "model",
+					},
+				},
+				Extract:   RequestFeatureExtractValue,
+				ValueType: RequestFeatureValueTypeString,
+			},
+			{
+				Feature: RequestFeatureFeatureStream,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "stream",
+						GJSON: "stream",
+					},
+				},
+				Extract:   RequestFeatureExtractTruthy,
+				ValueType: RequestFeatureValueTypeBoolean,
+			},
+			{
+				Feature: RequestFeatureFeatureTools,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "tools",
+						GJSON: "tools",
+					},
+				},
+				Extract:   RequestFeatureExtractNonEmpty,
+				ValueType: RequestFeatureValueTypeArray,
+			},
+			{
+				Feature: RequestFeatureFeatureToolCount,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "tools",
+						GJSON: "tools",
+					},
+				},
+				Extract:   RequestFeatureExtractCount,
+				ValueType: RequestFeatureValueTypeArray,
+			},
+			{
+				Feature: RequestFeatureFeatureToolChoice,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "tool_choice",
+						GJSON: "tool_choice",
+					},
+				},
+				Extract:   RequestFeatureExtractExists,
+				ValueType: RequestFeatureValueTypeStringOrObject,
+			},
+			{
+				Feature: RequestFeatureFeatureToolChoice,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "tool_choice.type",
+						GJSON: "tool_choice.type",
+					},
+					{
+						Path:  "tool_choice.name",
+						GJSON: "tool_choice.name",
+					},
+				},
+				Extract:   RequestFeatureExtractExists,
+				ValueType: RequestFeatureValueTypeString,
+			},
+			{
+				Feature: RequestFeatureFeatureDiscriminators,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "messages[].role",
+						GJSON: "messages.#.role",
+					},
+					{
+						Path:  "messages[].content[].type",
+						GJSON: "messages.#.content.#.type",
+					},
+				},
+				Extract:   RequestFeatureExtractExists,
+				ValueType: RequestFeatureValueTypeString,
+			},
+			{
+				Feature: RequestFeatureFeatureContainers,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "messages[].content",
+						GJSON: "messages.#.content",
+					},
+				},
+				Extract:   RequestFeatureExtractExists,
+				ValueType: RequestFeatureValueTypeStringOrArray,
+			},
+			{
+				Feature: RequestFeatureFeatureResponseFormat,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "output_config.format.type",
+						GJSON: "output_config.format.type",
+					},
+				},
+				Extract:   RequestFeatureExtractNonEmpty,
+				ValueType: RequestFeatureValueTypeString,
+			},
+			{
+				Feature: RequestFeatureFeatureResponseFormat,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "output_config.format.schema",
+						GJSON: "output_config.format.schema",
+					},
+				},
+				Extract:   RequestFeatureExtractNonEmpty,
+				ValueType: RequestFeatureValueTypeObject,
+			},
+			{
+				Feature: RequestFeatureFeatureMessageCount,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "messages",
+						GJSON: "messages",
+					},
+				},
+				Extract:   RequestFeatureExtractCount,
+				ValueType: RequestFeatureValueTypeArray,
+			},
+			{
+				Feature: RequestFeatureFeatureImageInput,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "messages[].content[](type=image)",
+						GJSON: "messages.#.content.#(type==\"image\")#",
+					},
+				},
+				Extract: RequestFeatureExtractExists,
+			},
+			{
+				Feature: RequestFeatureFeatureFileInput,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "messages[].content[](type=document)",
+						GJSON: "messages.#.content.#(type==\"document\")#",
+					},
+				},
+				Extract: RequestFeatureExtractExists,
+			},
+			{
+				Feature: RequestFeatureFeatureReasoning,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "thinking",
+						GJSON: "thinking",
+					},
+				},
+				Extract:   RequestFeatureExtractExists,
+				ValueType: RequestFeatureValueTypeObject,
+			},
+			{
+				Feature: RequestFeatureFeatureReasoningMode,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "thinking.type",
+						GJSON: "thinking.type",
+					},
+				},
+				Extract:   RequestFeatureExtractValue,
+				ValueType: RequestFeatureValueTypeString,
+				Values:    []string{"enabled", "disabled", "adaptive", "between_tools"},
+				ModelValues: []ModelScopedValue{
+					{
+						Value:  "between_tools",
+						Models: []string{"claude-sonnet-5-5"},
+					},
+				},
+			},
+			{
+				Feature: RequestFeatureFeatureReasoningBudget,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "thinking.budget_tokens",
+						GJSON: "thinking.budget_tokens",
+					},
+				},
+				Extract:   RequestFeatureExtractValue,
+				ValueType: RequestFeatureValueTypeInteger,
+			},
+			{
+				Feature: RequestFeatureFeatureReasoningDisplay,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "thinking.display",
+						GJSON: "thinking.display",
+					},
+				},
+				Extract:   RequestFeatureExtractValue,
+				ValueType: RequestFeatureValueTypeString,
+			},
+			{
+				Feature: RequestFeatureFeatureReasoningEffort,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "output_config.effort",
+						GJSON: "output_config.effort",
+					},
+				},
+				Extract:   RequestFeatureExtractValue,
+				ValueType: RequestFeatureValueTypeString,
+				Values:    []string{"none", "minimal", "low", "medium", "high", "xhigh", "max"},
+			},
+			{
+				Feature: RequestFeatureFeatureServiceTier,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "service_tier",
+						GJSON: "service_tier",
+					},
+				},
+				Extract:   RequestFeatureExtractValue,
+				ValueType: RequestFeatureValueTypeString,
+			},
+			{
+				Feature: RequestFeatureFeatureMaxOutputTokens,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "max_tokens",
+						GJSON: "max_tokens",
+					},
+				},
+				Extract:   RequestFeatureExtractValue,
+				ValueType: RequestFeatureValueTypeInteger,
+			},
+			{
+				Feature: RequestFeatureFeatureMetadata,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "metadata",
+						GJSON: "metadata",
+					},
+				},
+				Extract:   RequestFeatureExtractValue,
+				ValueType: RequestFeatureValueTypeStringMap,
+			},
+			{
+				Feature: RequestFeatureFeatureUserID,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "metadata.user_id",
+						GJSON: "metadata.user_id",
+					},
+				},
+				Extract:   RequestFeatureExtractValue,
+				ValueType: RequestFeatureValueTypeString,
+			},
+			{
+				Feature: RequestFeatureFeaturePromptCacheRetention,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "cache_control.ttl",
+						GJSON: "cache_control.ttl",
+					},
+				},
+				Extract:   RequestFeatureExtractValue,
+				ValueType: RequestFeatureValueTypeString,
+			},
+			{
+				Feature: RequestFeatureFeatureContainers,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "output_config",
+						GJSON: "output_config",
+					},
+					{
+						Path:  "output_config.format",
+						GJSON: "output_config.format",
+					},
+					{
+						Path:  "cache_control",
+						GJSON: "cache_control",
+					},
+				},
+				Extract:   RequestFeatureExtractExists,
+				ValueType: RequestFeatureValueTypeObject,
+			},
+		},
+		OperationCapabilities: []OperationCapability{OperationCapabilityImage},
+		ImageInput: &ImageInputLimits{
+			Formats:           []string{"image/jpeg", "image/png", "image/gif", "image/webp"},
+			Animated:          ImageInputAnimatedFirstFrame,
+			Sources:           []ImageInputSource{ImageInputSourceBase64},
+			MaxImageBytes:     5242880,
+			ImageBytesMeasure: ImageInputBytesMeasureBase64,
+			MaxRequestBytes:   20000000,
+			MaxImages:         600,
+			MaxImagesRules: []ImageInputMaxImagesRule{
+				{
+					WhenMaxInputTokensAtMost: 200000,
+					MaxImages:                100,
+				},
+			},
+			MaxWidth:  8000,
+			MaxHeight: 8000,
+			ManyImages: &ImageInputManyImages{
+				Above:     20,
+				MaxWidth:  3000,
+				MaxHeight: 3000,
+			},
+			EffectiveMaxLongEdge: 1568,
+			EffectiveMaxPixels:   1229312,
+			EffectiveRules: []ImageInputEffectiveRule{
+				{
+					Models: []string{
+						"*claude-*-4-7*",
+						"*claude-*-4.7*",
+						"*claude-*-4-8*",
+						"*claude-*-4.8*",
+						"*claude-*-4-9*",
+						"*claude-*-4.9*",
+						"*claude-4-7*",
+						"*claude-4.7*",
+						"*claude-4-8*",
+						"*claude-4.8*",
+						"*claude-opus-5*",
+						"*claude-sonnet-5*",
+						"*claude-haiku-5*",
+						"*claude-fable-5*",
+						"*claude-mythos-5*",
+					},
+					EffectiveMaxLongEdge: 2576,
+					EffectiveMaxPixels:   3750656,
+				},
+			},
+		},
+	},
+	{
 		Key:       "amazon_bedrock.conversation.anthropic_messages.create~mantle_sigv4",
 		Provider:  "amazon_bedrock",
 		Operation: "conversation.anthropic_messages.create",
@@ -11105,6 +12533,733 @@ var Endpoints = []Endpoint{
 		},
 	},
 	{
+		Key:       "amazon_bedrock.embedding.create~mantle",
+		Provider:  "amazon_bedrock",
+		Operation: "embedding.create",
+		Variant:   "mantle",
+		Method:    EndpointMethodPost,
+		Path:      "/v1/embeddings",
+		Template: PathTemplate{
+			Segments: []PathSegment{
+				{
+					Kind:    PathSegmentKindLiteral,
+					Literal: "v1",
+				},
+				{
+					Kind:    PathSegmentKindLiteral,
+					Literal: "embeddings",
+				},
+			},
+			Pattern: regexp.MustCompile("^/v1/embeddings$"),
+		},
+		RequestBodyKind:   EndpointRequestBodyKindJSON,
+		ResponseBodyKind:  EndpointResponseBodyKindJSON,
+		EndpointType:      "embedding",
+		Format:            "openai_compatible",
+		Codec:             "openai_embedding",
+		ProviderNamespace: "openai",
+		Transport:         EndpointTransportHTTP,
+		Streaming: Streaming{
+			Mode: StreamingModeNone,
+		},
+		Credential: Credential{
+			HeaderName:  "Authorization",
+			ValuePrefix: "Bearer ",
+			Scheme:      CredentialSchemeAPIKey,
+		},
+		Eligibility: Eligibility{
+			ProviderOutbound: true,
+		},
+		Runtime: Runtime{
+			Supported: true,
+		},
+		SideEffect: SideEffect{
+			Idempotency: SideEffectIdempotencySafeRead,
+			Effect:      SideEffectEffectNone,
+		},
+		ContentSignal: ContentSignal{
+			Transport:          ContentSignalTransportJSON,
+			FirstContent:       ContentSignalFirstContentFirstNonEmpty,
+			UnknownEventPolicy: ContentSignalUnknownEventPolicyNeutral,
+			Body: ContentSignalBody{
+				RequireContent: true,
+				ContentPaths: []Path{
+					{
+						Path:  "data[].embedding",
+						GJSON: "data.#.embedding",
+					},
+				},
+				ErrorPaths: []Path{
+					{
+						Path:  "error",
+						GJSON: "error",
+					},
+				},
+			},
+		},
+		Usage: &UsageRule{
+			StreamSemantics: UsageRuleStreamSemanticsNone,
+			Roots: UsageRuleRoots{
+				Body: &Path{
+					Path:  "usage",
+					GJSON: "usage",
+				},
+			},
+			Fields: []UsageField{
+				{
+					Target: UsageTargetInputTokens,
+					Expr: Expr{
+						Kind: ExprKindRef,
+						Ref: &Operand{
+							Side: OperandSideWire,
+							Path: Path{
+								Path:  "prompt_tokens",
+								GJSON: "prompt_tokens",
+							},
+							From: OperandFromUsage,
+						},
+						HasDefault: true,
+					},
+				},
+			},
+		},
+		InPlaceRewrites: []InPlaceRewrite{
+			{
+				ID:     InPlaceRewriteIDModelRedirect,
+				Target: InPlaceRewriteTargetBody,
+				Path: &Path{
+					Path:  "model",
+					GJSON: "model",
+				},
+				Value: InPlaceRewriteValueUpstreamModel,
+			},
+		},
+		RequestFeatures: []RequestFeature{
+			{
+				Feature: RequestFeatureFeatureModel,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "model",
+						GJSON: "model",
+					},
+				},
+				Extract: RequestFeatureExtractValue,
+			},
+		},
+	},
+	{
+		Key:       "amazon_bedrock.embedding.create~mantle_sigv4",
+		Provider:  "amazon_bedrock",
+		Operation: "embedding.create",
+		Variant:   "mantle_sigv4",
+		Method:    EndpointMethodPost,
+		Path:      "/v1/embeddings",
+		Template: PathTemplate{
+			Segments: []PathSegment{
+				{
+					Kind:    PathSegmentKindLiteral,
+					Literal: "v1",
+				},
+				{
+					Kind:    PathSegmentKindLiteral,
+					Literal: "embeddings",
+				},
+			},
+			Pattern: regexp.MustCompile("^/v1/embeddings$"),
+		},
+		RequestBodyKind:   EndpointRequestBodyKindJSON,
+		ResponseBodyKind:  EndpointResponseBodyKindJSON,
+		EndpointType:      "embedding",
+		Format:            "openai_compatible",
+		Codec:             "openai_embedding",
+		ProviderNamespace: "openai",
+		Transport:         EndpointTransportHTTP,
+		Streaming: Streaming{
+			Mode: StreamingModeNone,
+		},
+		Credential: Credential{
+			HeaderName: "Authorization",
+			Scheme:     CredentialSchemeAwsSigv4,
+			Service:    "bedrock-mantle",
+		},
+		Eligibility: Eligibility{
+			ProviderOutbound: true,
+		},
+		Runtime: Runtime{
+			Supported: true,
+		},
+		SideEffect: SideEffect{
+			Idempotency: SideEffectIdempotencySafeRead,
+			Effect:      SideEffectEffectNone,
+		},
+		ContentSignal: ContentSignal{
+			Transport:          ContentSignalTransportJSON,
+			FirstContent:       ContentSignalFirstContentFirstNonEmpty,
+			UnknownEventPolicy: ContentSignalUnknownEventPolicyNeutral,
+			Body: ContentSignalBody{
+				RequireContent: true,
+				ContentPaths: []Path{
+					{
+						Path:  "data[].embedding",
+						GJSON: "data.#.embedding",
+					},
+				},
+				ErrorPaths: []Path{
+					{
+						Path:  "error",
+						GJSON: "error",
+					},
+				},
+			},
+		},
+		Usage: &UsageRule{
+			StreamSemantics: UsageRuleStreamSemanticsNone,
+			Roots: UsageRuleRoots{
+				Body: &Path{
+					Path:  "usage",
+					GJSON: "usage",
+				},
+			},
+			Fields: []UsageField{
+				{
+					Target: UsageTargetInputTokens,
+					Expr: Expr{
+						Kind: ExprKindRef,
+						Ref: &Operand{
+							Side: OperandSideWire,
+							Path: Path{
+								Path:  "prompt_tokens",
+								GJSON: "prompt_tokens",
+							},
+							From: OperandFromUsage,
+						},
+						HasDefault: true,
+					},
+				},
+			},
+		},
+		InPlaceRewrites: []InPlaceRewrite{
+			{
+				ID:     InPlaceRewriteIDModelRedirect,
+				Target: InPlaceRewriteTargetBody,
+				Path: &Path{
+					Path:  "model",
+					GJSON: "model",
+				},
+				Value: InPlaceRewriteValueUpstreamModel,
+			},
+		},
+		RequestFeatures: []RequestFeature{
+			{
+				Feature: RequestFeatureFeatureModel,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "model",
+						GJSON: "model",
+					},
+				},
+				Extract: RequestFeatureExtractValue,
+			},
+		},
+	},
+	{
+		Key:       "amazon_bedrock.model.list",
+		Provider:  "amazon_bedrock",
+		Operation: "model.list",
+		Method:    EndpointMethodGet,
+		Path:      "/foundation-models",
+		Template: PathTemplate{
+			Segments: []PathSegment{
+				{
+					Kind:    PathSegmentKindLiteral,
+					Literal: "foundation-models",
+				},
+			},
+			Pattern: regexp.MustCompile("^/foundation-models$"),
+		},
+		RequestBodyKind:  EndpointRequestBodyKindNone,
+		ResponseBodyKind: EndpointResponseBodyKindJSON,
+		EndpointType:     "model",
+		Format:           "bedrock_converse",
+		Transport:        EndpointTransportHTTP,
+		Streaming: Streaming{
+			Mode: StreamingModeNone,
+		},
+		Credential: Credential{
+			HeaderName:  "Authorization",
+			ValuePrefix: "Bearer ",
+			Scheme:      CredentialSchemeAPIKey,
+		},
+		Eligibility: Eligibility{
+			ProviderOutbound: true,
+		},
+		Runtime: Runtime{
+			Supported: true,
+		},
+		SideEffect: SideEffect{
+			Idempotency: SideEffectIdempotencySafeRead,
+			Effect:      SideEffectEffectNone,
+		},
+		ContentSignal: ContentSignal{
+			Transport:          ContentSignalTransportJSON,
+			FirstContent:       ContentSignalFirstContentFirstNonEmpty,
+			UnknownEventPolicy: ContentSignalUnknownEventPolicyNeutral,
+			Body: ContentSignalBody{
+				ContentPaths: []Path{
+					{
+						Path:  "modelSummaries",
+						GJSON: "modelSummaries",
+					},
+				},
+				ErrorPaths: []Path{
+					{
+						Path:  "message",
+						GJSON: "message",
+					},
+				},
+				RequiredPaths: []Path{
+					{
+						Path:  "modelSummaries",
+						GJSON: "modelSummaries",
+					},
+				},
+			},
+		},
+	},
+	{
+		Key:       "amazon_bedrock.model.list~mantle",
+		Provider:  "amazon_bedrock",
+		Operation: "model.list",
+		Variant:   "mantle",
+		Method:    EndpointMethodGet,
+		Path:      "/v1/models",
+		Template: PathTemplate{
+			Segments: []PathSegment{
+				{
+					Kind:    PathSegmentKindLiteral,
+					Literal: "v1",
+				},
+				{
+					Kind:    PathSegmentKindLiteral,
+					Literal: "models",
+				},
+			},
+			Pattern: regexp.MustCompile("^/v1/models$"),
+		},
+		RequestBodyKind:  EndpointRequestBodyKindNone,
+		ResponseBodyKind: EndpointResponseBodyKindJSON,
+		EndpointType:     "model",
+		Format:           "openai_compatible",
+		Transport:        EndpointTransportHTTP,
+		Streaming: Streaming{
+			Mode: StreamingModeNone,
+		},
+		Credential: Credential{
+			HeaderName:  "Authorization",
+			ValuePrefix: "Bearer ",
+			Scheme:      CredentialSchemeAPIKey,
+		},
+		Eligibility: Eligibility{
+			ProviderOutbound: true,
+		},
+		Runtime: Runtime{
+			Supported: true,
+		},
+		SideEffect: SideEffect{
+			Idempotency: SideEffectIdempotencySafeRead,
+			Effect:      SideEffectEffectNone,
+		},
+		ContentSignal: ContentSignal{
+			Transport:          ContentSignalTransportJSON,
+			FirstContent:       ContentSignalFirstContentFirstNonEmpty,
+			UnknownEventPolicy: ContentSignalUnknownEventPolicyNeutral,
+			Body: ContentSignalBody{
+				ContentPaths: []Path{
+					{
+						Path:  "data",
+						GJSON: "data",
+					},
+				},
+				ErrorPaths: []Path{
+					{
+						Path:  "error",
+						GJSON: "error",
+					},
+				},
+				RequiredPaths: []Path{
+					{
+						Path:  "data",
+						GJSON: "data",
+					},
+				},
+			},
+		},
+	},
+	{
+		Key:       "amazon_bedrock.model.list~mantle_sigv4",
+		Provider:  "amazon_bedrock",
+		Operation: "model.list",
+		Variant:   "mantle_sigv4",
+		Method:    EndpointMethodGet,
+		Path:      "/v1/models",
+		Template: PathTemplate{
+			Segments: []PathSegment{
+				{
+					Kind:    PathSegmentKindLiteral,
+					Literal: "v1",
+				},
+				{
+					Kind:    PathSegmentKindLiteral,
+					Literal: "models",
+				},
+			},
+			Pattern: regexp.MustCompile("^/v1/models$"),
+		},
+		RequestBodyKind:  EndpointRequestBodyKindNone,
+		ResponseBodyKind: EndpointResponseBodyKindJSON,
+		EndpointType:     "model",
+		Format:           "openai_compatible",
+		Transport:        EndpointTransportHTTP,
+		Streaming: Streaming{
+			Mode: StreamingModeNone,
+		},
+		Credential: Credential{
+			HeaderName: "Authorization",
+			Scheme:     CredentialSchemeAwsSigv4,
+			Service:    "bedrock-mantle",
+		},
+		Eligibility: Eligibility{
+			ProviderOutbound: true,
+		},
+		Runtime: Runtime{
+			Supported: true,
+		},
+		SideEffect: SideEffect{
+			Idempotency: SideEffectIdempotencySafeRead,
+			Effect:      SideEffectEffectNone,
+		},
+		ContentSignal: ContentSignal{
+			Transport:          ContentSignalTransportJSON,
+			FirstContent:       ContentSignalFirstContentFirstNonEmpty,
+			UnknownEventPolicy: ContentSignalUnknownEventPolicyNeutral,
+			Body: ContentSignalBody{
+				ContentPaths: []Path{
+					{
+						Path:  "data",
+						GJSON: "data",
+					},
+				},
+				ErrorPaths: []Path{
+					{
+						Path:  "error",
+						GJSON: "error",
+					},
+				},
+				RequiredPaths: []Path{
+					{
+						Path:  "data",
+						GJSON: "data",
+					},
+				},
+			},
+		},
+	},
+	{
+		Key:       "amazon_bedrock.model.list~sigv4",
+		Provider:  "amazon_bedrock",
+		Operation: "model.list",
+		Variant:   "sigv4",
+		Method:    EndpointMethodGet,
+		Path:      "/foundation-models",
+		Template: PathTemplate{
+			Segments: []PathSegment{
+				{
+					Kind:    PathSegmentKindLiteral,
+					Literal: "foundation-models",
+				},
+			},
+			Pattern: regexp.MustCompile("^/foundation-models$"),
+		},
+		RequestBodyKind:  EndpointRequestBodyKindNone,
+		ResponseBodyKind: EndpointResponseBodyKindJSON,
+		EndpointType:     "model",
+		Format:           "bedrock_converse",
+		Transport:        EndpointTransportHTTP,
+		Streaming: Streaming{
+			Mode: StreamingModeNone,
+		},
+		Credential: Credential{
+			HeaderName: "Authorization",
+			Scheme:     CredentialSchemeAwsSigv4,
+			Service:    "bedrock",
+		},
+		Eligibility: Eligibility{
+			ProviderOutbound: true,
+		},
+		Runtime: Runtime{
+			Supported: true,
+		},
+		SideEffect: SideEffect{
+			Idempotency: SideEffectIdempotencySafeRead,
+			Effect:      SideEffectEffectNone,
+		},
+		ContentSignal: ContentSignal{
+			Transport:          ContentSignalTransportJSON,
+			FirstContent:       ContentSignalFirstContentFirstNonEmpty,
+			UnknownEventPolicy: ContentSignalUnknownEventPolicyNeutral,
+			Body: ContentSignalBody{
+				ContentPaths: []Path{
+					{
+						Path:  "modelSummaries",
+						GJSON: "modelSummaries",
+					},
+				},
+				ErrorPaths: []Path{
+					{
+						Path:  "message",
+						GJSON: "message",
+					},
+				},
+				RequiredPaths: []Path{
+					{
+						Path:  "modelSummaries",
+						GJSON: "modelSummaries",
+					},
+				},
+			},
+		},
+	},
+	{
+		Key:       "amazon_bedrock.token_count.create",
+		Provider:  "amazon_bedrock",
+		Operation: "token_count.create",
+		Method:    EndpointMethodPost,
+		Path:      "/model/{model}/count-tokens",
+		Template: PathTemplate{
+			Segments: []PathSegment{
+				{
+					Kind:    PathSegmentKindLiteral,
+					Literal: "model",
+				},
+				{
+					Kind: PathSegmentKindSimple,
+					Var:  "model",
+				},
+				{
+					Kind:    PathSegmentKindLiteral,
+					Literal: "count-tokens",
+				},
+			},
+			Pattern: regexp.MustCompile("^/model/(?P<model>[^/]+)/count-tokens$"),
+		},
+		Parameters: []Parameter{
+			{
+				Name:     "model",
+				In:       ParameterInPath,
+				Required: true,
+			},
+		},
+		RequestBodyKind:   EndpointRequestBodyKindJSON,
+		ResponseBodyKind:  EndpointResponseBodyKindJSON,
+		EndpointType:      "token_count",
+		Format:            "bedrock_converse",
+		Codec:             "bedrock_count_tokens",
+		ProviderNamespace: "bedrock",
+		Transport:         EndpointTransportHTTP,
+		Streaming: Streaming{
+			Mode: StreamingModeNone,
+		},
+		Credential: Credential{
+			HeaderName:  "Authorization",
+			ValuePrefix: "Bearer ",
+			Scheme:      CredentialSchemeAPIKey,
+		},
+		Eligibility: Eligibility{
+			ProviderOutbound: true,
+		},
+		Runtime: Runtime{
+			Supported: true,
+		},
+		SideEffect: SideEffect{
+			Idempotency: SideEffectIdempotencySafeRead,
+			Effect:      SideEffectEffectNone,
+		},
+		ContentSignal: ContentSignal{
+			Transport:          ContentSignalTransportJSON,
+			FirstContent:       ContentSignalFirstContentFirstNonEmpty,
+			UnknownEventPolicy: ContentSignalUnknownEventPolicyNeutral,
+			Body: ContentSignalBody{
+				RequireContent: true,
+				ContentPaths: []Path{
+					{
+						Path:  "inputTokens",
+						GJSON: "inputTokens",
+					},
+				},
+				ErrorPaths: []Path{
+					{
+						Path:  "message",
+						GJSON: "message",
+					},
+				},
+			},
+		},
+		Usage: &UsageRule{
+			Free:            true,
+			StreamSemantics: UsageRuleStreamSemanticsNone,
+		},
+		InPlaceRewrites: []InPlaceRewrite{
+			{
+				ID:     InPlaceRewriteIDModelRedirect,
+				Target: InPlaceRewriteTargetPathParam,
+				Param:  "model",
+				Value:  InPlaceRewriteValueUpstreamModel,
+			},
+		},
+		RequestFeatures: []RequestFeature{
+			{
+				Feature: RequestFeatureFeatureModel,
+				Source:  RequestFeatureSourcePathParam,
+				Param:   "model",
+				Extract: RequestFeatureExtractValue,
+			},
+			{
+				Feature: RequestFeatureFeatureTools,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "input.converse.toolConfig.tools",
+						GJSON: "input.converse.toolConfig.tools",
+					},
+				},
+				Extract:   RequestFeatureExtractNonEmpty,
+				ValueType: RequestFeatureValueTypeArray,
+			},
+			{
+				Feature: RequestFeatureFeatureToolCount,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "input.converse.toolConfig.tools",
+						GJSON: "input.converse.toolConfig.tools",
+					},
+				},
+				Extract:   RequestFeatureExtractCount,
+				ValueType: RequestFeatureValueTypeArray,
+			},
+			{
+				Feature: RequestFeatureFeatureToolChoice,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "input.converse.toolConfig.toolChoice",
+						GJSON: "input.converse.toolConfig.toolChoice",
+					},
+				},
+				Extract:   RequestFeatureExtractExists,
+				ValueType: RequestFeatureValueTypeObject,
+			},
+			{
+				Feature: RequestFeatureFeatureDiscriminators,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "input.converse.messages[].role",
+						GJSON: "input.converse.messages.#.role",
+					},
+				},
+				Extract:   RequestFeatureExtractExists,
+				ValueType: RequestFeatureValueTypeString,
+			},
+			{
+				Feature: RequestFeatureFeatureContainers,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "input.converse.messages[].content",
+						GJSON: "input.converse.messages.#.content",
+					},
+				},
+				Extract:   RequestFeatureExtractExists,
+				ValueType: RequestFeatureValueTypeArray,
+			},
+			{
+				Feature: RequestFeatureFeatureMessageCount,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "input.converse.messages",
+						GJSON: "input.converse.messages",
+					},
+				},
+				Extract:   RequestFeatureExtractCount,
+				ValueType: RequestFeatureValueTypeArray,
+			},
+			{
+				Feature: RequestFeatureFeatureImageInput,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "input.converse.messages[].content[].image",
+						GJSON: "input.converse.messages.#.content.#.image",
+					},
+				},
+				Extract: RequestFeatureExtractExists,
+			},
+			{
+				Feature: RequestFeatureFeatureFileInput,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "input.converse.messages[].content[].document",
+						GJSON: "input.converse.messages.#.content.#.document",
+					},
+					{
+						Path:  "input.converse.messages[].content[].video",
+						GJSON: "input.converse.messages.#.content.#.video",
+					},
+				},
+				Extract: RequestFeatureExtractExists,
+			},
+			{
+				Feature: RequestFeatureFeatureAudioInput,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "input.converse.messages[].content[].audio",
+						GJSON: "input.converse.messages.#.content.#.audio",
+					},
+				},
+				Extract: RequestFeatureExtractExists,
+			},
+			{
+				Feature: RequestFeatureFeatureContainers,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "input",
+						GJSON: "input",
+					},
+					{
+						Path:  "input.converse",
+						GJSON: "input.converse",
+					},
+					{
+						Path:  "input.converse.toolConfig",
+						GJSON: "input.converse.toolConfig",
+					},
+				},
+				Extract:   RequestFeatureExtractExists,
+				ValueType: RequestFeatureValueTypeObject,
+			},
+		},
+		ImageInput: &ImageInputLimits{
+			Formats: []string{"image/png", "image/jpeg", "image/gif", "image/webp"},
+		},
+	},
+	{
 		Key:       "amazon_bedrock.token_count.create~anthropic",
 		Provider:  "amazon_bedrock",
 		Operation: "token_count.create",
@@ -11877,6 +14032,235 @@ var Endpoints = []Endpoint{
 					EffectiveMaxPixels:   3750656,
 				},
 			},
+		},
+	},
+	{
+		Key:       "amazon_bedrock.token_count.create~sigv4",
+		Provider:  "amazon_bedrock",
+		Operation: "token_count.create",
+		Variant:   "sigv4",
+		Method:    EndpointMethodPost,
+		Path:      "/model/{model}/count-tokens",
+		Template: PathTemplate{
+			Segments: []PathSegment{
+				{
+					Kind:    PathSegmentKindLiteral,
+					Literal: "model",
+				},
+				{
+					Kind: PathSegmentKindSimple,
+					Var:  "model",
+				},
+				{
+					Kind:    PathSegmentKindLiteral,
+					Literal: "count-tokens",
+				},
+			},
+			Pattern: regexp.MustCompile("^/model/(?P<model>[^/]+)/count-tokens$"),
+		},
+		Parameters: []Parameter{
+			{
+				Name:     "model",
+				In:       ParameterInPath,
+				Required: true,
+			},
+		},
+		RequestBodyKind:   EndpointRequestBodyKindJSON,
+		ResponseBodyKind:  EndpointResponseBodyKindJSON,
+		EndpointType:      "token_count",
+		Format:            "bedrock_converse",
+		Codec:             "bedrock_count_tokens",
+		ProviderNamespace: "bedrock",
+		Transport:         EndpointTransportHTTP,
+		Streaming: Streaming{
+			Mode: StreamingModeNone,
+		},
+		Credential: Credential{
+			HeaderName: "Authorization",
+			Scheme:     CredentialSchemeAwsSigv4,
+			Service:    "bedrock",
+		},
+		Eligibility: Eligibility{
+			ProviderOutbound: true,
+		},
+		Runtime: Runtime{
+			Supported: true,
+		},
+		SideEffect: SideEffect{
+			Idempotency: SideEffectIdempotencySafeRead,
+			Effect:      SideEffectEffectNone,
+		},
+		ContentSignal: ContentSignal{
+			Transport:          ContentSignalTransportJSON,
+			FirstContent:       ContentSignalFirstContentFirstNonEmpty,
+			UnknownEventPolicy: ContentSignalUnknownEventPolicyNeutral,
+			Body: ContentSignalBody{
+				RequireContent: true,
+				ContentPaths: []Path{
+					{
+						Path:  "inputTokens",
+						GJSON: "inputTokens",
+					},
+				},
+				ErrorPaths: []Path{
+					{
+						Path:  "message",
+						GJSON: "message",
+					},
+				},
+			},
+		},
+		Usage: &UsageRule{
+			Free:            true,
+			StreamSemantics: UsageRuleStreamSemanticsNone,
+		},
+		InPlaceRewrites: []InPlaceRewrite{
+			{
+				ID:     InPlaceRewriteIDModelRedirect,
+				Target: InPlaceRewriteTargetPathParam,
+				Param:  "model",
+				Value:  InPlaceRewriteValueUpstreamModel,
+			},
+		},
+		RequestFeatures: []RequestFeature{
+			{
+				Feature: RequestFeatureFeatureModel,
+				Source:  RequestFeatureSourcePathParam,
+				Param:   "model",
+				Extract: RequestFeatureExtractValue,
+			},
+			{
+				Feature: RequestFeatureFeatureTools,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "input.converse.toolConfig.tools",
+						GJSON: "input.converse.toolConfig.tools",
+					},
+				},
+				Extract:   RequestFeatureExtractNonEmpty,
+				ValueType: RequestFeatureValueTypeArray,
+			},
+			{
+				Feature: RequestFeatureFeatureToolCount,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "input.converse.toolConfig.tools",
+						GJSON: "input.converse.toolConfig.tools",
+					},
+				},
+				Extract:   RequestFeatureExtractCount,
+				ValueType: RequestFeatureValueTypeArray,
+			},
+			{
+				Feature: RequestFeatureFeatureToolChoice,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "input.converse.toolConfig.toolChoice",
+						GJSON: "input.converse.toolConfig.toolChoice",
+					},
+				},
+				Extract:   RequestFeatureExtractExists,
+				ValueType: RequestFeatureValueTypeObject,
+			},
+			{
+				Feature: RequestFeatureFeatureDiscriminators,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "input.converse.messages[].role",
+						GJSON: "input.converse.messages.#.role",
+					},
+				},
+				Extract:   RequestFeatureExtractExists,
+				ValueType: RequestFeatureValueTypeString,
+			},
+			{
+				Feature: RequestFeatureFeatureContainers,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "input.converse.messages[].content",
+						GJSON: "input.converse.messages.#.content",
+					},
+				},
+				Extract:   RequestFeatureExtractExists,
+				ValueType: RequestFeatureValueTypeArray,
+			},
+			{
+				Feature: RequestFeatureFeatureMessageCount,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "input.converse.messages",
+						GJSON: "input.converse.messages",
+					},
+				},
+				Extract:   RequestFeatureExtractCount,
+				ValueType: RequestFeatureValueTypeArray,
+			},
+			{
+				Feature: RequestFeatureFeatureImageInput,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "input.converse.messages[].content[].image",
+						GJSON: "input.converse.messages.#.content.#.image",
+					},
+				},
+				Extract: RequestFeatureExtractExists,
+			},
+			{
+				Feature: RequestFeatureFeatureFileInput,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "input.converse.messages[].content[].document",
+						GJSON: "input.converse.messages.#.content.#.document",
+					},
+					{
+						Path:  "input.converse.messages[].content[].video",
+						GJSON: "input.converse.messages.#.content.#.video",
+					},
+				},
+				Extract: RequestFeatureExtractExists,
+			},
+			{
+				Feature: RequestFeatureFeatureAudioInput,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "input.converse.messages[].content[].audio",
+						GJSON: "input.converse.messages.#.content.#.audio",
+					},
+				},
+				Extract: RequestFeatureExtractExists,
+			},
+			{
+				Feature: RequestFeatureFeatureContainers,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "input",
+						GJSON: "input",
+					},
+					{
+						Path:  "input.converse",
+						GJSON: "input.converse",
+					},
+					{
+						Path:  "input.converse.toolConfig",
+						GJSON: "input.converse.toolConfig",
+					},
+				},
+				Extract:   RequestFeatureExtractExists,
+				ValueType: RequestFeatureValueTypeObject,
+			},
+		},
+		ImageInput: &ImageInputLimits{
+			Formats: []string{"image/png", "image/jpeg", "image/gif", "image/webp"},
 		},
 	},
 	{
@@ -18645,9 +21029,13 @@ var Endpoints = []Endpoint{
 		Operation: "audio.speech",
 		Variant:   "dated",
 		Method:    EndpointMethodPost,
-		Path:      "/deployments/{deployment_id}/audio/speech",
+		Path:      "/openai/deployments/{deployment_id}/audio/speech",
 		Template: PathTemplate{
 			Segments: []PathSegment{
+				{
+					Kind:    PathSegmentKindLiteral,
+					Literal: "openai",
+				},
 				{
 					Kind:    PathSegmentKindLiteral,
 					Literal: "deployments",
@@ -18665,7 +21053,7 @@ var Endpoints = []Endpoint{
 					Literal: "speech",
 				},
 			},
-			Pattern: regexp.MustCompile("^/deployments/(?P<deployment_id>[^/]+)/audio/speech$"),
+			Pattern: regexp.MustCompile("^/openai/deployments/(?P<deployment_id>[^/]+)/audio/speech$"),
 		},
 		Parameters: []Parameter{
 			{
@@ -19164,9 +21552,13 @@ var Endpoints = []Endpoint{
 		Operation: "audio.transcribe",
 		Variant:   "dated",
 		Method:    EndpointMethodPost,
-		Path:      "/deployments/{deployment_id}/audio/transcriptions",
+		Path:      "/openai/deployments/{deployment_id}/audio/transcriptions",
 		Template: PathTemplate{
 			Segments: []PathSegment{
+				{
+					Kind:    PathSegmentKindLiteral,
+					Literal: "openai",
+				},
 				{
 					Kind:    PathSegmentKindLiteral,
 					Literal: "deployments",
@@ -19184,7 +21576,7 @@ var Endpoints = []Endpoint{
 					Literal: "transcriptions",
 				},
 			},
-			Pattern: regexp.MustCompile("^/deployments/(?P<deployment_id>[^/]+)/audio/transcriptions$"),
+			Pattern: regexp.MustCompile("^/openai/deployments/(?P<deployment_id>[^/]+)/audio/transcriptions$"),
 		},
 		Parameters: []Parameter{
 			{
@@ -19421,6 +21813,1432 @@ var Endpoints = []Endpoint{
 			},
 		},
 		OperationCapabilities: []OperationCapability{OperationCapabilityAudio},
+	},
+	{
+		Key:       "azure.conversation.anthropic_messages.create",
+		Provider:  "azure",
+		Operation: "conversation.anthropic_messages.create",
+		Method:    EndpointMethodPost,
+		Path:      "/anthropic/v1/messages",
+		Template: PathTemplate{
+			Segments: []PathSegment{
+				{
+					Kind:    PathSegmentKindLiteral,
+					Literal: "anthropic",
+				},
+				{
+					Kind:    PathSegmentKindLiteral,
+					Literal: "v1",
+				},
+				{
+					Kind:    PathSegmentKindLiteral,
+					Literal: "messages",
+				},
+			},
+			Pattern: regexp.MustCompile("^/anthropic/v1/messages$"),
+		},
+		Parameters: []Parameter{
+			{
+				Name:       "anthropic-version",
+				In:         ParameterInHeader,
+				Required:   true,
+				Default:    "2023-06-01",
+				HasDefault: true,
+			},
+		},
+		RequestBodyKind:   EndpointRequestBodyKindJSON,
+		ResponseBodyKind:  EndpointResponseBodyKindJSON,
+		EndpointType:      "conversation",
+		Format:            "anthropic_messages",
+		Codec:             "anthropic_messages",
+		ProviderNamespace: "anthropic",
+		Transport:         EndpointTransportHTTP,
+		Streaming: Streaming{
+			Mode: StreamingModeBodyFlag,
+			FlagPath: &Path{
+				Path:  "stream",
+				GJSON: "stream",
+			},
+		},
+		Credential: Credential{
+			HeaderName: "x-api-key",
+			Scheme:     CredentialSchemeAPIKey,
+		},
+		Eligibility: Eligibility{
+			ProviderOutbound: true,
+		},
+		Runtime: Runtime{
+			Supported: true,
+		},
+		SideEffect: SideEffect{
+			Idempotency: SideEffectIdempotencyGeneration,
+			Effect:      SideEffectEffectGeneration,
+		},
+		ContentSignal: ContentSignal{
+			Transport:          ContentSignalTransportJSON,
+			FirstContent:       ContentSignalFirstContentFirstNonEmpty,
+			UnknownEventPolicy: ContentSignalUnknownEventPolicyNeutral,
+			Stream: &ContentSignalStream{
+				ContentRules: []FrameRule{
+					{
+						EventTypes: []string{"content_block_delta"},
+						AnyPaths: []Path{
+							{
+								Path:  "delta.text",
+								GJSON: "delta.text",
+							},
+							{
+								Path:  "delta.partial_json",
+								GJSON: "delta.partial_json",
+							},
+							{
+								Path:  "delta.thinking",
+								GJSON: "delta.thinking",
+							},
+							{
+								Path:  "delta.signature",
+								GJSON: "delta.signature",
+							},
+							{
+								Path:  "delta.citation",
+								GJSON: "delta.citation",
+							},
+							{
+								Path:  "delta.content",
+								GJSON: "delta.content",
+							},
+						},
+						Note: "text_delta / input_json_delta / thinking_delta / signature_delta / citations_delta / compaction_delta",
+					},
+					{
+						EventTypes: []string{"content_block_start"},
+						AnyPaths: []Path{
+							{
+								Path:  "content_block.content",
+								GJSON: "content_block.content",
+							},
+						},
+						Note: "compaction start 帧可携带非空 summary",
+					},
+					{
+						EventTypes: []string{"content_block_start"},
+						ValueMatches: []ValueMatch{
+							{
+								Path: Path{
+									Path:  "content_block.type",
+									GJSON: "content_block.type",
+								},
+								Values: []string{"tool_use", "server_tool_use", "mcp_tool_use", "redacted_thinking"},
+							},
+						},
+						Note: "start 帧即携带实体 payload 的内容块",
+					},
+				},
+				NeutralEvents:  []string{"message_delta", "content_block_stop", "ping"},
+				ProgressEvents: []string{"message_start"},
+				ProgressRules: []FrameRule{
+					{
+						EventTypes: []string{"content_block_start"},
+						ValueMatches: []ValueMatch{
+							{
+								Path: Path{
+									Path:  "content_block.type",
+									GJSON: "content_block.type",
+								},
+								Values: []string{"thinking"},
+							},
+						},
+						Note: "thinking 块开始",
+					},
+				},
+				ErrorRules: []FrameRule{
+					{
+						EventTypes: []string{"error"},
+						Note:       "SSE event: error",
+					},
+					{
+						AnyPaths: []Path{
+							{
+								Path:  "error",
+								GJSON: "error",
+							},
+						},
+						Note: "任意帧携带非空顶层 error 对象",
+					},
+				},
+				TerminalEvents: []string{"message_stop"},
+			},
+			Body: ContentSignalBody{
+				RequireContent: true,
+				ContentPaths: []Path{
+					{
+						Path:  "content",
+						GJSON: "content",
+					},
+				},
+				AcceptValueMatches: []ValueMatch{
+					{
+						Path: Path{
+							Path:  "stop_reason",
+							GJSON: "stop_reason",
+						},
+						Values: []string{"refusal"},
+					},
+				},
+				ErrorPaths: []Path{
+					{
+						Path:  "error",
+						GJSON: "error",
+					},
+				},
+				ErrorValueMatches: []ValueMatch{
+					{
+						Path: Path{
+							Path:  "type",
+							GJSON: "type",
+						},
+						Values: []string{"error"},
+					},
+				},
+			},
+		},
+		Usage: &UsageRule{
+			StreamSemantics: UsageRuleStreamSemanticsCumulativeSnapshot,
+			Roots: UsageRuleRoots{
+				Body: &Path{
+					Path:  "usage",
+					GJSON: "usage",
+				},
+				Stream: []UsageStreamRoot{
+					{
+						EventTypes: []string{"message_start"},
+						Path: Path{
+							Path:  "message.usage",
+							GJSON: "message.usage",
+						},
+					},
+					{
+						EventTypes: []string{"message_delta"},
+						Path: Path{
+							Path:  "usage",
+							GJSON: "usage",
+						},
+					},
+				},
+			},
+			Fields: []UsageField{
+				{
+					Target: UsageTargetInputTokens,
+					Expr: Expr{
+						Kind: ExprKindOp,
+						Op:   ExprOpAdd,
+						Args: []Expr{
+							{
+								Kind: ExprKindOp,
+								Op:   ExprOpCoalesce,
+								Args: []Expr{
+									{
+										Kind: ExprKindOp,
+										Op:   ExprOpSum,
+										Args: []Expr{
+											{
+												Kind: ExprKindRef,
+												Ref: &Operand{
+													Side: OperandSideWire,
+													Path: Path{
+														Path:  "iterations[](type=compaction).input_tokens",
+														GJSON: "iterations.#(type==\"compaction\")#.input_tokens",
+													},
+													From: OperandFromUsage,
+												},
+											},
+										},
+									},
+									{
+										Kind: ExprKindConst,
+									},
+								},
+							},
+							{
+								Kind: ExprKindOp,
+								Op:   ExprOpCoalesce,
+								Args: []Expr{
+									{
+										Kind: ExprKindOp,
+										Op:   ExprOpSum,
+										Args: []Expr{
+											{
+												Kind: ExprKindRef,
+												Ref: &Operand{
+													Side: OperandSideWire,
+													Path: Path{
+														Path:  "iterations[](type=message).input_tokens",
+														GJSON: "iterations.#(type==\"message\")#.input_tokens",
+													},
+													From: OperandFromUsage,
+												},
+											},
+										},
+									},
+									{
+										Kind: ExprKindConst,
+									},
+								},
+							},
+							{
+								Kind: ExprKindRef,
+								Ref: &Operand{
+									Side: OperandSideWire,
+									Path: Path{
+										Path:  "cache_read_input_tokens",
+										GJSON: "cache_read_input_tokens",
+									},
+									From: OperandFromUsage,
+								},
+								HasDefault: true,
+							},
+							{
+								Kind: ExprKindOp,
+								Op:   ExprOpMax,
+								Args: []Expr{
+									{
+										Kind: ExprKindRef,
+										Ref: &Operand{
+											Side: OperandSideWire,
+											Path: Path{
+												Path:  "cache_creation_input_tokens",
+												GJSON: "cache_creation_input_tokens",
+											},
+											From: OperandFromUsage,
+										},
+										HasDefault: true,
+									},
+									{
+										Kind: ExprKindOp,
+										Op:   ExprOpAdd,
+										Args: []Expr{
+											{
+												Kind: ExprKindRef,
+												Ref: &Operand{
+													Side: OperandSideWire,
+													Path: Path{
+														Path:  "cache_creation.ephemeral_5m_input_tokens",
+														GJSON: "cache_creation.ephemeral_5m_input_tokens",
+													},
+													From: OperandFromUsage,
+												},
+												HasDefault: true,
+											},
+											{
+												Kind: ExprKindRef,
+												Ref: &Operand{
+													Side: OperandSideWire,
+													Path: Path{
+														Path:  "cache_creation.ephemeral_1h_input_tokens",
+														GJSON: "cache_creation.ephemeral_1h_input_tokens",
+													},
+													From: OperandFromUsage,
+												},
+												HasDefault: true,
+											},
+										},
+									},
+								},
+							},
+						},
+					},
+					When: &Condition{
+						Kind: ConditionKindAll,
+						All: []Condition{
+							{
+								Kind: ConditionKindAny,
+								Any: []Condition{
+									{
+										Kind: ConditionKindRef,
+										Ref: &Operand{
+											Side: OperandSideWire,
+											Path: Path{
+												Path:  "type",
+												GJSON: "type",
+											},
+											From: OperandFromDocument,
+										},
+										Op:    ConditionOpEquals,
+										Value: json.RawMessage("\"message\""),
+									},
+									{
+										Kind: ConditionKindRef,
+										Ref: &Operand{
+											Side: OperandSideWire,
+											Path: Path{
+												Path:  "type",
+												GJSON: "type",
+											},
+											From: OperandFromDocument,
+										},
+										Op:    ConditionOpEquals,
+										Value: json.RawMessage("\"message_delta\""),
+									},
+								},
+							},
+							{
+								Kind: ConditionKindAny,
+								Any: []Condition{
+									{
+										Kind: ConditionKindRef,
+										Ref: &Operand{
+											Side: OperandSideWire,
+											Path: Path{
+												Path:  "iterations[](type=compaction)",
+												GJSON: "iterations.#(type==\"compaction\")#",
+											},
+											From: OperandFromUsage,
+										},
+										Op: ConditionOpExists,
+									},
+									{
+										Kind: ConditionKindRef,
+										Ref: &Operand{
+											Side: OperandSideWire,
+											Path: Path{
+												Path:  "iterations[](type=message)",
+												GJSON: "iterations.#(type==\"message\")#",
+											},
+											From: OperandFromUsage,
+										},
+										Op: ConditionOpExists,
+									},
+								},
+							},
+							{
+								Kind: ConditionKindNot,
+								Not: &Condition{
+									Kind: ConditionKindRef,
+									Ref: &Operand{
+										Side: OperandSideWire,
+										Path: Path{
+											Path:  "iterations[](type=fallback_message)",
+											GJSON: "iterations.#(type==\"fallback_message\")#",
+										},
+										From: OperandFromUsage,
+									},
+									Op: ConditionOpExists,
+								},
+							},
+						},
+					},
+				},
+				{
+					Target: UsageTargetInputTokens,
+					Expr: Expr{
+						Kind: ExprKindOp,
+						Op:   ExprOpAdd,
+						Args: []Expr{
+							{
+								Kind: ExprKindRef,
+								Ref: &Operand{
+									Side: OperandSideWire,
+									Path: Path{
+										Path:  "input_tokens",
+										GJSON: "input_tokens",
+									},
+									From: OperandFromUsage,
+								},
+								HasDefault: true,
+							},
+							{
+								Kind: ExprKindRef,
+								Ref: &Operand{
+									Side: OperandSideWire,
+									Path: Path{
+										Path:  "cache_read_input_tokens",
+										GJSON: "cache_read_input_tokens",
+									},
+									From: OperandFromUsage,
+								},
+								HasDefault: true,
+							},
+							{
+								Kind: ExprKindOp,
+								Op:   ExprOpMax,
+								Args: []Expr{
+									{
+										Kind: ExprKindRef,
+										Ref: &Operand{
+											Side: OperandSideWire,
+											Path: Path{
+												Path:  "cache_creation_input_tokens",
+												GJSON: "cache_creation_input_tokens",
+											},
+											From: OperandFromUsage,
+										},
+										HasDefault: true,
+									},
+									{
+										Kind: ExprKindOp,
+										Op:   ExprOpAdd,
+										Args: []Expr{
+											{
+												Kind: ExprKindRef,
+												Ref: &Operand{
+													Side: OperandSideWire,
+													Path: Path{
+														Path:  "cache_creation.ephemeral_5m_input_tokens",
+														GJSON: "cache_creation.ephemeral_5m_input_tokens",
+													},
+													From: OperandFromUsage,
+												},
+												HasDefault: true,
+											},
+											{
+												Kind: ExprKindRef,
+												Ref: &Operand{
+													Side: OperandSideWire,
+													Path: Path{
+														Path:  "cache_creation.ephemeral_1h_input_tokens",
+														GJSON: "cache_creation.ephemeral_1h_input_tokens",
+													},
+													From: OperandFromUsage,
+												},
+												HasDefault: true,
+											},
+										},
+									},
+								},
+							},
+						},
+					},
+					When: &Condition{
+						Kind: ConditionKindNot,
+						Not: &Condition{
+							Kind: ConditionKindAll,
+							All: []Condition{
+								{
+									Kind: ConditionKindAny,
+									Any: []Condition{
+										{
+											Kind: ConditionKindRef,
+											Ref: &Operand{
+												Side: OperandSideWire,
+												Path: Path{
+													Path:  "type",
+													GJSON: "type",
+												},
+												From: OperandFromDocument,
+											},
+											Op:    ConditionOpEquals,
+											Value: json.RawMessage("\"message\""),
+										},
+										{
+											Kind: ConditionKindRef,
+											Ref: &Operand{
+												Side: OperandSideWire,
+												Path: Path{
+													Path:  "type",
+													GJSON: "type",
+												},
+												From: OperandFromDocument,
+											},
+											Op:    ConditionOpEquals,
+											Value: json.RawMessage("\"message_delta\""),
+										},
+									},
+								},
+								{
+									Kind: ConditionKindAny,
+									Any: []Condition{
+										{
+											Kind: ConditionKindRef,
+											Ref: &Operand{
+												Side: OperandSideWire,
+												Path: Path{
+													Path:  "iterations[](type=compaction)",
+													GJSON: "iterations.#(type==\"compaction\")#",
+												},
+												From: OperandFromUsage,
+											},
+											Op: ConditionOpExists,
+										},
+										{
+											Kind: ConditionKindRef,
+											Ref: &Operand{
+												Side: OperandSideWire,
+												Path: Path{
+													Path:  "iterations[](type=message)",
+													GJSON: "iterations.#(type==\"message\")#",
+												},
+												From: OperandFromUsage,
+											},
+											Op: ConditionOpExists,
+										},
+									},
+								},
+								{
+									Kind: ConditionKindNot,
+									Not: &Condition{
+										Kind: ConditionKindRef,
+										Ref: &Operand{
+											Side: OperandSideWire,
+											Path: Path{
+												Path:  "iterations[](type=fallback_message)",
+												GJSON: "iterations.#(type==\"fallback_message\")#",
+											},
+											From: OperandFromUsage,
+										},
+										Op: ConditionOpExists,
+									},
+								},
+							},
+						},
+					},
+				},
+				{
+					Target: UsageTargetOutputTokens,
+					Expr: Expr{
+						Kind: ExprKindOp,
+						Op:   ExprOpAdd,
+						Args: []Expr{
+							{
+								Kind: ExprKindOp,
+								Op:   ExprOpCoalesce,
+								Args: []Expr{
+									{
+										Kind: ExprKindOp,
+										Op:   ExprOpSum,
+										Args: []Expr{
+											{
+												Kind: ExprKindRef,
+												Ref: &Operand{
+													Side: OperandSideWire,
+													Path: Path{
+														Path:  "iterations[](type=compaction).output_tokens",
+														GJSON: "iterations.#(type==\"compaction\")#.output_tokens",
+													},
+													From: OperandFromUsage,
+												},
+											},
+										},
+									},
+									{
+										Kind: ExprKindConst,
+									},
+								},
+							},
+							{
+								Kind: ExprKindOp,
+								Op:   ExprOpCoalesce,
+								Args: []Expr{
+									{
+										Kind: ExprKindOp,
+										Op:   ExprOpSum,
+										Args: []Expr{
+											{
+												Kind: ExprKindRef,
+												Ref: &Operand{
+													Side: OperandSideWire,
+													Path: Path{
+														Path:  "iterations[](type=message).output_tokens",
+														GJSON: "iterations.#(type==\"message\")#.output_tokens",
+													},
+													From: OperandFromUsage,
+												},
+											},
+										},
+									},
+									{
+										Kind: ExprKindConst,
+									},
+								},
+							},
+						},
+					},
+					When: &Condition{
+						Kind: ConditionKindAll,
+						All: []Condition{
+							{
+								Kind: ConditionKindAny,
+								Any: []Condition{
+									{
+										Kind: ConditionKindRef,
+										Ref: &Operand{
+											Side: OperandSideWire,
+											Path: Path{
+												Path:  "type",
+												GJSON: "type",
+											},
+											From: OperandFromDocument,
+										},
+										Op:    ConditionOpEquals,
+										Value: json.RawMessage("\"message\""),
+									},
+									{
+										Kind: ConditionKindRef,
+										Ref: &Operand{
+											Side: OperandSideWire,
+											Path: Path{
+												Path:  "type",
+												GJSON: "type",
+											},
+											From: OperandFromDocument,
+										},
+										Op:    ConditionOpEquals,
+										Value: json.RawMessage("\"message_delta\""),
+									},
+								},
+							},
+							{
+								Kind: ConditionKindAny,
+								Any: []Condition{
+									{
+										Kind: ConditionKindRef,
+										Ref: &Operand{
+											Side: OperandSideWire,
+											Path: Path{
+												Path:  "iterations[](type=compaction)",
+												GJSON: "iterations.#(type==\"compaction\")#",
+											},
+											From: OperandFromUsage,
+										},
+										Op: ConditionOpExists,
+									},
+									{
+										Kind: ConditionKindRef,
+										Ref: &Operand{
+											Side: OperandSideWire,
+											Path: Path{
+												Path:  "iterations[](type=message)",
+												GJSON: "iterations.#(type==\"message\")#",
+											},
+											From: OperandFromUsage,
+										},
+										Op: ConditionOpExists,
+									},
+								},
+							},
+							{
+								Kind: ConditionKindNot,
+								Not: &Condition{
+									Kind: ConditionKindRef,
+									Ref: &Operand{
+										Side: OperandSideWire,
+										Path: Path{
+											Path:  "iterations[](type=fallback_message)",
+											GJSON: "iterations.#(type==\"fallback_message\")#",
+										},
+										From: OperandFromUsage,
+									},
+									Op: ConditionOpExists,
+								},
+							},
+						},
+					},
+				},
+				{
+					Target: UsageTargetOutputTokens,
+					Expr: Expr{
+						Kind: ExprKindRef,
+						Ref: &Operand{
+							Side: OperandSideWire,
+							Path: Path{
+								Path:  "output_tokens",
+								GJSON: "output_tokens",
+							},
+							From: OperandFromUsage,
+						},
+					},
+					When: &Condition{
+						Kind: ConditionKindAll,
+						All: []Condition{
+							{
+								Kind: ConditionKindAny,
+								Any: []Condition{
+									{
+										Kind: ConditionKindRef,
+										Ref: &Operand{
+											Side: OperandSideWire,
+											Path: Path{
+												Path:  "type",
+												GJSON: "type",
+											},
+											From: OperandFromDocument,
+										},
+										Op:    ConditionOpEquals,
+										Value: json.RawMessage("\"message\""),
+									},
+									{
+										Kind: ConditionKindRef,
+										Ref: &Operand{
+											Side: OperandSideWire,
+											Path: Path{
+												Path:  "type",
+												GJSON: "type",
+											},
+											From: OperandFromDocument,
+										},
+										Op:    ConditionOpEquals,
+										Value: json.RawMessage("\"message_delta\""),
+									},
+								},
+							},
+							{
+								Kind: ConditionKindNot,
+								Not: &Condition{
+									Kind: ConditionKindAll,
+									All: []Condition{
+										{
+											Kind: ConditionKindAny,
+											Any: []Condition{
+												{
+													Kind: ConditionKindRef,
+													Ref: &Operand{
+														Side: OperandSideWire,
+														Path: Path{
+															Path:  "iterations[](type=compaction)",
+															GJSON: "iterations.#(type==\"compaction\")#",
+														},
+														From: OperandFromUsage,
+													},
+													Op: ConditionOpExists,
+												},
+												{
+													Kind: ConditionKindRef,
+													Ref: &Operand{
+														Side: OperandSideWire,
+														Path: Path{
+															Path:  "iterations[](type=message)",
+															GJSON: "iterations.#(type==\"message\")#",
+														},
+														From: OperandFromUsage,
+													},
+													Op: ConditionOpExists,
+												},
+											},
+										},
+										{
+											Kind: ConditionKindNot,
+											Not: &Condition{
+												Kind: ConditionKindRef,
+												Ref: &Operand{
+													Side: OperandSideWire,
+													Path: Path{
+														Path:  "iterations[](type=fallback_message)",
+														GJSON: "iterations.#(type==\"fallback_message\")#",
+													},
+													From: OperandFromUsage,
+												},
+												Op: ConditionOpExists,
+											},
+										},
+									},
+								},
+							},
+						},
+					},
+				},
+				{
+					Target: UsageTargetReasoningTokens,
+					Expr: Expr{
+						Kind: ExprKindRef,
+						Ref: &Operand{
+							Side: OperandSideWire,
+							Path: Path{
+								Path:  "output_tokens_details.thinking_tokens",
+								GJSON: "output_tokens_details.thinking_tokens",
+							},
+							From: OperandFromUsage,
+						},
+					},
+					When: &Condition{
+						Kind: ConditionKindAny,
+						Any: []Condition{
+							{
+								Kind: ConditionKindRef,
+								Ref: &Operand{
+									Side: OperandSideWire,
+									Path: Path{
+										Path:  "type",
+										GJSON: "type",
+									},
+									From: OperandFromDocument,
+								},
+								Op:    ConditionOpEquals,
+								Value: json.RawMessage("\"message\""),
+							},
+							{
+								Kind: ConditionKindRef,
+								Ref: &Operand{
+									Side: OperandSideWire,
+									Path: Path{
+										Path:  "type",
+										GJSON: "type",
+									},
+									From: OperandFromDocument,
+								},
+								Op:    ConditionOpEquals,
+								Value: json.RawMessage("\"message_delta\""),
+							},
+						},
+					},
+				},
+				{
+					Target: UsageTargetCachedInputTokens,
+					Expr: Expr{
+						Kind: ExprKindRef,
+						Ref: &Operand{
+							Side: OperandSideWire,
+							Path: Path{
+								Path:  "cache_read_input_tokens",
+								GJSON: "cache_read_input_tokens",
+							},
+							From: OperandFromUsage,
+						},
+						HasDefault: true,
+					},
+				},
+				{
+					Target: UsageTargetCacheWriteTokens5m,
+					Expr: Expr{
+						Kind: ExprKindOp,
+						Op:   ExprOpSub,
+						Args: []Expr{
+							{
+								Kind: ExprKindOp,
+								Op:   ExprOpMax,
+								Args: []Expr{
+									{
+										Kind: ExprKindRef,
+										Ref: &Operand{
+											Side: OperandSideWire,
+											Path: Path{
+												Path:  "cache_creation_input_tokens",
+												GJSON: "cache_creation_input_tokens",
+											},
+											From: OperandFromUsage,
+										},
+										HasDefault: true,
+									},
+									{
+										Kind: ExprKindOp,
+										Op:   ExprOpAdd,
+										Args: []Expr{
+											{
+												Kind: ExprKindRef,
+												Ref: &Operand{
+													Side: OperandSideWire,
+													Path: Path{
+														Path:  "cache_creation.ephemeral_5m_input_tokens",
+														GJSON: "cache_creation.ephemeral_5m_input_tokens",
+													},
+													From: OperandFromUsage,
+												},
+												HasDefault: true,
+											},
+											{
+												Kind: ExprKindRef,
+												Ref: &Operand{
+													Side: OperandSideWire,
+													Path: Path{
+														Path:  "cache_creation.ephemeral_1h_input_tokens",
+														GJSON: "cache_creation.ephemeral_1h_input_tokens",
+													},
+													From: OperandFromUsage,
+												},
+												HasDefault: true,
+											},
+										},
+									},
+								},
+							},
+							{
+								Kind: ExprKindRef,
+								Ref: &Operand{
+									Side: OperandSideWire,
+									Path: Path{
+										Path:  "cache_creation.ephemeral_1h_input_tokens",
+										GJSON: "cache_creation.ephemeral_1h_input_tokens",
+									},
+									From: OperandFromUsage,
+								},
+								HasDefault: true,
+							},
+						},
+					},
+				},
+				{
+					Target: UsageTargetCacheWriteTokens1h,
+					Expr: Expr{
+						Kind: ExprKindRef,
+						Ref: &Operand{
+							Side: OperandSideWire,
+							Path: Path{
+								Path:  "cache_creation.ephemeral_1h_input_tokens",
+								GJSON: "cache_creation.ephemeral_1h_input_tokens",
+							},
+							From: OperandFromUsage,
+						},
+						HasDefault: true,
+					},
+				},
+				{
+					Target: UsageTargetWebSearchCalls,
+					Expr: Expr{
+						Kind: ExprKindRef,
+						Ref: &Operand{
+							Side: OperandSideWire,
+							Path: Path{
+								Path:  "server_tool_use.web_search_requests",
+								GJSON: "server_tool_use.web_search_requests",
+							},
+							From: OperandFromUsage,
+						},
+						HasDefault: true,
+					},
+				},
+				{
+					Target: UsageTargetWebFetchCalls,
+					Expr: Expr{
+						Kind: ExprKindRef,
+						Ref: &Operand{
+							Side: OperandSideWire,
+							Path: Path{
+								Path:  "server_tool_use.web_fetch_requests",
+								GJSON: "server_tool_use.web_fetch_requests",
+							},
+							From: OperandFromUsage,
+						},
+						HasDefault: true,
+					},
+					Merge: UsageFieldMergeMax,
+				},
+			},
+		},
+		InPlaceRewrites: []InPlaceRewrite{
+			{
+				ID:     InPlaceRewriteIDModelRedirect,
+				Target: InPlaceRewriteTargetBody,
+				Path: &Path{
+					Path:  "model",
+					GJSON: "model",
+				},
+				Value: InPlaceRewriteValueUpstreamModel,
+			},
+			{
+				ID:     InPlaceRewriteIDUpstreamStream,
+				Target: InPlaceRewriteTargetBody,
+				Paths: []Path{
+					{
+						Path:  "stream",
+						GJSON: "stream",
+					},
+				},
+			},
+			{
+				ID:     InPlaceRewriteIDAnthropicReasoning,
+				Target: InPlaceRewriteTargetBody,
+				Paths: []Path{
+					{
+						Path:  "thinking",
+						GJSON: "thinking",
+					},
+					{
+						Path:  "output_config.effort",
+						GJSON: "output_config.effort",
+					},
+					{
+						Path:  "output_config",
+						GJSON: "output_config",
+					},
+				},
+			},
+			{
+				ID:     InPlaceRewriteIDServiceTier,
+				Target: InPlaceRewriteTargetBody,
+				Paths: []Path{
+					{
+						Path:  "service_tier",
+						GJSON: "service_tier",
+					},
+				},
+			},
+			{
+				ID:     InPlaceRewriteIDClaudeCodeSimulation,
+				Target: InPlaceRewriteTargetBody,
+				Paths: []Path{
+					{
+						Path:  "metadata.user_id",
+						GJSON: "metadata.user_id",
+					},
+					{
+						Path:  "system",
+						GJSON: "system",
+					},
+					{
+						Path:  "messages[].content",
+						GJSON: "messages.#.content",
+					},
+				},
+			},
+		},
+		RequestFeatures: []RequestFeature{
+			{
+				Feature: RequestFeatureFeatureModel,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "model",
+						GJSON: "model",
+					},
+				},
+				Extract:   RequestFeatureExtractValue,
+				ValueType: RequestFeatureValueTypeString,
+			},
+			{
+				Feature: RequestFeatureFeatureStream,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "stream",
+						GJSON: "stream",
+					},
+				},
+				Extract:   RequestFeatureExtractTruthy,
+				ValueType: RequestFeatureValueTypeBoolean,
+			},
+			{
+				Feature: RequestFeatureFeatureTools,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "tools",
+						GJSON: "tools",
+					},
+				},
+				Extract:   RequestFeatureExtractNonEmpty,
+				ValueType: RequestFeatureValueTypeArray,
+			},
+			{
+				Feature: RequestFeatureFeatureToolCount,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "tools",
+						GJSON: "tools",
+					},
+				},
+				Extract:   RequestFeatureExtractCount,
+				ValueType: RequestFeatureValueTypeArray,
+			},
+			{
+				Feature: RequestFeatureFeatureToolChoice,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "tool_choice",
+						GJSON: "tool_choice",
+					},
+				},
+				Extract:   RequestFeatureExtractExists,
+				ValueType: RequestFeatureValueTypeStringOrObject,
+			},
+			{
+				Feature: RequestFeatureFeatureToolChoice,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "tool_choice.type",
+						GJSON: "tool_choice.type",
+					},
+					{
+						Path:  "tool_choice.name",
+						GJSON: "tool_choice.name",
+					},
+				},
+				Extract:   RequestFeatureExtractExists,
+				ValueType: RequestFeatureValueTypeString,
+			},
+			{
+				Feature: RequestFeatureFeatureDiscriminators,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "messages[].role",
+						GJSON: "messages.#.role",
+					},
+					{
+						Path:  "messages[].content[].type",
+						GJSON: "messages.#.content.#.type",
+					},
+				},
+				Extract:   RequestFeatureExtractExists,
+				ValueType: RequestFeatureValueTypeString,
+			},
+			{
+				Feature: RequestFeatureFeatureContainers,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "messages[].content",
+						GJSON: "messages.#.content",
+					},
+				},
+				Extract:   RequestFeatureExtractExists,
+				ValueType: RequestFeatureValueTypeStringOrArray,
+			},
+			{
+				Feature: RequestFeatureFeatureResponseFormat,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "output_config.format.type",
+						GJSON: "output_config.format.type",
+					},
+				},
+				Extract:   RequestFeatureExtractNonEmpty,
+				ValueType: RequestFeatureValueTypeString,
+			},
+			{
+				Feature: RequestFeatureFeatureResponseFormat,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "output_config.format.schema",
+						GJSON: "output_config.format.schema",
+					},
+				},
+				Extract:   RequestFeatureExtractNonEmpty,
+				ValueType: RequestFeatureValueTypeObject,
+			},
+			{
+				Feature: RequestFeatureFeatureMessageCount,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "messages",
+						GJSON: "messages",
+					},
+				},
+				Extract:   RequestFeatureExtractCount,
+				ValueType: RequestFeatureValueTypeArray,
+			},
+			{
+				Feature: RequestFeatureFeatureImageInput,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "messages[].content[](type=image)",
+						GJSON: "messages.#.content.#(type==\"image\")#",
+					},
+				},
+				Extract: RequestFeatureExtractExists,
+			},
+			{
+				Feature: RequestFeatureFeatureFileInput,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "messages[].content[](type=document)",
+						GJSON: "messages.#.content.#(type==\"document\")#",
+					},
+				},
+				Extract: RequestFeatureExtractExists,
+			},
+			{
+				Feature: RequestFeatureFeatureReasoning,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "thinking",
+						GJSON: "thinking",
+					},
+				},
+				Extract:   RequestFeatureExtractExists,
+				ValueType: RequestFeatureValueTypeObject,
+			},
+			{
+				Feature: RequestFeatureFeatureReasoningMode,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "thinking.type",
+						GJSON: "thinking.type",
+					},
+				},
+				Extract:   RequestFeatureExtractValue,
+				ValueType: RequestFeatureValueTypeString,
+				Values:    []string{"enabled", "disabled", "adaptive", "between_tools"},
+				ModelValues: []ModelScopedValue{
+					{
+						Value:  "between_tools",
+						Models: []string{"claude-sonnet-5-5"},
+					},
+				},
+			},
+			{
+				Feature: RequestFeatureFeatureReasoningBudget,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "thinking.budget_tokens",
+						GJSON: "thinking.budget_tokens",
+					},
+				},
+				Extract:   RequestFeatureExtractValue,
+				ValueType: RequestFeatureValueTypeInteger,
+			},
+			{
+				Feature: RequestFeatureFeatureReasoningDisplay,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "thinking.display",
+						GJSON: "thinking.display",
+					},
+				},
+				Extract:   RequestFeatureExtractValue,
+				ValueType: RequestFeatureValueTypeString,
+			},
+			{
+				Feature: RequestFeatureFeatureReasoningEffort,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "output_config.effort",
+						GJSON: "output_config.effort",
+					},
+				},
+				Extract:   RequestFeatureExtractValue,
+				ValueType: RequestFeatureValueTypeString,
+				Values:    []string{"none", "minimal", "low", "medium", "high", "xhigh", "max"},
+			},
+			{
+				Feature: RequestFeatureFeatureServiceTier,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "service_tier",
+						GJSON: "service_tier",
+					},
+				},
+				Extract:   RequestFeatureExtractValue,
+				ValueType: RequestFeatureValueTypeString,
+			},
+			{
+				Feature: RequestFeatureFeatureMaxOutputTokens,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "max_tokens",
+						GJSON: "max_tokens",
+					},
+				},
+				Extract:   RequestFeatureExtractValue,
+				ValueType: RequestFeatureValueTypeInteger,
+			},
+			{
+				Feature: RequestFeatureFeatureMetadata,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "metadata",
+						GJSON: "metadata",
+					},
+				},
+				Extract:   RequestFeatureExtractValue,
+				ValueType: RequestFeatureValueTypeStringMap,
+			},
+			{
+				Feature: RequestFeatureFeatureUserID,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "metadata.user_id",
+						GJSON: "metadata.user_id",
+					},
+				},
+				Extract:   RequestFeatureExtractValue,
+				ValueType: RequestFeatureValueTypeString,
+			},
+			{
+				Feature: RequestFeatureFeaturePromptCacheRetention,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "cache_control.ttl",
+						GJSON: "cache_control.ttl",
+					},
+				},
+				Extract:   RequestFeatureExtractValue,
+				ValueType: RequestFeatureValueTypeString,
+			},
+			{
+				Feature: RequestFeatureFeatureContainers,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "output_config",
+						GJSON: "output_config",
+					},
+					{
+						Path:  "output_config.format",
+						GJSON: "output_config.format",
+					},
+					{
+						Path:  "cache_control",
+						GJSON: "cache_control",
+					},
+				},
+				Extract:   RequestFeatureExtractExists,
+				ValueType: RequestFeatureValueTypeObject,
+			},
+		},
+		OperationCapabilities: []OperationCapability{OperationCapabilityImage},
+		ImageInput: &ImageInputLimits{
+			Formats:           []string{"image/jpeg", "image/png", "image/gif", "image/webp"},
+			Animated:          ImageInputAnimatedFirstFrame,
+			Sources:           []ImageInputSource{ImageInputSourceBase64, ImageInputSourceURL},
+			MaxImageBytes:     5242880,
+			ImageBytesMeasure: ImageInputBytesMeasureBase64,
+			MaxRequestBytes:   32000000,
+			MaxImages:         600,
+			MaxImagesRules: []ImageInputMaxImagesRule{
+				{
+					WhenMaxInputTokensAtMost: 200000,
+					MaxImages:                100,
+				},
+			},
+			MaxWidth:  8000,
+			MaxHeight: 8000,
+			ManyImages: &ImageInputManyImages{
+				Above:     20,
+				MaxWidth:  3000,
+				MaxHeight: 3000,
+			},
+			EffectiveMaxLongEdge: 1568,
+			EffectiveMaxPixels:   1229312,
+			EffectiveRules: []ImageInputEffectiveRule{
+				{
+					Models: []string{
+						"*claude-*-4-7*",
+						"*claude-*-4.7*",
+						"*claude-*-4-8*",
+						"*claude-*-4.8*",
+						"*claude-*-4-9*",
+						"*claude-*-4.9*",
+						"*claude-4-7*",
+						"*claude-4.7*",
+						"*claude-4-8*",
+						"*claude-4.8*",
+						"*claude-opus-5*",
+						"*claude-sonnet-5*",
+						"*claude-haiku-5*",
+						"*claude-fable-5*",
+						"*claude-mythos-5*",
+					},
+					EffectiveMaxLongEdge: 2576,
+					EffectiveMaxPixels:   3750656,
+				},
+			},
+		},
 	},
 	{
 		Key:       "azure.conversation.chat_completions.create",
@@ -19715,9 +23533,13 @@ var Endpoints = []Endpoint{
 		Operation: "conversation.chat_completions.create",
 		Variant:   "dated",
 		Method:    EndpointMethodPost,
-		Path:      "/deployments/{deployment_id}/chat/completions",
+		Path:      "/openai/deployments/{deployment_id}/chat/completions",
 		Template: PathTemplate{
 			Segments: []PathSegment{
+				{
+					Kind:    PathSegmentKindLiteral,
+					Literal: "openai",
+				},
 				{
 					Kind:    PathSegmentKindLiteral,
 					Literal: "deployments",
@@ -19735,7 +23557,7 @@ var Endpoints = []Endpoint{
 					Literal: "completions",
 				},
 			},
-			Pattern: regexp.MustCompile("^/deployments/(?P<deployment_id>[^/]+)/chat/completions$"),
+			Pattern: regexp.MustCompile("^/openai/deployments/(?P<deployment_id>[^/]+)/chat/completions$"),
 		},
 		Parameters: []Parameter{
 			{
@@ -21749,15 +25571,19 @@ var Endpoints = []Endpoint{
 		Operation: "conversation.responses.create",
 		Variant:   "dated",
 		Method:    EndpointMethodPost,
-		Path:      "/responses",
+		Path:      "/openai/responses",
 		Template: PathTemplate{
 			Segments: []PathSegment{
+				{
+					Kind:    PathSegmentKindLiteral,
+					Literal: "openai",
+				},
 				{
 					Kind:    PathSegmentKindLiteral,
 					Literal: "responses",
 				},
 			},
-			Pattern: regexp.MustCompile("^/responses$"),
+			Pattern: regexp.MustCompile("^/openai/responses$"),
 		},
 		Parameters: []Parameter{
 			{
@@ -23604,9 +27430,13 @@ var Endpoints = []Endpoint{
 		Operation: "embedding.create",
 		Variant:   "dated",
 		Method:    EndpointMethodPost,
-		Path:      "/deployments/{deployment_id}/embeddings",
+		Path:      "/openai/deployments/{deployment_id}/embeddings",
 		Template: PathTemplate{
 			Segments: []PathSegment{
+				{
+					Kind:    PathSegmentKindLiteral,
+					Literal: "openai",
+				},
 				{
 					Kind:    PathSegmentKindLiteral,
 					Literal: "deployments",
@@ -23620,7 +27450,7 @@ var Endpoints = []Endpoint{
 					Literal: "embeddings",
 				},
 			},
-			Pattern: regexp.MustCompile("^/deployments/(?P<deployment_id>[^/]+)/embeddings$"),
+			Pattern: regexp.MustCompile("^/openai/deployments/(?P<deployment_id>[^/]+)/embeddings$"),
 		},
 		Parameters: []Parameter{
 			{
@@ -24964,9 +28794,13 @@ var Endpoints = []Endpoint{
 		Operation: "image.edit",
 		Variant:   "dated",
 		Method:    EndpointMethodPost,
-		Path:      "/deployments/{deployment_id}/images/edits",
+		Path:      "/openai/deployments/{deployment_id}/images/edits",
 		Template: PathTemplate{
 			Segments: []PathSegment{
+				{
+					Kind:    PathSegmentKindLiteral,
+					Literal: "openai",
+				},
 				{
 					Kind:    PathSegmentKindLiteral,
 					Literal: "deployments",
@@ -24984,7 +28818,7 @@ var Endpoints = []Endpoint{
 					Literal: "edits",
 				},
 			},
-			Pattern: regexp.MustCompile("^/deployments/(?P<deployment_id>[^/]+)/images/edits$"),
+			Pattern: regexp.MustCompile("^/openai/deployments/(?P<deployment_id>[^/]+)/images/edits$"),
 		},
 		Parameters: []Parameter{
 			{
@@ -27184,9 +31018,13 @@ var Endpoints = []Endpoint{
 		Operation: "image.generate",
 		Variant:   "dated",
 		Method:    EndpointMethodPost,
-		Path:      "/deployments/{deployment_id}/images/generations",
+		Path:      "/openai/deployments/{deployment_id}/images/generations",
 		Template: PathTemplate{
 			Segments: []PathSegment{
+				{
+					Kind:    PathSegmentKindLiteral,
+					Literal: "openai",
+				},
 				{
 					Kind:    PathSegmentKindLiteral,
 					Literal: "deployments",
@@ -27204,7 +31042,7 @@ var Endpoints = []Endpoint{
 					Literal: "generations",
 				},
 			},
-			Pattern: regexp.MustCompile("^/deployments/(?P<deployment_id>[^/]+)/images/generations$"),
+			Pattern: regexp.MustCompile("^/openai/deployments/(?P<deployment_id>[^/]+)/images/generations$"),
 		},
 		Parameters: []Parameter{
 			{
@@ -28164,6 +32002,154 @@ var Endpoints = []Endpoint{
 		OperationCapabilities: []OperationCapability{OperationCapabilityImage},
 	},
 	{
+		Key:       "azure.model.list",
+		Provider:  "azure",
+		Operation: "model.list",
+		Method:    EndpointMethodGet,
+		Path:      "/openai/v1/models",
+		Template: PathTemplate{
+			Segments: []PathSegment{
+				{
+					Kind:    PathSegmentKindLiteral,
+					Literal: "openai",
+				},
+				{
+					Kind:    PathSegmentKindLiteral,
+					Literal: "v1",
+				},
+				{
+					Kind:    PathSegmentKindLiteral,
+					Literal: "models",
+				},
+			},
+			Pattern: regexp.MustCompile("^/openai/v1/models$"),
+		},
+		RequestBodyKind:  EndpointRequestBodyKindNone,
+		ResponseBodyKind: EndpointResponseBodyKindJSON,
+		EndpointType:     "model",
+		Format:           "openai_compatible",
+		Transport:        EndpointTransportHTTP,
+		Streaming: Streaming{
+			Mode: StreamingModeNone,
+		},
+		Credential: Credential{
+			HeaderName: "api-key",
+			Scheme:     CredentialSchemeAPIKey,
+		},
+		Eligibility: Eligibility{
+			ProviderOutbound: true,
+		},
+		Runtime: Runtime{
+			Supported: true,
+		},
+		SideEffect: SideEffect{
+			Idempotency: SideEffectIdempotencySafeRead,
+			Effect:      SideEffectEffectNone,
+		},
+		ContentSignal: ContentSignal{
+			Transport:          ContentSignalTransportJSON,
+			FirstContent:       ContentSignalFirstContentFirstNonEmpty,
+			UnknownEventPolicy: ContentSignalUnknownEventPolicyNeutral,
+			Body: ContentSignalBody{
+				ContentPaths: []Path{
+					{
+						Path:  "data",
+						GJSON: "data",
+					},
+				},
+				ErrorPaths: []Path{
+					{
+						Path:  "error",
+						GJSON: "error",
+					},
+				},
+				RequiredPaths: []Path{
+					{
+						Path:  "data",
+						GJSON: "data",
+					},
+				},
+			},
+		},
+	},
+	{
+		Key:       "azure.model.list~dated",
+		Provider:  "azure",
+		Operation: "model.list",
+		Variant:   "dated",
+		Method:    EndpointMethodGet,
+		Path:      "/openai/models",
+		Template: PathTemplate{
+			Segments: []PathSegment{
+				{
+					Kind:    PathSegmentKindLiteral,
+					Literal: "openai",
+				},
+				{
+					Kind:    PathSegmentKindLiteral,
+					Literal: "models",
+				},
+			},
+			Pattern: regexp.MustCompile("^/openai/models$"),
+		},
+		Parameters: []Parameter{
+			{
+				Name:       "api-version",
+				In:         ParameterInQuery,
+				Required:   true,
+				Default:    "2024-10-21",
+				HasDefault: true,
+			},
+		},
+		RequestBodyKind:  EndpointRequestBodyKindNone,
+		ResponseBodyKind: EndpointResponseBodyKindJSON,
+		EndpointType:     "model",
+		Format:           "openai_compatible",
+		Transport:        EndpointTransportHTTP,
+		Streaming: Streaming{
+			Mode: StreamingModeNone,
+		},
+		Credential: Credential{
+			HeaderName: "api-key",
+			Scheme:     CredentialSchemeAPIKey,
+		},
+		Eligibility: Eligibility{
+			ProviderOutbound: true,
+		},
+		Runtime: Runtime{
+			Supported: true,
+		},
+		SideEffect: SideEffect{
+			Idempotency: SideEffectIdempotencySafeRead,
+			Effect:      SideEffectEffectNone,
+		},
+		ContentSignal: ContentSignal{
+			Transport:          ContentSignalTransportJSON,
+			FirstContent:       ContentSignalFirstContentFirstNonEmpty,
+			UnknownEventPolicy: ContentSignalUnknownEventPolicyNeutral,
+			Body: ContentSignalBody{
+				ContentPaths: []Path{
+					{
+						Path:  "data",
+						GJSON: "data",
+					},
+				},
+				ErrorPaths: []Path{
+					{
+						Path:  "error",
+						GJSON: "error",
+					},
+				},
+				RequiredPaths: []Path{
+					{
+						Path:  "data",
+						GJSON: "data",
+					},
+				},
+			},
+		},
+	},
+	{
 		Key:       "azure.realtime.session.connect",
 		Provider:  "azure",
 		Operation: "realtime.session.connect",
@@ -28477,6 +32463,494 @@ var Endpoints = []Endpoint{
 			},
 		},
 		OperationCapabilities: []OperationCapability{OperationCapabilityRealtime, OperationCapabilityAudio, OperationCapabilityAudioOutput},
+	},
+	{
+		Key:       "azure.token_count.create",
+		Provider:  "azure",
+		Operation: "token_count.create",
+		Method:    EndpointMethodPost,
+		Path:      "/openai/v1/responses/input_tokens",
+		Template: PathTemplate{
+			Segments: []PathSegment{
+				{
+					Kind:    PathSegmentKindLiteral,
+					Literal: "openai",
+				},
+				{
+					Kind:    PathSegmentKindLiteral,
+					Literal: "v1",
+				},
+				{
+					Kind:    PathSegmentKindLiteral,
+					Literal: "responses",
+				},
+				{
+					Kind:    PathSegmentKindLiteral,
+					Literal: "input_tokens",
+				},
+			},
+			Pattern: regexp.MustCompile("^/openai/v1/responses/input_tokens$"),
+		},
+		RequestBodyKind:   EndpointRequestBodyKindJSON,
+		ResponseBodyKind:  EndpointResponseBodyKindJSON,
+		EndpointType:      "token_count",
+		Format:            "openai_responses",
+		Codec:             "openai_responses_count_tokens",
+		ProviderNamespace: "openai",
+		Transport:         EndpointTransportHTTP,
+		Streaming: Streaming{
+			Mode: StreamingModeNone,
+		},
+		Credential: Credential{
+			HeaderName: "api-key",
+			Scheme:     CredentialSchemeAPIKey,
+		},
+		Eligibility: Eligibility{
+			ProviderOutbound: true,
+			ClientInbound:    true,
+		},
+		Runtime: Runtime{
+			Supported: true,
+		},
+		SideEffect: SideEffect{
+			Idempotency: SideEffectIdempotencySafeRead,
+			Effect:      SideEffectEffectNone,
+		},
+		ContentSignal: ContentSignal{
+			Transport:          ContentSignalTransportJSON,
+			FirstContent:       ContentSignalFirstContentFirstNonEmpty,
+			UnknownEventPolicy: ContentSignalUnknownEventPolicyNeutral,
+			Body: ContentSignalBody{
+				RequireContent: true,
+				ContentPaths: []Path{
+					{
+						Path:  "input_tokens",
+						GJSON: "input_tokens",
+					},
+				},
+				ErrorPaths: []Path{
+					{
+						Path:  "error",
+						GJSON: "error",
+					},
+				},
+			},
+		},
+		Usage: &UsageRule{
+			Free:            true,
+			StreamSemantics: UsageRuleStreamSemanticsNone,
+		},
+		InPlaceRewrites: []InPlaceRewrite{
+			{
+				ID:     InPlaceRewriteIDModelRedirect,
+				Target: InPlaceRewriteTargetBody,
+				Path: &Path{
+					Path:  "model",
+					GJSON: "model",
+				},
+				Value: InPlaceRewriteValueUpstreamModel,
+			},
+		},
+		RequestFeatures: []RequestFeature{
+			{
+				Feature: RequestFeatureFeatureModel,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "model",
+						GJSON: "model",
+					},
+				},
+				Extract: RequestFeatureExtractValue,
+			},
+		},
+	},
+	{
+		Key:       "azure.token_count.create~anthropic",
+		Provider:  "azure",
+		Operation: "token_count.create",
+		Variant:   "anthropic",
+		Method:    EndpointMethodPost,
+		Path:      "/anthropic/v1/messages/count_tokens",
+		Template: PathTemplate{
+			Segments: []PathSegment{
+				{
+					Kind:    PathSegmentKindLiteral,
+					Literal: "anthropic",
+				},
+				{
+					Kind:    PathSegmentKindLiteral,
+					Literal: "v1",
+				},
+				{
+					Kind:    PathSegmentKindLiteral,
+					Literal: "messages",
+				},
+				{
+					Kind:    PathSegmentKindLiteral,
+					Literal: "count_tokens",
+				},
+			},
+			Pattern: regexp.MustCompile("^/anthropic/v1/messages/count_tokens$"),
+		},
+		Parameters: []Parameter{
+			{
+				Name:       "anthropic-version",
+				In:         ParameterInHeader,
+				Required:   true,
+				Default:    "2023-06-01",
+				HasDefault: true,
+			},
+		},
+		RequestBodyKind:   EndpointRequestBodyKindJSON,
+		ResponseBodyKind:  EndpointResponseBodyKindJSON,
+		EndpointType:      "token_count",
+		Format:            "anthropic_messages",
+		Codec:             "anthropic_count_tokens",
+		ProviderNamespace: "anthropic",
+		Transport:         EndpointTransportHTTP,
+		Streaming: Streaming{
+			Mode: StreamingModeNone,
+		},
+		Credential: Credential{
+			HeaderName: "x-api-key",
+			Scheme:     CredentialSchemeAPIKey,
+		},
+		Eligibility: Eligibility{
+			ProviderOutbound: true,
+		},
+		Runtime: Runtime{
+			Supported: true,
+		},
+		SideEffect: SideEffect{
+			Idempotency: SideEffectIdempotencySafeRead,
+			Effect:      SideEffectEffectNone,
+		},
+		ContentSignal: ContentSignal{
+			Transport:          ContentSignalTransportJSON,
+			FirstContent:       ContentSignalFirstContentFirstNonEmpty,
+			UnknownEventPolicy: ContentSignalUnknownEventPolicyNeutral,
+			Body: ContentSignalBody{
+				RequireContent: true,
+				ContentPaths: []Path{
+					{
+						Path:  "input_tokens",
+						GJSON: "input_tokens",
+					},
+				},
+				ErrorPaths: []Path{
+					{
+						Path:  "error",
+						GJSON: "error",
+					},
+				},
+				ErrorValueMatches: []ValueMatch{
+					{
+						Path: Path{
+							Path:  "type",
+							GJSON: "type",
+						},
+						Values: []string{"error"},
+					},
+				},
+			},
+		},
+		Usage: &UsageRule{
+			Free:            true,
+			StreamSemantics: UsageRuleStreamSemanticsNone,
+		},
+		InPlaceRewrites: []InPlaceRewrite{
+			{
+				ID:     InPlaceRewriteIDModelRedirect,
+				Target: InPlaceRewriteTargetBody,
+				Path: &Path{
+					Path:  "model",
+					GJSON: "model",
+				},
+				Value: InPlaceRewriteValueUpstreamModel,
+			},
+			{
+				ID:     InPlaceRewriteIDAnthropicReasoning,
+				Target: InPlaceRewriteTargetBody,
+				Paths: []Path{
+					{
+						Path:  "thinking",
+						GJSON: "thinking",
+					},
+					{
+						Path:  "output_config.effort",
+						GJSON: "output_config.effort",
+					},
+					{
+						Path:  "output_config",
+						GJSON: "output_config",
+					},
+				},
+			},
+		},
+		RequestFeatures: []RequestFeature{
+			{
+				Feature: RequestFeatureFeatureModel,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "model",
+						GJSON: "model",
+					},
+				},
+				Extract:   RequestFeatureExtractValue,
+				ValueType: RequestFeatureValueTypeString,
+			},
+			{
+				Feature: RequestFeatureFeatureTools,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "tools",
+						GJSON: "tools",
+					},
+				},
+				Extract:   RequestFeatureExtractNonEmpty,
+				ValueType: RequestFeatureValueTypeArray,
+			},
+			{
+				Feature: RequestFeatureFeatureToolCount,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "tools",
+						GJSON: "tools",
+					},
+				},
+				Extract:   RequestFeatureExtractCount,
+				ValueType: RequestFeatureValueTypeArray,
+			},
+			{
+				Feature: RequestFeatureFeatureToolChoice,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "tool_choice",
+						GJSON: "tool_choice",
+					},
+				},
+				Extract:   RequestFeatureExtractExists,
+				ValueType: RequestFeatureValueTypeStringOrObject,
+			},
+			{
+				Feature: RequestFeatureFeatureToolChoice,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "tool_choice.type",
+						GJSON: "tool_choice.type",
+					},
+					{
+						Path:  "tool_choice.name",
+						GJSON: "tool_choice.name",
+					},
+				},
+				Extract:   RequestFeatureExtractExists,
+				ValueType: RequestFeatureValueTypeString,
+			},
+			{
+				Feature: RequestFeatureFeatureDiscriminators,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "messages[].role",
+						GJSON: "messages.#.role",
+					},
+					{
+						Path:  "messages[].content[].type",
+						GJSON: "messages.#.content.#.type",
+					},
+				},
+				Extract:   RequestFeatureExtractExists,
+				ValueType: RequestFeatureValueTypeString,
+			},
+			{
+				Feature: RequestFeatureFeatureContainers,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "messages[].content",
+						GJSON: "messages.#.content",
+					},
+				},
+				Extract:   RequestFeatureExtractExists,
+				ValueType: RequestFeatureValueTypeStringOrArray,
+			},
+			{
+				Feature: RequestFeatureFeatureMessageCount,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "messages",
+						GJSON: "messages",
+					},
+				},
+				Extract:   RequestFeatureExtractCount,
+				ValueType: RequestFeatureValueTypeArray,
+			},
+			{
+				Feature: RequestFeatureFeatureImageInput,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "messages[].content[](type=image)",
+						GJSON: "messages.#.content.#(type==\"image\")#",
+					},
+				},
+				Extract: RequestFeatureExtractExists,
+			},
+			{
+				Feature: RequestFeatureFeatureFileInput,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "messages[].content[](type=document)",
+						GJSON: "messages.#.content.#(type==\"document\")#",
+					},
+				},
+				Extract: RequestFeatureExtractExists,
+			},
+			{
+				Feature: RequestFeatureFeatureReasoning,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "thinking",
+						GJSON: "thinking",
+					},
+				},
+				Extract:   RequestFeatureExtractExists,
+				ValueType: RequestFeatureValueTypeObject,
+			},
+			{
+				Feature: RequestFeatureFeatureReasoningMode,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "thinking.type",
+						GJSON: "thinking.type",
+					},
+				},
+				Extract:   RequestFeatureExtractValue,
+				ValueType: RequestFeatureValueTypeString,
+				Values:    []string{"enabled", "disabled", "adaptive", "between_tools"},
+				ModelValues: []ModelScopedValue{
+					{
+						Value:  "between_tools",
+						Models: []string{"claude-sonnet-5-5"},
+					},
+				},
+			},
+			{
+				Feature: RequestFeatureFeatureReasoningBudget,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "thinking.budget_tokens",
+						GJSON: "thinking.budget_tokens",
+					},
+				},
+				Extract:   RequestFeatureExtractValue,
+				ValueType: RequestFeatureValueTypeInteger,
+			},
+			{
+				Feature: RequestFeatureFeatureReasoningDisplay,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "thinking.display",
+						GJSON: "thinking.display",
+					},
+				},
+				Extract:   RequestFeatureExtractValue,
+				ValueType: RequestFeatureValueTypeString,
+			},
+			{
+				Feature: RequestFeatureFeatureReasoningEffort,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "output_config.effort",
+						GJSON: "output_config.effort",
+					},
+				},
+				Extract:   RequestFeatureExtractValue,
+				ValueType: RequestFeatureValueTypeString,
+				Values:    []string{"none", "minimal", "low", "medium", "high", "xhigh", "max"},
+			},
+			{
+				Feature: RequestFeatureFeatureContainers,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "output_config",
+						GJSON: "output_config",
+					},
+					{
+						Path:  "output_config.format",
+						GJSON: "output_config.format",
+					},
+					{
+						Path:  "cache_control",
+						GJSON: "cache_control",
+					},
+				},
+				Extract:   RequestFeatureExtractExists,
+				ValueType: RequestFeatureValueTypeObject,
+			},
+		},
+		ImageInput: &ImageInputLimits{
+			Formats:           []string{"image/jpeg", "image/png", "image/gif", "image/webp"},
+			Animated:          ImageInputAnimatedFirstFrame,
+			Sources:           []ImageInputSource{ImageInputSourceBase64, ImageInputSourceURL},
+			MaxImageBytes:     5242880,
+			ImageBytesMeasure: ImageInputBytesMeasureBase64,
+			MaxRequestBytes:   32000000,
+			MaxImages:         600,
+			MaxImagesRules: []ImageInputMaxImagesRule{
+				{
+					WhenMaxInputTokensAtMost: 200000,
+					MaxImages:                100,
+				},
+			},
+			MaxWidth:  8000,
+			MaxHeight: 8000,
+			ManyImages: &ImageInputManyImages{
+				Above:     20,
+				MaxWidth:  3000,
+				MaxHeight: 3000,
+			},
+			EffectiveMaxLongEdge: 1568,
+			EffectiveMaxPixels:   1229312,
+			EffectiveRules: []ImageInputEffectiveRule{
+				{
+					Models: []string{
+						"*claude-*-4-7*",
+						"*claude-*-4.7*",
+						"*claude-*-4-8*",
+						"*claude-*-4.8*",
+						"*claude-*-4-9*",
+						"*claude-*-4.9*",
+						"*claude-4-7*",
+						"*claude-4.7*",
+						"*claude-4-8*",
+						"*claude-4.8*",
+						"*claude-opus-5*",
+						"*claude-sonnet-5*",
+						"*claude-haiku-5*",
+						"*claude-fable-5*",
+						"*claude-mythos-5*",
+					},
+					EffectiveMaxLongEdge: 2576,
+					EffectiveMaxPixels:   3750656,
+				},
+			},
+		},
 	},
 	{
 		Key:       "azure_content_safety.moderation.create",
@@ -45879,6 +50353,387 @@ var Endpoints = []Endpoint{
 		},
 	},
 	{
+		Key:       "google.conversation.chat_completions.create~openai",
+		Provider:  "google",
+		Operation: "conversation.chat_completions.create",
+		Variant:   "openai",
+		Method:    EndpointMethodPost,
+		Path:      "/v1beta/openai/chat/completions",
+		Template: PathTemplate{
+			Segments: []PathSegment{
+				{
+					Kind:    PathSegmentKindLiteral,
+					Literal: "v1beta",
+				},
+				{
+					Kind:    PathSegmentKindLiteral,
+					Literal: "openai",
+				},
+				{
+					Kind:    PathSegmentKindLiteral,
+					Literal: "chat",
+				},
+				{
+					Kind:    PathSegmentKindLiteral,
+					Literal: "completions",
+				},
+			},
+			Pattern: regexp.MustCompile("^/v1beta/openai/chat/completions$"),
+		},
+		RequestBodyKind:   EndpointRequestBodyKindJSON,
+		ResponseBodyKind:  EndpointResponseBodyKindJSON,
+		EndpointType:      "conversation",
+		Format:            "openai_compatible",
+		Codec:             "openai_chat",
+		ProviderNamespace: "openai",
+		Transport:         EndpointTransportHTTP,
+		Streaming: Streaming{
+			Mode: StreamingModeBodyFlag,
+			FlagPath: &Path{
+				Path:  "stream",
+				GJSON: "stream",
+			},
+		},
+		Credential: Credential{
+			HeaderName:  "Authorization",
+			ValuePrefix: "Bearer ",
+			Scheme:      CredentialSchemeAPIKey,
+		},
+		Eligibility: Eligibility{
+			ProviderOutbound: true,
+		},
+		Runtime: Runtime{
+			Supported: true,
+		},
+		SideEffect: SideEffect{
+			Idempotency: SideEffectIdempotencyGeneration,
+			Effect:      SideEffectEffectGeneration,
+		},
+		ContentSignal: ContentSignal{
+			Transport:          ContentSignalTransportJSON,
+			FirstContent:       ContentSignalFirstContentFirstNonEmpty,
+			UnknownEventPolicy: ContentSignalUnknownEventPolicyNeutral,
+			Stream: &ContentSignalStream{
+				ContentRules: []FrameRule{
+					{
+						AnyPaths: []Path{
+							{
+								Path:  "choices[].delta.content",
+								GJSON: "choices.#.delta.content",
+							},
+							{
+								Path:  "choices[].delta.reasoning",
+								GJSON: "choices.#.delta.reasoning",
+							},
+							{
+								Path:  "choices[].delta.refusal",
+								GJSON: "choices.#.delta.refusal",
+							},
+							{
+								Path:  "choices[].delta.tool_calls",
+								GJSON: "choices.#.delta.tool_calls",
+							},
+						},
+						Note: "Chat delta 内容",
+					},
+				},
+				ErrorRules: []FrameRule{
+					{
+						AnyPaths: []Path{
+							{
+								Path:  "error",
+								GJSON: "error",
+							},
+						},
+						Note: "流中顶层 error 对象",
+					},
+				},
+				DoneSentinel: "[DONE]",
+			},
+			Body: ContentSignalBody{
+				RequireContent: true,
+				ContentPaths: []Path{
+					{
+						Path:  "choices[].message.content",
+						GJSON: "choices.#.message.content",
+					},
+					{
+						Path:  "choices[].message.reasoning",
+						GJSON: "choices.#.message.reasoning",
+					},
+					{
+						Path:  "choices[].message.refusal",
+						GJSON: "choices.#.message.refusal",
+					},
+					{
+						Path:  "choices[].message.tool_calls",
+						GJSON: "choices.#.message.tool_calls",
+					},
+				},
+				AcceptValueMatches: []ValueMatch{
+					{
+						Path: Path{
+							Path:  "choices[].finish_reason",
+							GJSON: "choices.#.finish_reason",
+						},
+						Values: []string{"length"},
+					},
+				},
+				ErrorPaths: []Path{
+					{
+						Path:  "error",
+						GJSON: "error",
+					},
+				},
+			},
+		},
+		Usage: &UsageRule{
+			StreamSemantics: UsageRuleStreamSemanticsIncrementalDelta,
+			Roots: UsageRuleRoots{
+				Body: &Path{
+					Path:  "usage",
+					GJSON: "usage",
+				},
+				Stream: []UsageStreamRoot{
+					{
+						Path: Path{
+							Path:  "usage",
+							GJSON: "usage",
+						},
+					},
+				},
+			},
+			Fields: []UsageField{
+				{
+					Target: UsageTargetInputTokens,
+					Expr: Expr{
+						Kind: ExprKindRef,
+						Ref: &Operand{
+							Side: OperandSideWire,
+							Path: Path{
+								Path:  "prompt_tokens",
+								GJSON: "prompt_tokens",
+							},
+							From: OperandFromUsage,
+						},
+						HasDefault: true,
+					},
+				},
+				{
+					Target: UsageTargetOutputTokens,
+					Expr: Expr{
+						Kind: ExprKindRef,
+						Ref: &Operand{
+							Side: OperandSideWire,
+							Path: Path{
+								Path:  "completion_tokens",
+								GJSON: "completion_tokens",
+							},
+							From: OperandFromUsage,
+						},
+						HasDefault: true,
+					},
+				},
+				{
+					Target: UsageTargetCachedInputTokens,
+					Expr: Expr{
+						Kind: ExprKindRef,
+						Ref: &Operand{
+							Side: OperandSideWire,
+							Path: Path{
+								Path:  "prompt_tokens_details.cached_tokens",
+								GJSON: "prompt_tokens_details.cached_tokens",
+							},
+							From: OperandFromUsage,
+						},
+						HasDefault: true,
+					},
+				},
+				{
+					Target: UsageTargetReasoningTokens,
+					Expr: Expr{
+						Kind: ExprKindRef,
+						Ref: &Operand{
+							Side: OperandSideWire,
+							Path: Path{
+								Path:  "completion_tokens_details.reasoning_tokens",
+								GJSON: "completion_tokens_details.reasoning_tokens",
+							},
+							From: OperandFromUsage,
+						},
+						HasDefault: true,
+					},
+				},
+			},
+		},
+		InPlaceRewrites: []InPlaceRewrite{
+			{
+				ID:     InPlaceRewriteIDModelRedirect,
+				Target: InPlaceRewriteTargetBody,
+				Path: &Path{
+					Path:  "model",
+					GJSON: "model",
+				},
+				Value: InPlaceRewriteValueUpstreamModel,
+			},
+			{
+				ID:     InPlaceRewriteIDUpstreamStream,
+				Target: InPlaceRewriteTargetBody,
+				Paths: []Path{
+					{
+						Path:  "stream",
+						GJSON: "stream",
+					},
+					{
+						Path:  "stream_options.include_usage",
+						GJSON: "stream_options.include_usage",
+					},
+				},
+			},
+		},
+		RequestFeatures: []RequestFeature{
+			{
+				Feature: RequestFeatureFeatureModel,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "model",
+						GJSON: "model",
+					},
+				},
+				Extract:   RequestFeatureExtractValue,
+				ValueType: RequestFeatureValueTypeString,
+			},
+			{
+				Feature: RequestFeatureFeatureStream,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "stream",
+						GJSON: "stream",
+					},
+				},
+				Extract:   RequestFeatureExtractTruthy,
+				ValueType: RequestFeatureValueTypeBoolean,
+			},
+			{
+				Feature: RequestFeatureFeatureTools,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "tools",
+						GJSON: "tools",
+					},
+				},
+				Extract:   RequestFeatureExtractNonEmpty,
+				ValueType: RequestFeatureValueTypeArray,
+			},
+			{
+				Feature: RequestFeatureFeatureToolCount,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "tools",
+						GJSON: "tools",
+					},
+				},
+				Extract:   RequestFeatureExtractCount,
+				ValueType: RequestFeatureValueTypeArray,
+			},
+			{
+				Feature: RequestFeatureFeatureToolChoice,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "tool_choice",
+						GJSON: "tool_choice",
+					},
+				},
+				Extract:   RequestFeatureExtractExists,
+				ValueType: RequestFeatureValueTypeStringOrObject,
+			},
+			{
+				Feature: RequestFeatureFeatureResponseFormat,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "response_format.type",
+						GJSON: "response_format.type",
+					},
+				},
+				Extract:   RequestFeatureExtractContains,
+				ValueType: RequestFeatureValueTypeString,
+				Values:    []string{"json_object", "json_schema"},
+			},
+			{
+				Feature: RequestFeatureFeatureMessageCount,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "messages",
+						GJSON: "messages",
+					},
+				},
+				Extract:   RequestFeatureExtractCount,
+				ValueType: RequestFeatureValueTypeArray,
+			},
+			{
+				Feature: RequestFeatureFeatureImageInput,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "messages[].content[](type=image_url)",
+						GJSON: "messages.#.content.#(type==\"image_url\")#",
+					},
+				},
+				Extract: RequestFeatureExtractExists,
+			},
+			{
+				Feature: RequestFeatureFeatureAudioInput,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "messages[].content[](type=input_audio)",
+						GJSON: "messages.#.content.#(type==\"input_audio\")#",
+					},
+				},
+				Extract: RequestFeatureExtractExists,
+			},
+			{
+				Feature: RequestFeatureFeatureReasoningEffort,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "reasoning_effort",
+						GJSON: "reasoning_effort",
+					},
+				},
+				Extract:   RequestFeatureExtractValue,
+				ValueType: RequestFeatureValueTypeString,
+			},
+			{
+				Feature: RequestFeatureFeatureMaxOutputTokens,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "max_completion_tokens",
+						GJSON: "max_completion_tokens",
+					},
+					{
+						Path:  "max_tokens",
+						GJSON: "max_tokens",
+					},
+				},
+				Extract:   RequestFeatureExtractValue,
+				ValueType: RequestFeatureValueTypeInteger,
+			},
+		},
+		OperationCapabilities: []OperationCapability{OperationCapabilityImage, OperationCapabilityAudio},
+		ImageInput: &ImageInputLimits{
+			Formats: []string{"image/png", "image/jpeg", "image/webp", "image/heic", "image/heif"},
+		},
+	},
+	{
 		Key:       "google.conversation.chat_completions.create~vertex",
 		Provider:  "google",
 		Operation: "conversation.chat_completions.create",
@@ -48793,6 +53648,1203 @@ var Endpoints = []Endpoint{
 			HeaderName:  "Authorization",
 			ValuePrefix: "Bearer ",
 			Scheme:      CredentialSchemeAPIKey,
+		},
+		Eligibility: Eligibility{
+			ProviderOutbound: true,
+			ClientInbound:    true,
+		},
+		Runtime: Runtime{
+			Supported: true,
+		},
+		SideEffect: SideEffect{
+			Idempotency: SideEffectIdempotencyGeneration,
+			Effect:      SideEffectEffectGeneration,
+		},
+		ContentSignal: ContentSignal{
+			Transport:          ContentSignalTransportJSON,
+			FirstContent:       ContentSignalFirstContentFirstNonEmpty,
+			UnknownEventPolicy: ContentSignalUnknownEventPolicyNeutral,
+			Stream: &ContentSignalStream{
+				ContentRules: []FrameRule{
+					{
+						AnyPaths: []Path{
+							{
+								Path:  "candidates[].content.parts[].text",
+								GJSON: "candidates.#.content.parts.#.text",
+							},
+							{
+								Path:  "candidates[].content.parts[].thoughtSignature",
+								GJSON: "candidates.#.content.parts.#.thoughtSignature",
+							},
+							{
+								Path:  "candidates[].content.parts[].inlineData.data",
+								GJSON: "candidates.#.content.parts.#.inlineData.data",
+							},
+							{
+								Path:  "candidates[].content.parts[].fileData.fileUri",
+								GJSON: "candidates.#.content.parts.#.fileData.fileUri",
+							},
+							{
+								Path:  "candidates[].content.parts[].functionCall.name",
+								GJSON: "candidates.#.content.parts.#.functionCall.name",
+							},
+							{
+								Path:  "candidates[].content.parts[].functionResponse.name",
+								GJSON: "candidates.#.content.parts.#.functionResponse.name",
+							},
+							{
+								Path:  "candidates[].content.parts[].executableCode.code",
+								GJSON: "candidates.#.content.parts.#.executableCode.code",
+							},
+							{
+								Path:  "candidates[].content.parts[].codeExecutionResult.output",
+								GJSON: "candidates.#.content.parts.#.codeExecutionResult.output",
+							},
+						},
+						Note: "candidates[].content.parts[] 任一实体载荷字段非空;只带 thoughtSignature 的 part 是加密的思考内容,同样是首个有效内容",
+					},
+				},
+				ErrorRules: []FrameRule{
+					{
+						AnyPaths: []Path{
+							{
+								Path:  "error",
+								GJSON: "error",
+							},
+						},
+						Note: "流中 {\"error\":{code,message,status}} chunk",
+					},
+					{
+						AnyPaths: []Path{
+							{
+								Path:  "promptFeedback.blockReason",
+								GJSON: "promptFeedback.blockReason",
+							},
+						},
+						Note: "prompt 被安全策略拦截(首 chunk,无 candidates)",
+					},
+					{
+						ValueMatches: []ValueMatch{
+							{
+								Path: Path{
+									Path:  "candidates[].finishReason",
+									GJSON: "candidates.#.finishReason",
+								},
+								Values: []string{
+									"SAFETY",
+									"RECITATION",
+									"BLOCKLIST",
+									"PROHIBITED_CONTENT",
+									"SPII",
+									"MALFORMED_FUNCTION_CALL",
+									"MALFORMED_RESPONSE",
+									"IMAGE_SAFETY",
+									"UNEXPECTED_TOOL_CALL",
+									"IMAGE_PROHIBITED_CONTENT",
+									"NO_IMAGE",
+									"IMAGE_RECITATION",
+									"IMAGE_OTHER",
+									"MODEL_ARMOR",
+									"OTHER",
+								},
+							},
+						},
+						Note: "异常终止原因(SAFETY/RECITATION/MODEL_ARMOR/...);STOP 与 MAX_TOKENS 为正常终止",
+					},
+				},
+				TerminalRules: []FrameRule{
+					{
+						AnyPaths: []Path{
+							{
+								Path:  "candidates[].finishReason",
+								GJSON: "candidates.#.finishReason",
+							},
+						},
+						Note: "typed GenerateContentResponse finishReason",
+					},
+				},
+			},
+			Body: ContentSignalBody{
+				RequireContent: true,
+				ContentPaths: []Path{
+					{
+						Path:  "candidates[].content.parts[].text",
+						GJSON: "candidates.#.content.parts.#.text",
+					},
+					{
+						Path:  "candidates[].content.parts[].inlineData.data",
+						GJSON: "candidates.#.content.parts.#.inlineData.data",
+					},
+					{
+						Path:  "candidates[].content.parts[].fileData.fileUri",
+						GJSON: "candidates.#.content.parts.#.fileData.fileUri",
+					},
+					{
+						Path:  "candidates[].content.parts[].functionCall.name",
+						GJSON: "candidates.#.content.parts.#.functionCall.name",
+					},
+					{
+						Path:  "candidates[].content.parts[].functionResponse.name",
+						GJSON: "candidates.#.content.parts.#.functionResponse.name",
+					},
+					{
+						Path:  "candidates[].content.parts[].executableCode.code",
+						GJSON: "candidates.#.content.parts.#.executableCode.code",
+					},
+					{
+						Path:  "candidates[].content.parts[].codeExecutionResult.output",
+						GJSON: "candidates.#.content.parts.#.codeExecutionResult.output",
+					},
+				},
+				AcceptValueMatches: []ValueMatch{
+					{
+						Path: Path{
+							Path:  "candidates[].finishReason",
+							GJSON: "candidates.#.finishReason",
+						},
+						Values: []string{"MAX_TOKENS"},
+					},
+				},
+				ErrorPaths: []Path{
+					{
+						Path:  "error",
+						GJSON: "error",
+					},
+					{
+						Path:  "promptFeedback.blockReason",
+						GJSON: "promptFeedback.blockReason",
+					},
+				},
+				ErrorValueMatches: []ValueMatch{
+					{
+						Path: Path{
+							Path:  "candidates[].finishReason",
+							GJSON: "candidates.#.finishReason",
+						},
+						Values: []string{"MALFORMED_RESPONSE"},
+					},
+				},
+			},
+			Notes: "Vertex generateContent 与 Gemini API 同构,额外包含 MODEL_ARMOR 拦截终止原因",
+		},
+		Usage: &UsageRule{
+			StreamSemantics: UsageRuleStreamSemanticsMixed,
+			Roots: UsageRuleRoots{
+				Body: &Path{
+					Path:  "usageMetadata",
+					GJSON: "usageMetadata",
+				},
+				Stream: []UsageStreamRoot{
+					{
+						Path: Path{
+							Path:  "usageMetadata",
+							GJSON: "usageMetadata",
+						},
+					},
+				},
+			},
+			Fields: []UsageField{
+				{
+					Target: UsageTargetInputTokens,
+					Expr: Expr{
+						Kind: ExprKindOp,
+						Op:   ExprOpAdd,
+						Args: []Expr{
+							{
+								Kind: ExprKindRef,
+								Ref: &Operand{
+									Side: OperandSideWire,
+									Path: Path{
+										Path:  "promptTokenCount",
+										GJSON: "promptTokenCount",
+									},
+									From: OperandFromUsage,
+								},
+								HasDefault: true,
+							},
+							{
+								Kind: ExprKindRef,
+								Ref: &Operand{
+									Side: OperandSideWire,
+									Path: Path{
+										Path:  "toolUsePromptTokenCount",
+										GJSON: "toolUsePromptTokenCount",
+									},
+									From: OperandFromUsage,
+								},
+								HasDefault: true,
+							},
+						},
+					},
+					Merge: UsageFieldMergeMax,
+				},
+				{
+					Target: UsageTargetOutputTokens,
+					Expr: Expr{
+						Kind: ExprKindOp,
+						Op:   ExprOpAdd,
+						Args: []Expr{
+							{
+								Kind: ExprKindRef,
+								Ref: &Operand{
+									Side: OperandSideWire,
+									Path: Path{
+										Path:  "candidatesTokenCount",
+										GJSON: "candidatesTokenCount",
+									},
+									From: OperandFromUsage,
+								},
+								HasDefault: true,
+							},
+							{
+								Kind: ExprKindRef,
+								Ref: &Operand{
+									Side: OperandSideWire,
+									Path: Path{
+										Path:  "thoughtsTokenCount",
+										GJSON: "thoughtsTokenCount",
+									},
+									From: OperandFromUsage,
+								},
+								HasDefault: true,
+							},
+						},
+					},
+					Merge: UsageFieldMergeMax,
+				},
+				{
+					Target: UsageTargetReasoningTokens,
+					Expr: Expr{
+						Kind: ExprKindRef,
+						Ref: &Operand{
+							Side: OperandSideWire,
+							Path: Path{
+								Path:  "thoughtsTokenCount",
+								GJSON: "thoughtsTokenCount",
+							},
+							From: OperandFromUsage,
+						},
+						HasDefault: true,
+					},
+					Merge: UsageFieldMergeMax,
+				},
+				{
+					Target: UsageTargetCachedInputTokens,
+					Expr: Expr{
+						Kind: ExprKindRef,
+						Ref: &Operand{
+							Side: OperandSideWire,
+							Path: Path{
+								Path:  "cachedContentTokenCount",
+								GJSON: "cachedContentTokenCount",
+							},
+							From: OperandFromUsage,
+						},
+						HasDefault: true,
+					},
+					Merge: UsageFieldMergeMax,
+				},
+				{
+					Target: UsageTargetImageInputTokens,
+					Expr: Expr{
+						Kind: ExprKindOp,
+						Op:   ExprOpSum,
+						Args: []Expr{
+							{
+								Kind: ExprKindRef,
+								Ref: &Operand{
+									Side: OperandSideWire,
+									Path: Path{
+										Path:  "promptTokensDetails[](modality=IMAGE).tokenCount",
+										GJSON: "promptTokensDetails.#(modality==\"IMAGE\")#.tokenCount",
+									},
+									From: OperandFromUsage,
+								},
+							},
+						},
+					},
+					Merge: UsageFieldMergeMax,
+				},
+				{
+					Target: UsageTargetAudioInputTokens,
+					Expr: Expr{
+						Kind: ExprKindOp,
+						Op:   ExprOpSum,
+						Args: []Expr{
+							{
+								Kind: ExprKindRef,
+								Ref: &Operand{
+									Side: OperandSideWire,
+									Path: Path{
+										Path:  "promptTokensDetails[](modality=AUDIO).tokenCount",
+										GJSON: "promptTokensDetails.#(modality==\"AUDIO\")#.tokenCount",
+									},
+									From: OperandFromUsage,
+								},
+							},
+						},
+					},
+					Merge: UsageFieldMergeMax,
+				},
+				{
+					Target: UsageTargetVideoInputTokens,
+					Expr: Expr{
+						Kind: ExprKindOp,
+						Op:   ExprOpSum,
+						Args: []Expr{
+							{
+								Kind: ExprKindRef,
+								Ref: &Operand{
+									Side: OperandSideWire,
+									Path: Path{
+										Path:  "promptTokensDetails[](modality=VIDEO).tokenCount",
+										GJSON: "promptTokensDetails.#(modality==\"VIDEO\")#.tokenCount",
+									},
+									From: OperandFromUsage,
+								},
+							},
+						},
+					},
+					Merge: UsageFieldMergeMax,
+				},
+				{
+					Target: UsageTargetImageCacheReadTokens,
+					Expr: Expr{
+						Kind: ExprKindOp,
+						Op:   ExprOpSum,
+						Args: []Expr{
+							{
+								Kind: ExprKindRef,
+								Ref: &Operand{
+									Side: OperandSideWire,
+									Path: Path{
+										Path:  "cacheTokensDetails[](modality=IMAGE).tokenCount",
+										GJSON: "cacheTokensDetails.#(modality==\"IMAGE\")#.tokenCount",
+									},
+									From: OperandFromUsage,
+								},
+							},
+						},
+					},
+					Merge: UsageFieldMergeMax,
+				},
+				{
+					Target: UsageTargetAudioCacheReadTokens,
+					Expr: Expr{
+						Kind: ExprKindOp,
+						Op:   ExprOpSum,
+						Args: []Expr{
+							{
+								Kind: ExprKindRef,
+								Ref: &Operand{
+									Side: OperandSideWire,
+									Path: Path{
+										Path:  "cacheTokensDetails[](modality=AUDIO).tokenCount",
+										GJSON: "cacheTokensDetails.#(modality==\"AUDIO\")#.tokenCount",
+									},
+									From: OperandFromUsage,
+								},
+							},
+						},
+					},
+					Merge: UsageFieldMergeMax,
+				},
+				{
+					Target: UsageTargetImageOutputTokens,
+					Expr: Expr{
+						Kind: ExprKindOp,
+						Op:   ExprOpSum,
+						Args: []Expr{
+							{
+								Kind: ExprKindRef,
+								Ref: &Operand{
+									Side: OperandSideWire,
+									Path: Path{
+										Path:  "candidatesTokensDetails[](modality=IMAGE).tokenCount",
+										GJSON: "candidatesTokensDetails.#(modality==\"IMAGE\")#.tokenCount",
+									},
+									From: OperandFromUsage,
+								},
+							},
+						},
+					},
+					Merge: UsageFieldMergeMax,
+				},
+				{
+					Target: UsageTargetAudioOutputTokens,
+					Expr: Expr{
+						Kind: ExprKindOp,
+						Op:   ExprOpSum,
+						Args: []Expr{
+							{
+								Kind: ExprKindRef,
+								Ref: &Operand{
+									Side: OperandSideWire,
+									Path: Path{
+										Path:  "candidatesTokensDetails[](modality=AUDIO).tokenCount",
+										GJSON: "candidatesTokensDetails.#(modality==\"AUDIO\")#.tokenCount",
+									},
+									From: OperandFromUsage,
+								},
+							},
+						},
+					},
+					Merge: UsageFieldMergeMax,
+				},
+				{
+					Target: UsageTargetImageOutputCount,
+					Expr: Expr{
+						Kind: ExprKindOp,
+						Op:   ExprOpAdd,
+						Args: []Expr{
+							{
+								Kind: ExprKindOp,
+								Op:   ExprOpCount,
+								Args: []Expr{
+									{
+										Kind: ExprKindRef,
+										Ref: &Operand{
+											Side: OperandSideWire,
+											Path: Path{
+												Path:  "candidates[].content.parts[].inlineData(mimeType=image/png)",
+												GJSON: "candidates.#.content.parts.#(inlineData.mimeType==\"image/png\")#.inlineData",
+											},
+											From: OperandFromDocument,
+										},
+									},
+								},
+							},
+							{
+								Kind: ExprKindOp,
+								Op:   ExprOpCount,
+								Args: []Expr{
+									{
+										Kind: ExprKindRef,
+										Ref: &Operand{
+											Side: OperandSideWire,
+											Path: Path{
+												Path:  "candidates[].content.parts[].inlineData(mimeType=image/jpeg)",
+												GJSON: "candidates.#.content.parts.#(inlineData.mimeType==\"image/jpeg\")#.inlineData",
+											},
+											From: OperandFromDocument,
+										},
+									},
+								},
+							},
+							{
+								Kind: ExprKindOp,
+								Op:   ExprOpCount,
+								Args: []Expr{
+									{
+										Kind: ExprKindRef,
+										Ref: &Operand{
+											Side: OperandSideWire,
+											Path: Path{
+												Path:  "candidates[].content.parts[].inlineData(mimeType=image/webp)",
+												GJSON: "candidates.#.content.parts.#(inlineData.mimeType==\"image/webp\")#.inlineData",
+											},
+											From: OperandFromDocument,
+										},
+									},
+								},
+							},
+						},
+					},
+					Merge: UsageFieldMergeSum,
+				},
+				{
+					Target: UsageTargetGoogleSearchGroundingCalls,
+					Expr: Expr{
+						Kind: ExprKindOp,
+						Op:   ExprOpMax,
+						Args: []Expr{
+							{
+								Kind: ExprKindOp,
+								Op:   ExprOpCount,
+								Args: []Expr{
+									{
+										Kind: ExprKindRef,
+										Ref: &Operand{
+											Side: OperandSideWire,
+											Path: Path{
+												Path:  "candidates[].groundingMetadata.webSearchQueries[]",
+												GJSON: "candidates.#.groundingMetadata.webSearchQueries.#",
+											},
+											From:          OperandFromDocument,
+											CountElements: true,
+										},
+									},
+								},
+							},
+							{
+								Kind: ExprKindOp,
+								Op:   ExprOpMin,
+								Args: []Expr{
+									{
+										Kind: ExprKindOp,
+										Op:   ExprOpAdd,
+										Args: []Expr{
+											{
+												Kind: ExprKindOp,
+												Op:   ExprOpCount,
+												Args: []Expr{
+													{
+														Kind: ExprKindRef,
+														Ref: &Operand{
+															Side: OperandSideWire,
+															Path: Path{
+																Path:  "candidates[].groundingMetadata.searchEntryPoint",
+																GJSON: "candidates.#.groundingMetadata.searchEntryPoint",
+															},
+															From: OperandFromDocument,
+														},
+													},
+												},
+											},
+											{
+												Kind: ExprKindOp,
+												Op:   ExprOpCount,
+												Args: []Expr{
+													{
+														Kind: ExprKindRef,
+														Ref: &Operand{
+															Side: OperandSideWire,
+															Path: Path{
+																Path:  "candidates[].groundingMetadata.groundingChunks[].web",
+																GJSON: "candidates.#.groundingMetadata.groundingChunks.#.web",
+															},
+															From: OperandFromDocument,
+														},
+													},
+												},
+											},
+										},
+									},
+									{
+										Kind:  ExprKindConst,
+										Const: 1,
+									},
+								},
+							},
+						},
+					},
+					Merge: UsageFieldMergeSum,
+				},
+				{
+					Target: UsageTargetGoogleMapsGroundingCalls,
+					Expr: Expr{
+						Kind: ExprKindOp,
+						Op:   ExprOpMin,
+						Args: []Expr{
+							{
+								Kind: ExprKindOp,
+								Op:   ExprOpCount,
+								Args: []Expr{
+									{
+										Kind: ExprKindRef,
+										Ref: &Operand{
+											Side: OperandSideWire,
+											Path: Path{
+												Path:  "candidates[].groundingMetadata.groundingChunks[].maps",
+												GJSON: "candidates.#.groundingMetadata.groundingChunks.#.maps",
+											},
+											From: OperandFromDocument,
+										},
+									},
+								},
+							},
+							{
+								Kind:  ExprKindConst,
+								Const: 1,
+							},
+						},
+					},
+					Merge: UsageFieldMergeSum,
+				},
+				{
+					Target: UsageTargetWebFetchCalls,
+					Expr: Expr{
+						Kind: ExprKindOp,
+						Op:   ExprOpCount,
+						Args: []Expr{
+							{
+								Kind: ExprKindRef,
+								Ref: &Operand{
+									Side: OperandSideWire,
+									Path: Path{
+										Path:  "candidates[].urlContextMetadata.urlMetadata[]",
+										GJSON: "candidates.#.urlContextMetadata.urlMetadata.#",
+									},
+									From:          OperandFromDocument,
+									CountElements: true,
+								},
+							},
+						},
+					},
+					Merge: UsageFieldMergeSum,
+				},
+			},
+		},
+		InPlaceRewrites: []InPlaceRewrite{
+			{
+				ID:     InPlaceRewriteIDModelRedirect,
+				Target: InPlaceRewriteTargetPathParam,
+				Param:  "model",
+				Value:  InPlaceRewriteValueUpstreamModel,
+			},
+		},
+		RequestFeatures: []RequestFeature{
+			{
+				Feature: RequestFeatureFeatureModel,
+				Source:  RequestFeatureSourcePathParam,
+				Param:   "model",
+				Extract: RequestFeatureExtractValue,
+			},
+			{
+				Feature: RequestFeatureFeatureTools,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "tools[].functionDeclarations",
+						GJSON: "tools.#.functionDeclarations",
+					},
+					{
+						Path:  "tools[].function_declarations",
+						GJSON: "tools.#.function_declarations",
+					},
+				},
+				Extract:   RequestFeatureExtractNonEmpty,
+				ValueType: RequestFeatureValueTypeArray,
+			},
+			{
+				Feature: RequestFeatureFeatureTools,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "tools[].googleSearch",
+						GJSON: "tools.#.googleSearch",
+					},
+					{
+						Path:  "tools[].google_search",
+						GJSON: "tools.#.google_search",
+					},
+					{
+						Path:  "tools[].googleSearchRetrieval",
+						GJSON: "tools.#.googleSearchRetrieval",
+					},
+					{
+						Path:  "tools[].google_search_retrieval",
+						GJSON: "tools.#.google_search_retrieval",
+					},
+					{
+						Path:  "tools[].enterpriseWebSearch",
+						GJSON: "tools.#.enterpriseWebSearch",
+					},
+					{
+						Path:  "tools[].enterprise_web_search",
+						GJSON: "tools.#.enterprise_web_search",
+					},
+					{
+						Path:  "tools[].parallelAiSearch",
+						GJSON: "tools.#.parallelAiSearch",
+					},
+					{
+						Path:  "tools[].parallel_ai_search",
+						GJSON: "tools.#.parallel_ai_search",
+					},
+					{
+						Path:  "tools[].exaAiSearch",
+						GJSON: "tools.#.exaAiSearch",
+					},
+					{
+						Path:  "tools[].exa_ai_search",
+						GJSON: "tools.#.exa_ai_search",
+					},
+					{
+						Path:  "tools[].retrieval",
+						GJSON: "tools.#.retrieval",
+					},
+					{
+						Path:  "tools[].urlContext",
+						GJSON: "tools.#.urlContext",
+					},
+					{
+						Path:  "tools[].url_context",
+						GJSON: "tools.#.url_context",
+					},
+				},
+				Extract: RequestFeatureExtractPresent,
+			},
+			{
+				Feature: RequestFeatureFeatureToolCount,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "tools",
+						GJSON: "tools",
+					},
+				},
+				Extract:   RequestFeatureExtractCount,
+				ValueType: RequestFeatureValueTypeArray,
+			},
+			{
+				Feature: RequestFeatureFeatureToolChoice,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "toolConfig.functionCallingConfig.mode",
+						GJSON: "toolConfig.functionCallingConfig.mode",
+					},
+					{
+						Path:  "toolConfig.function_calling_config.mode",
+						GJSON: "toolConfig.function_calling_config.mode",
+					},
+					{
+						Path:  "tool_config.functionCallingConfig.mode",
+						GJSON: "tool_config.functionCallingConfig.mode",
+					},
+					{
+						Path:  "tool_config.function_calling_config.mode",
+						GJSON: "tool_config.function_calling_config.mode",
+					},
+				},
+				Extract:   RequestFeatureExtractNonEmpty,
+				ValueType: RequestFeatureValueTypeString,
+			},
+			{
+				Feature: RequestFeatureFeatureResponseFormat,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "generationConfig.responseSchema",
+						GJSON: "generationConfig.responseSchema",
+					},
+				},
+				Extract:   RequestFeatureExtractNonEmpty,
+				ValueType: RequestFeatureValueTypeObject,
+			},
+			{
+				Feature: RequestFeatureFeatureResponseFormat,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "generationConfig.responseJsonSchema",
+						GJSON: "generationConfig.responseJsonSchema",
+					},
+				},
+				Extract: RequestFeatureExtractNonEmpty,
+			},
+			{
+				Feature: RequestFeatureFeatureResponseFormat,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "generationConfig.responseMimeType",
+						GJSON: "generationConfig.responseMimeType",
+					},
+				},
+				Extract:   RequestFeatureExtractContains,
+				ValueType: RequestFeatureValueTypeString,
+				Values:    []string{"application/json", "text/x.enum"},
+			},
+			{
+				Feature: RequestFeatureFeatureImageOutput,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "generationConfig.responseModalities",
+						GJSON: "generationConfig.responseModalities",
+					},
+				},
+				Extract:   RequestFeatureExtractContains,
+				ValueType: RequestFeatureValueTypeArray,
+				Values:    []string{"IMAGE"},
+			},
+			{
+				Feature: RequestFeatureFeatureImageOutput,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "generationConfig.imageConfig",
+						GJSON: "generationConfig.imageConfig",
+					},
+					{
+						Path:  "generationConfig.responseFormat[].image",
+						GJSON: "generationConfig.responseFormat.#.image",
+					},
+				},
+				Extract:   RequestFeatureExtractExists,
+				ValueType: RequestFeatureValueTypeObject,
+			},
+			{
+				Feature: RequestFeatureFeatureAudioOutput,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "generationConfig.responseModalities",
+						GJSON: "generationConfig.responseModalities",
+					},
+				},
+				Extract:   RequestFeatureExtractContains,
+				ValueType: RequestFeatureValueTypeArray,
+				Values:    []string{"AUDIO"},
+			},
+			{
+				Feature: RequestFeatureFeatureMessageCount,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "contents",
+						GJSON: "contents",
+					},
+				},
+				Extract:   RequestFeatureExtractCount,
+				ValueType: RequestFeatureValueTypeArray,
+			},
+			{
+				Feature: RequestFeatureFeatureImageInput,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "contents[].parts[].inlineData.mimeType",
+						GJSON: "contents.#.parts.#.inlineData.mimeType",
+					},
+					{
+						Path:  "contents[].parts[].inlineData.mime_type",
+						GJSON: "contents.#.parts.#.inlineData.mime_type",
+					},
+					{
+						Path:  "contents[].parts[].inline_data.mimeType",
+						GJSON: "contents.#.parts.#.inline_data.mimeType",
+					},
+					{
+						Path:  "contents[].parts[].inline_data.mime_type",
+						GJSON: "contents.#.parts.#.inline_data.mime_type",
+					},
+					{
+						Path:  "contents[].parts[].fileData.mimeType",
+						GJSON: "contents.#.parts.#.fileData.mimeType",
+					},
+					{
+						Path:  "contents[].parts[].fileData.mime_type",
+						GJSON: "contents.#.parts.#.fileData.mime_type",
+					},
+					{
+						Path:  "contents[].parts[].file_data.mimeType",
+						GJSON: "contents.#.parts.#.file_data.mimeType",
+					},
+					{
+						Path:  "contents[].parts[].file_data.mime_type",
+						GJSON: "contents.#.parts.#.file_data.mime_type",
+					},
+				},
+				Extract:   RequestFeatureExtractContains,
+				ValueType: RequestFeatureValueTypeString,
+				Values:    []string{"image/*"},
+			},
+			{
+				Feature: RequestFeatureFeatureFileInput,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "contents[].parts[].inlineData.mimeType",
+						GJSON: "contents.#.parts.#.inlineData.mimeType",
+					},
+					{
+						Path:  "contents[].parts[].inlineData.mime_type",
+						GJSON: "contents.#.parts.#.inlineData.mime_type",
+					},
+					{
+						Path:  "contents[].parts[].inline_data.mimeType",
+						GJSON: "contents.#.parts.#.inline_data.mimeType",
+					},
+					{
+						Path:  "contents[].parts[].inline_data.mime_type",
+						GJSON: "contents.#.parts.#.inline_data.mime_type",
+					},
+					{
+						Path:  "contents[].parts[].fileData.mimeType",
+						GJSON: "contents.#.parts.#.fileData.mimeType",
+					},
+					{
+						Path:  "contents[].parts[].fileData.mime_type",
+						GJSON: "contents.#.parts.#.fileData.mime_type",
+					},
+					{
+						Path:  "contents[].parts[].file_data.mimeType",
+						GJSON: "contents.#.parts.#.file_data.mimeType",
+					},
+					{
+						Path:  "contents[].parts[].file_data.mime_type",
+						GJSON: "contents.#.parts.#.file_data.mime_type",
+					},
+				},
+				Extract:   RequestFeatureExtractContainsOther,
+				ValueType: RequestFeatureValueTypeString,
+				Values:    []string{"image/*"},
+			},
+			{
+				Feature: RequestFeatureFeatureAudioInput,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "contents[].parts[].inlineData.mimeType",
+						GJSON: "contents.#.parts.#.inlineData.mimeType",
+					},
+					{
+						Path:  "contents[].parts[].inlineData.mime_type",
+						GJSON: "contents.#.parts.#.inlineData.mime_type",
+					},
+					{
+						Path:  "contents[].parts[].inline_data.mimeType",
+						GJSON: "contents.#.parts.#.inline_data.mimeType",
+					},
+					{
+						Path:  "contents[].parts[].inline_data.mime_type",
+						GJSON: "contents.#.parts.#.inline_data.mime_type",
+					},
+					{
+						Path:  "contents[].parts[].fileData.mimeType",
+						GJSON: "contents.#.parts.#.fileData.mimeType",
+					},
+					{
+						Path:  "contents[].parts[].fileData.mime_type",
+						GJSON: "contents.#.parts.#.fileData.mime_type",
+					},
+					{
+						Path:  "contents[].parts[].file_data.mimeType",
+						GJSON: "contents.#.parts.#.file_data.mimeType",
+					},
+					{
+						Path:  "contents[].parts[].file_data.mime_type",
+						GJSON: "contents.#.parts.#.file_data.mime_type",
+					},
+				},
+				Extract:   RequestFeatureExtractContains,
+				ValueType: RequestFeatureValueTypeString,
+				Values:    []string{"audio/*"},
+			},
+			{
+				Feature: RequestFeatureFeatureDiscriminators,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "contents[].role",
+						GJSON: "contents.#.role",
+					},
+				},
+				Extract:   RequestFeatureExtractExists,
+				ValueType: RequestFeatureValueTypeString,
+			},
+			{
+				Feature: RequestFeatureFeatureContainers,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "contents[].parts",
+						GJSON: "contents.#.parts",
+					},
+				},
+				Extract:   RequestFeatureExtractExists,
+				ValueType: RequestFeatureValueTypeArray,
+			},
+			{
+				Feature: RequestFeatureFeatureReasoning,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "generationConfig.thinkingConfig",
+						GJSON: "generationConfig.thinkingConfig",
+					},
+				},
+				Extract:   RequestFeatureExtractExists,
+				ValueType: RequestFeatureValueTypeObject,
+			},
+			{
+				Feature: RequestFeatureFeatureReasoningBudget,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "generationConfig.thinkingConfig.thinkingBudget",
+						GJSON: "generationConfig.thinkingConfig.thinkingBudget",
+					},
+				},
+				Extract:   RequestFeatureExtractValue,
+				ValueType: RequestFeatureValueTypeInteger,
+			},
+			{
+				Feature: RequestFeatureFeatureChoicesCount,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "generationConfig.candidateCount",
+						GJSON: "generationConfig.candidateCount",
+					},
+				},
+				Extract:   RequestFeatureExtractValue,
+				ValueType: RequestFeatureValueTypeInteger,
+			},
+			{
+				Feature: RequestFeatureFeatureMaxOutputTokens,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "generationConfig.maxOutputTokens",
+						GJSON: "generationConfig.maxOutputTokens",
+					},
+				},
+				Extract:   RequestFeatureExtractValue,
+				ValueType: RequestFeatureValueTypeInteger,
+			},
+			{
+				Feature: RequestFeatureFeatureCachedContent,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "cachedContent",
+						GJSON: "cachedContent",
+					},
+				},
+				Extract:   RequestFeatureExtractValue,
+				ValueType: RequestFeatureValueTypeString,
+			},
+			{
+				Feature: RequestFeatureFeatureContainers,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "generationConfig",
+						GJSON: "generationConfig",
+					},
+					{
+						Path:  "generation_config",
+						GJSON: "generation_config",
+					},
+					{
+						Path:  "generationConfig.thinkingConfig",
+						GJSON: "generationConfig.thinkingConfig",
+					},
+					{
+						Path:  "generation_config.thinking_config",
+						GJSON: "generation_config.thinking_config",
+					},
+					{
+						Path:  "toolConfig",
+						GJSON: "toolConfig",
+					},
+					{
+						Path:  "tool_config",
+						GJSON: "tool_config",
+					},
+					{
+						Path:  "toolConfig.functionCallingConfig",
+						GJSON: "toolConfig.functionCallingConfig",
+					},
+					{
+						Path:  "tool_config.function_calling_config",
+						GJSON: "tool_config.function_calling_config",
+					},
+				},
+				Extract:   RequestFeatureExtractExists,
+				ValueType: RequestFeatureValueTypeObject,
+			},
+		},
+		OperationCapabilities: []OperationCapability{OperationCapabilityImage, OperationCapabilityAudio, OperationCapabilityAudioOutput},
+		ImageInput: &ImageInputLimits{
+			Formats:           []string{"image/png", "image/jpeg", "image/webp", "image/heic", "image/heif"},
+			MaxImageBytes:     7340032,
+			ImageBytesMeasure: ImageInputBytesMeasureDecoded,
+			MaxRequestBytes:   524288000,
+			MaxImages:         3000,
+		},
+	},
+	{
+		Key:       "google.conversation.gemini_generate_content.create~vertex_express",
+		Provider:  "google",
+		Operation: "conversation.gemini_generate_content.create",
+		Variant:   "vertex_express",
+		Method:    EndpointMethodPost,
+		Path:      "/v1/publishers/google/models/{model}:generateContent",
+		Template: PathTemplate{
+			Segments: []PathSegment{
+				{
+					Kind:    PathSegmentKindLiteral,
+					Literal: "v1",
+				},
+				{
+					Kind:    PathSegmentKindLiteral,
+					Literal: "publishers",
+				},
+				{
+					Kind:    PathSegmentKindLiteral,
+					Literal: "google",
+				},
+				{
+					Kind:    PathSegmentKindLiteral,
+					Literal: "models",
+				},
+				{
+					Kind:   PathSegmentKindSimple,
+					Var:    "model",
+					Suffix: ":generateContent",
+				},
+			},
+			Pattern: regexp.MustCompile("^/v1/publishers/google/models/(?P<model>[^/]+):generateContent$"),
+		},
+		Parameters: []Parameter{
+			{
+				Name:         "model",
+				In:           ParameterInPath,
+				Required:     true,
+				ModelBinding: true,
+			},
+		},
+		RequestBodyKind:   EndpointRequestBodyKindJSON,
+		ResponseBodyKind:  EndpointResponseBodyKindJSON,
+		EndpointType:      "conversation",
+		Format:            "google_gemini",
+		Codec:             "google_generate_content",
+		ProviderNamespace: "googleVertex",
+		Transport:         EndpointTransportHTTP,
+		Streaming: Streaming{
+			Mode:       StreamingModePath,
+			StreamPath: "/v1/publishers/google/models/{model}:streamGenerateContent?alt=sse",
+			StreamTemplate: &PathTemplate{
+				Segments: []PathSegment{
+					{
+						Kind:    PathSegmentKindLiteral,
+						Literal: "v1",
+					},
+					{
+						Kind:    PathSegmentKindLiteral,
+						Literal: "publishers",
+					},
+					{
+						Kind:    PathSegmentKindLiteral,
+						Literal: "google",
+					},
+					{
+						Kind:    PathSegmentKindLiteral,
+						Literal: "models",
+					},
+					{
+						Kind:   PathSegmentKindSimple,
+						Var:    "model",
+						Suffix: ":streamGenerateContent",
+					},
+				},
+				Query: []QueryParam{
+					{
+						Name:  "alt",
+						Value: "sse",
+					},
+				},
+				Pattern: regexp.MustCompile("^/v1/publishers/google/models/(?P<model>[^/]+):streamGenerateContent$"),
+			},
+		},
+		Credential: Credential{
+			HeaderName: "x-goog-api-key",
+			Scheme:     CredentialSchemeAPIKey,
 		},
 		Eligibility: Eligibility{
 			ProviderOutbound: true,
@@ -53299,6 +59351,126 @@ var Endpoints = []Endpoint{
 		},
 	},
 	{
+		Key:       "google.embedding.create~openai",
+		Provider:  "google",
+		Operation: "embedding.create",
+		Variant:   "openai",
+		Method:    EndpointMethodPost,
+		Path:      "/v1beta/openai/embeddings",
+		Template: PathTemplate{
+			Segments: []PathSegment{
+				{
+					Kind:    PathSegmentKindLiteral,
+					Literal: "v1beta",
+				},
+				{
+					Kind:    PathSegmentKindLiteral,
+					Literal: "openai",
+				},
+				{
+					Kind:    PathSegmentKindLiteral,
+					Literal: "embeddings",
+				},
+			},
+			Pattern: regexp.MustCompile("^/v1beta/openai/embeddings$"),
+		},
+		RequestBodyKind:   EndpointRequestBodyKindJSON,
+		ResponseBodyKind:  EndpointResponseBodyKindJSON,
+		EndpointType:      "embedding",
+		Format:            "openai_compatible",
+		Codec:             "openai_embedding",
+		ProviderNamespace: "openai",
+		Transport:         EndpointTransportHTTP,
+		Streaming: Streaming{
+			Mode: StreamingModeNone,
+		},
+		Credential: Credential{
+			HeaderName:  "Authorization",
+			ValuePrefix: "Bearer ",
+			Scheme:      CredentialSchemeAPIKey,
+		},
+		Eligibility: Eligibility{
+			ProviderOutbound: true,
+		},
+		Runtime: Runtime{
+			Supported: true,
+		},
+		SideEffect: SideEffect{
+			Idempotency: SideEffectIdempotencySafeRead,
+			Effect:      SideEffectEffectNone,
+		},
+		ContentSignal: ContentSignal{
+			Transport:          ContentSignalTransportJSON,
+			FirstContent:       ContentSignalFirstContentFirstNonEmpty,
+			UnknownEventPolicy: ContentSignalUnknownEventPolicyNeutral,
+			Body: ContentSignalBody{
+				RequireContent: true,
+				ContentPaths: []Path{
+					{
+						Path:  "data[].embedding",
+						GJSON: "data.#.embedding",
+					},
+				},
+				ErrorPaths: []Path{
+					{
+						Path:  "error",
+						GJSON: "error",
+					},
+				},
+			},
+		},
+		Usage: &UsageRule{
+			StreamSemantics: UsageRuleStreamSemanticsNone,
+			Roots: UsageRuleRoots{
+				Body: &Path{
+					Path:  "usage",
+					GJSON: "usage",
+				},
+			},
+			Fields: []UsageField{
+				{
+					Target: UsageTargetInputTokens,
+					Expr: Expr{
+						Kind: ExprKindRef,
+						Ref: &Operand{
+							Side: OperandSideWire,
+							Path: Path{
+								Path:  "prompt_tokens",
+								GJSON: "prompt_tokens",
+							},
+							From: OperandFromUsage,
+						},
+						HasDefault: true,
+					},
+				},
+			},
+		},
+		InPlaceRewrites: []InPlaceRewrite{
+			{
+				ID:     InPlaceRewriteIDModelRedirect,
+				Target: InPlaceRewriteTargetBody,
+				Path: &Path{
+					Path:  "model",
+					GJSON: "model",
+				},
+				Value: InPlaceRewriteValueUpstreamModel,
+			},
+		},
+		RequestFeatures: []RequestFeature{
+			{
+				Feature: RequestFeatureFeatureModel,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "model",
+						GJSON: "model",
+					},
+				},
+				Extract: RequestFeatureExtractValue,
+			},
+		},
+	},
+	{
 		Key:       "google.embedding.create~v1",
 		Provider:  "google",
 		Operation: "embedding.create",
@@ -55652,6 +61824,79 @@ var Endpoints = []Endpoint{
 		Vendor: &EndpointVendor{
 			Vendor:  "google",
 			Pointer: "/resources/models/methods/list",
+		},
+	},
+	{
+		Key:       "google.model.list~openai",
+		Provider:  "google",
+		Operation: "model.list",
+		Variant:   "openai",
+		Method:    EndpointMethodGet,
+		Path:      "/v1beta/openai/models",
+		Template: PathTemplate{
+			Segments: []PathSegment{
+				{
+					Kind:    PathSegmentKindLiteral,
+					Literal: "v1beta",
+				},
+				{
+					Kind:    PathSegmentKindLiteral,
+					Literal: "openai",
+				},
+				{
+					Kind:    PathSegmentKindLiteral,
+					Literal: "models",
+				},
+			},
+			Pattern: regexp.MustCompile("^/v1beta/openai/models$"),
+		},
+		RequestBodyKind:  EndpointRequestBodyKindNone,
+		ResponseBodyKind: EndpointResponseBodyKindJSON,
+		EndpointType:     "model",
+		Format:           "openai_compatible",
+		Transport:        EndpointTransportHTTP,
+		Streaming: Streaming{
+			Mode: StreamingModeNone,
+		},
+		Credential: Credential{
+			HeaderName:  "Authorization",
+			ValuePrefix: "Bearer ",
+			Scheme:      CredentialSchemeAPIKey,
+		},
+		Eligibility: Eligibility{
+			ProviderOutbound: true,
+		},
+		Runtime: Runtime{
+			Supported: true,
+		},
+		SideEffect: SideEffect{
+			Idempotency: SideEffectIdempotencySafeRead,
+			Effect:      SideEffectEffectNone,
+		},
+		ContentSignal: ContentSignal{
+			Transport:          ContentSignalTransportJSON,
+			FirstContent:       ContentSignalFirstContentFirstNonEmpty,
+			UnknownEventPolicy: ContentSignalUnknownEventPolicyNeutral,
+			Body: ContentSignalBody{
+				ContentPaths: []Path{
+					{
+						Path:  "data",
+						GJSON: "data",
+					},
+				},
+				ErrorPaths: []Path{
+					{
+						Path:  "error",
+						GJSON: "error",
+					},
+				},
+				RequiredPaths: []Path{
+					{
+						Path:  "data",
+						GJSON: "data",
+					},
+				},
+			},
 		},
 	},
 	{
@@ -58348,6 +64593,113 @@ var Endpoints = []Endpoint{
 					EffectiveMaxLongEdge: 2576,
 					EffectiveMaxPixels:   3750656,
 				},
+			},
+		},
+	},
+	{
+		Key:       "google.token_count.create~vertex_express",
+		Provider:  "google",
+		Operation: "token_count.create",
+		Variant:   "vertex_express",
+		Method:    EndpointMethodPost,
+		Path:      "/v1/publishers/google/models/{model}:countTokens",
+		Template: PathTemplate{
+			Segments: []PathSegment{
+				{
+					Kind:    PathSegmentKindLiteral,
+					Literal: "v1",
+				},
+				{
+					Kind:    PathSegmentKindLiteral,
+					Literal: "publishers",
+				},
+				{
+					Kind:    PathSegmentKindLiteral,
+					Literal: "google",
+				},
+				{
+					Kind:    PathSegmentKindLiteral,
+					Literal: "models",
+				},
+				{
+					Kind:   PathSegmentKindSimple,
+					Var:    "model",
+					Suffix: ":countTokens",
+				},
+			},
+			Pattern: regexp.MustCompile("^/v1/publishers/google/models/(?P<model>[^/]+):countTokens$"),
+		},
+		Parameters: []Parameter{
+			{
+				Name:         "model",
+				In:           ParameterInPath,
+				Required:     true,
+				ModelBinding: true,
+			},
+		},
+		RequestBodyKind:   EndpointRequestBodyKindJSON,
+		ResponseBodyKind:  EndpointResponseBodyKindJSON,
+		EndpointType:      "token_count",
+		Format:            "google_gemini",
+		Codec:             "google_count_tokens",
+		ProviderNamespace: "googleVertex",
+		Transport:         EndpointTransportHTTP,
+		Streaming: Streaming{
+			Mode: StreamingModeNone,
+		},
+		Credential: Credential{
+			HeaderName: "x-goog-api-key",
+			Scheme:     CredentialSchemeAPIKey,
+		},
+		Eligibility: Eligibility{
+			ProviderOutbound: true,
+			ClientInbound:    true,
+		},
+		Runtime: Runtime{
+			Supported: true,
+		},
+		SideEffect: SideEffect{
+			Idempotency: SideEffectIdempotencySafeRead,
+			Effect:      SideEffectEffectNone,
+		},
+		ContentSignal: ContentSignal{
+			Transport:          ContentSignalTransportJSON,
+			FirstContent:       ContentSignalFirstContentFirstNonEmpty,
+			UnknownEventPolicy: ContentSignalUnknownEventPolicyNeutral,
+			Body: ContentSignalBody{
+				RequireContent: true,
+				ContentPaths: []Path{
+					{
+						Path:  "totalTokens",
+						GJSON: "totalTokens",
+					},
+				},
+				ErrorPaths: []Path{
+					{
+						Path:  "error",
+						GJSON: "error",
+					},
+				},
+			},
+		},
+		Usage: &UsageRule{
+			Free:            true,
+			StreamSemantics: UsageRuleStreamSemanticsNone,
+		},
+		InPlaceRewrites: []InPlaceRewrite{
+			{
+				ID:     InPlaceRewriteIDModelRedirect,
+				Target: InPlaceRewriteTargetPathParam,
+				Param:  "model",
+				Value:  InPlaceRewriteValueUpstreamModel,
+			},
+		},
+		RequestFeatures: []RequestFeature{
+			{
+				Feature: RequestFeatureFeatureModel,
+				Source:  RequestFeatureSourcePathParam,
+				Param:   "model",
+				Extract: RequestFeatureExtractValue,
 			},
 		},
 	},
@@ -86600,6 +92952,360 @@ var Endpoints = []Endpoint{
 		},
 	},
 	{
+		Key:       "openai.token_count.create",
+		Provider:  "openai",
+		Operation: "token_count.create",
+		Method:    EndpointMethodPost,
+		Path:      "/v1/responses/input_tokens",
+		Template: PathTemplate{
+			Segments: []PathSegment{
+				{
+					Kind:    PathSegmentKindLiteral,
+					Literal: "v1",
+				},
+				{
+					Kind:    PathSegmentKindLiteral,
+					Literal: "responses",
+				},
+				{
+					Kind:    PathSegmentKindLiteral,
+					Literal: "input_tokens",
+				},
+			},
+			Pattern: regexp.MustCompile("^/v1/responses/input_tokens$"),
+		},
+		RequestBodyKind:   EndpointRequestBodyKindJSON,
+		ResponseBodyKind:  EndpointResponseBodyKindJSON,
+		EndpointType:      "token_count",
+		Format:            "openai_responses",
+		Codec:             "openai_responses_count_tokens",
+		ProviderNamespace: "openai",
+		Transport:         EndpointTransportHTTP,
+		Streaming: Streaming{
+			Mode: StreamingModeNone,
+		},
+		Credential: Credential{
+			HeaderName:  "Authorization",
+			ValuePrefix: "Bearer ",
+			Scheme:      CredentialSchemeAPIKey,
+		},
+		Eligibility: Eligibility{
+			ProviderOutbound: true,
+			ClientInbound:    true,
+		},
+		Runtime: Runtime{
+			Supported: true,
+		},
+		SideEffect: SideEffect{
+			Idempotency: SideEffectIdempotencySafeRead,
+			Effect:      SideEffectEffectNone,
+		},
+		ContentSignal: ContentSignal{
+			Transport:          ContentSignalTransportJSON,
+			FirstContent:       ContentSignalFirstContentFirstNonEmpty,
+			UnknownEventPolicy: ContentSignalUnknownEventPolicyNeutral,
+			Body: ContentSignalBody{
+				RequireContent: true,
+				ContentPaths: []Path{
+					{
+						Path:  "input_tokens",
+						GJSON: "input_tokens",
+					},
+				},
+				ErrorPaths: []Path{
+					{
+						Path:  "error",
+						GJSON: "error",
+					},
+				},
+			},
+		},
+		Usage: &UsageRule{
+			Free:            true,
+			StreamSemantics: UsageRuleStreamSemanticsNone,
+		},
+		InPlaceRewrites: []InPlaceRewrite{
+			{
+				ID:     InPlaceRewriteIDModelRedirect,
+				Target: InPlaceRewriteTargetBody,
+				Path: &Path{
+					Path:  "model",
+					GJSON: "model",
+				},
+				Value: InPlaceRewriteValueUpstreamModel,
+			},
+		},
+		RequestFeatures: []RequestFeature{
+			{
+				Feature: RequestFeatureFeatureModel,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "model",
+						GJSON: "model",
+					},
+				},
+				Extract:   RequestFeatureExtractValue,
+				ValueType: RequestFeatureValueTypeString,
+			},
+			{
+				Feature: RequestFeatureFeatureTools,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "tools[](type=function)",
+						GJSON: "tools.#(type==\"function\")#",
+					},
+					{
+						Path:  "tools[](type=custom)",
+						GJSON: "tools.#(type==\"custom\")#",
+					},
+					{
+						Path:  "tools[](type=namespace)",
+						GJSON: "tools.#(type==\"namespace\")#",
+					},
+					{
+						Path:  "tools[](type=web_search)",
+						GJSON: "tools.#(type==\"web_search\")#",
+					},
+					{
+						Path:  "tools[](type=web_search_2025_08_26)",
+						GJSON: "tools.#(type==\"web_search_2025_08_26\")#",
+					},
+					{
+						Path:  "tools[](type=web_search_preview)",
+						GJSON: "tools.#(type==\"web_search_preview\")#",
+					},
+					{
+						Path:  "tools[](type=web_search_preview_2025_03_11)",
+						GJSON: "tools.#(type==\"web_search_preview_2025_03_11\")#",
+					},
+				},
+				Extract: RequestFeatureExtractExists,
+			},
+			{
+				Feature: RequestFeatureFeatureToolCount,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "tools",
+						GJSON: "tools",
+					},
+				},
+				Extract:   RequestFeatureExtractCount,
+				ValueType: RequestFeatureValueTypeArray,
+			},
+			{
+				Feature: RequestFeatureFeatureToolChoice,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "tool_choice",
+						GJSON: "tool_choice",
+					},
+				},
+				Extract:   RequestFeatureExtractPresent,
+				ValueType: RequestFeatureValueTypeStringOrObject,
+			},
+			{
+				Feature: RequestFeatureFeatureToolChoice,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "tool_choice.type",
+						GJSON: "tool_choice.type",
+					},
+					{
+						Path:  "tool_choice.name",
+						GJSON: "tool_choice.name",
+					},
+					{
+						Path:  "tool_choice.function.name",
+						GJSON: "tool_choice.function.name",
+					},
+				},
+				Extract:   RequestFeatureExtractPresent,
+				ValueType: RequestFeatureValueTypeString,
+			},
+			{
+				Feature: RequestFeatureFeatureContainers,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "tool_choice.function",
+						GJSON: "tool_choice.function",
+					},
+				},
+				Extract:   RequestFeatureExtractExists,
+				ValueType: RequestFeatureValueTypeObject,
+			},
+			{
+				Feature: RequestFeatureFeatureDiscriminators,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "tools[].type",
+						GJSON: "tools.#.type",
+					},
+					{
+						Path:  "input[].type",
+						GJSON: "input.#.type",
+					},
+					{
+						Path:  "input[].role",
+						GJSON: "input.#.role",
+					},
+					{
+						Path:  "input[].content[].type",
+						GJSON: "input.#.content.#.type",
+					},
+					{
+						Path:  "input[].output[].type",
+						GJSON: "input.#.output.#.type",
+					},
+				},
+				Extract:   RequestFeatureExtractExists,
+				ValueType: RequestFeatureValueTypeString,
+			},
+			{
+				Feature: RequestFeatureFeatureContainers,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "input",
+						GJSON: "input",
+					},
+					{
+						Path:  "input[].content",
+						GJSON: "input.#.content",
+					},
+				},
+				Extract:   RequestFeatureExtractExists,
+				ValueType: RequestFeatureValueTypeStringOrArray,
+			},
+			{
+				Feature: RequestFeatureFeatureResponseFormat,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "text.format.type",
+						GJSON: "text.format.type",
+					},
+					{
+						Path:  "text.format.format.type",
+						GJSON: "text.format.format.type",
+					},
+				},
+				Extract:   RequestFeatureExtractNonEmpty,
+				ValueType: RequestFeatureValueTypeString,
+			},
+			{
+				Feature: RequestFeatureFeatureMessageCount,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "input",
+						GJSON: "input",
+					},
+				},
+				Extract: RequestFeatureExtractCount,
+			},
+			{
+				Feature: RequestFeatureFeatureImageInput,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "input[].content[](type=input_image)",
+						GJSON: "input.#.content.#(type==\"input_image\")#",
+					},
+				},
+				Extract: RequestFeatureExtractExists,
+			},
+			{
+				Feature: RequestFeatureFeatureFileInput,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "input[].content[](type=input_file)",
+						GJSON: "input.#.content.#(type==\"input_file\")#",
+					},
+				},
+				Extract: RequestFeatureExtractExists,
+			},
+			{
+				Feature: RequestFeatureFeatureReasoning,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "reasoning",
+						GJSON: "reasoning",
+					},
+				},
+				Extract:   RequestFeatureExtractExists,
+				ValueType: RequestFeatureValueTypeObject,
+			},
+			{
+				Feature: RequestFeatureFeaturePreviousResponseID,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "previous_response_id",
+						GJSON: "previous_response_id",
+					},
+				},
+				Extract:   RequestFeatureExtractValue,
+				ValueType: RequestFeatureValueTypeString,
+			},
+			{
+				Feature: RequestFeatureFeatureConversation,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "conversation",
+						GJSON: "conversation",
+					},
+				},
+				Extract:   RequestFeatureExtractValue,
+				ValueType: RequestFeatureValueTypeStringOrObject,
+			},
+			{
+				Feature: RequestFeatureFeatureConversation,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "conversation.id",
+						GJSON: "conversation.id",
+					},
+				},
+				Extract:   RequestFeatureExtractValue,
+				ValueType: RequestFeatureValueTypeString,
+			},
+			{
+				Feature: RequestFeatureFeatureContainers,
+				Source:  RequestFeatureSourceBody,
+				Paths: []Path{
+					{
+						Path:  "text",
+						GJSON: "text",
+					},
+					{
+						Path:  "text.format",
+						GJSON: "text.format",
+					},
+				},
+				Extract:   RequestFeatureExtractExists,
+				ValueType: RequestFeatureValueTypeObject,
+			},
+		},
+		ImageInput: &ImageInputLimits{
+			Formats:         []string{"image/png", "image/jpeg", "image/webp", "image/gif"},
+			Animated:        ImageInputAnimatedReject,
+			Sources:         []ImageInputSource{ImageInputSourceBase64, ImageInputSourceURL, ImageInputSourceFile},
+			MaxRequestBytes: 512000000,
+			MaxImages:       1500,
+		},
+	},
+	{
 		Key:       "openai.vector_store.create",
 		Provider:  "openai",
 		Operation: "vector_store.create",
@@ -110795,520 +117501,540 @@ var EndpointIndex = map[string]int32{
 	"aliyun_yike.video.generate":                                         4,
 	"aliyun_yike.video.get":                                              5,
 	"amazon_bedrock.conversation.anthropic_messages.create":              6,
-	"amazon_bedrock.conversation.anthropic_messages.create~mantle_sigv4": 7,
-	"amazon_bedrock.conversation.anthropic_messages.create~sigv4":        8,
-	"amazon_bedrock.conversation.chat_completions.create":                9,
-	"amazon_bedrock.conversation.chat_completions.create~mantle":         10,
-	"amazon_bedrock.conversation.chat_completions.create~mantle_sigv4":   11,
-	"amazon_bedrock.conversation.chat_completions.create~sigv4":          12,
-	"amazon_bedrock.conversation.converse.create":                        13,
-	"amazon_bedrock.conversation.converse.create~sigv4":                  14,
-	"amazon_bedrock.conversation.responses.create":                       15,
-	"amazon_bedrock.conversation.responses.create~mantle":                16,
-	"amazon_bedrock.conversation.responses.create~mantle_sigv4":          17,
-	"amazon_bedrock.conversation.responses.create~sigv4":                 18,
-	"amazon_bedrock.token_count.create~anthropic":                        19,
-	"amazon_bedrock.token_count.create~anthropic_sigv4":                  20,
-	"amazon_polly.audio.speech":                                          21,
-	"anthropic.batch.cancel":                                             22,
-	"anthropic.batch.create":                                             23,
-	"anthropic.batch.delete":                                             24,
-	"anthropic.batch.get":                                                25,
-	"anthropic.batch.list":                                               26,
-	"anthropic.batch.results":                                            27,
-	"anthropic.conversation.anthropic_messages.create":                   28,
-	"anthropic.file.content":                                             29,
-	"anthropic.file.delete":                                              30,
-	"anthropic.file.get":                                                 31,
-	"anthropic.file.list":                                                32,
-	"anthropic.file.upload":                                              33,
-	"anthropic.managed_agent.archive":                                    34,
-	"anthropic.managed_agent.create":                                     35,
-	"anthropic.managed_agent.get":                                        36,
-	"anthropic.managed_agent.list":                                       37,
-	"anthropic.model.get":                                                38,
-	"anthropic.model.list":                                               39,
-	"anthropic.skill.create":                                             40,
-	"anthropic.skill.delete":                                             41,
-	"anthropic.skill.get":                                                42,
-	"anthropic.skill.list":                                               43,
-	"anthropic.token_count.create":                                       44,
-	"ark.conversation.anthropic_messages.create":                         45,
-	"ark.conversation.chat_completions.create":                           46,
-	"ark.conversation.responses.create":                                  47,
-	"ark.embedding.create":                                               48,
-	"ark.embedding.create~multimodal":                                    49,
-	"ark.image.generate":                                                 50,
-	"ark.token_count.create":                                             51,
-	"ark.video.cancel":                                                   52,
-	"ark.video.generate":                                                 53,
-	"ark.video.get":                                                      54,
-	"ark.video.list":                                                     55,
-	"assemblyai.audio.get":                                               56,
-	"assemblyai.audio.transcribe":                                        57,
-	"assemblyai.file.upload":                                             58,
-	"azure.audio.speech":                                                 59,
-	"azure.audio.speech~dated":                                           60,
-	"azure.audio.transcribe":                                             61,
-	"azure.audio.transcribe~dated":                                       62,
-	"azure.conversation.chat_completions.create":                         63,
-	"azure.conversation.chat_completions.create~dated":                   64,
-	"azure.conversation.responses.create":                                65,
-	"azure.conversation.responses.create~dated":                          66,
-	"azure.embedding.create":                                             67,
-	"azure.embedding.create~dated":                                       68,
-	"azure.image.edit":                                                   69,
-	"azure.image.edit~dated":                                             70,
-	"azure.image.generate":                                               71,
-	"azure.image.generate~dated":                                         72,
-	"azure.realtime.session.connect":                                     73,
-	"azure_content_safety.moderation.create":                             74,
-	"azure_inference.conversation.chat_completions.create":               75,
-	"azure_inference.embedding.create":                                   76,
-	"baiduvod.video.cancel~v2":                                           77,
-	"baiduvod.video.cancel~v2_aksk":                                      78,
-	"baiduvod.video.generate":                                            79,
-	"baiduvod.video.generate~aksk":                                       80,
-	"baiduvod.video.generate~v2":                                         81,
-	"baiduvod.video.generate~v2_aksk":                                    82,
-	"baiduvod.video.get":                                                 83,
-	"baiduvod.video.get~aksk":                                            84,
-	"baiduvod.video.get~task":                                            85,
-	"baiduvod.video.get~task_aksk":                                       86,
-	"baiduvod.video.get~v2":                                              87,
-	"baiduvod.video.get~v2_aksk":                                         88,
-	"baiduvod.video.list~v2":                                             89,
-	"baiduvod.video.list~v2_aksk":                                        90,
-	"baiduvod.video.prompt":                                              91,
-	"baiduvod.video.prompt~aksk":                                         92,
-	"baiduvod.video.remix":                                               93,
-	"baiduvod.video.remix~aksk":                                          94,
-	"cerebras.conversation.chat_completions.create":                      95,
-	"cloudflare.evaluation.create":                                       96,
-	"cohere.conversation.cohere_chat.create":                             97,
-	"cohere.embedding.create":                                            98,
-	"cohere.rerank.create":                                               99,
-	"cohere.rerank.create~unversioned":                                   100,
-	"cohere.rerank.create~v1":                                            101,
-	"dashscope.audio.speech":                                             102,
-	"dashscope.audio.transcribe":                                         103,
-	"dashscope.conversation.anthropic_messages.create":                   104,
-	"dashscope.conversation.chat_completions.create":                     105,
-	"dashscope.conversation.chat_completions.create~native":              106,
-	"dashscope.conversation.chat_completions.create~native_multimodal":   107,
-	"dashscope.conversation.responses.create":                            108,
-	"dashscope.embedding.create":                                         109,
-	"dashscope.embedding.create~compatible":                              110,
-	"dashscope.embedding.create~multimodal":                              111,
-	"dashscope.evaluation.create":                                        112,
-	"dashscope.image.generate":                                           113,
-	"dashscope.image.generate~async":                                     114,
-	"dashscope.realtime.session.connect":                                 115,
-	"dashscope.realtime.session.connect~inference":                       116,
-	"dashscope.rerank.create":                                            117,
-	"dashscope.rerank.create~compatible":                                 118,
-	"dashscope.video.cancel":                                             119,
-	"dashscope.video.generate":                                           120,
-	"dashscope.video.generate~kf2v":                                      121,
-	"dashscope.video.get":                                                122,
-	"dashscope.video.list":                                               123,
-	"deepgram.audio.speech":                                              124,
-	"deepgram.audio.transcribe":                                          125,
-	"deepinfra.audio.speech":                                             126,
-	"deepinfra.audio.transcribe":                                         127,
-	"deepinfra.conversation.anthropic_messages.create":                   128,
-	"deepinfra.conversation.chat_completions.create":                     129,
-	"deepinfra.conversation.responses.create":                            130,
-	"deepinfra.embedding.create":                                         131,
-	"deepinfra.image.edit":                                               132,
-	"deepinfra.image.generate":                                           133,
-	"deepseek.conversation.anthropic_messages.create":                    134,
-	"deepseek.conversation.chat_completions.create":                      135,
-	"deepseek.conversation.chat_completions.create~beta":                 136,
-	"elevenlabs.audio.music":                                             137,
-	"elevenlabs.audio.speech":                                            138,
-	"elevenlabs.audio.transcribe":                                        139,
-	"elevenlabs.audio.voice.list":                                        140,
-	"elevenlabs.realtime.session.connect~stream_input":                   141,
-	"fal.image.cancel":                                                   142,
-	"fal.image.generate":                                                 143,
-	"fal.image.generate~app":                                             144,
-	"fal.image.generate~app4":                                            145,
-	"fal.image.get":                                                      146,
-	"fal.image.get~status":                                               147,
-	"fal.model3d.cancel":                                                 148,
-	"fal.model3d.generate":                                               149,
-	"fal.model3d.generate~app":                                           150,
-	"fal.model3d.generate~app4":                                          151,
-	"fal.model3d.get":                                                    152,
-	"fal.model3d.get~status":                                             153,
-	"fal.video.cancel":                                                   154,
-	"fal.video.generate":                                                 155,
-	"fal.video.generate~app":                                             156,
-	"fal.video.generate~app4":                                            157,
-	"fal.video.generate~app5":                                            158,
-	"fal.video.get":                                                      159,
-	"fal.video.get~status":                                               160,
-	"fireworks.conversation.anthropic_messages.create":                   161,
-	"fireworks.conversation.chat_completions.create":                     162,
-	"fireworks.conversation.responses.create":                            163,
-	"fireworks.embedding.create":                                         164,
-	"google.audio.speech~cloud_tts":                                      165,
-	"google.audio.transcribe~cloud_stt":                                  166,
-	"google.batch.cancel":                                                167,
-	"google.batch.cancel~v1":                                             168,
-	"google.batch.cancel~vertex":                                         169,
-	"google.batch.create":                                                170,
-	"google.batch.create~v1":                                             171,
-	"google.batch.get":                                                   172,
-	"google.batch.get~v1":                                                173,
-	"google.batch.get~vertex":                                            174,
-	"google.batch.list":                                                  175,
-	"google.batch.list~v1":                                               176,
-	"google.cache.create":                                                177,
-	"google.cache.delete":                                                178,
-	"google.cache.get":                                                   179,
-	"google.conversation.anthropic_messages.create~vertex":               180,
-	"google.conversation.chat_completions.create~vertex":                 181,
-	"google.conversation.gemini_generate_content.create":                 182,
-	"google.conversation.gemini_generate_content.create~v1":              183,
-	"google.conversation.gemini_generate_content.create~vertex":          184,
-	"google.conversation.interactions.cancel":                            185,
-	"google.conversation.interactions.cancel~v1":                         186,
-	"google.conversation.interactions.create":                            187,
-	"google.conversation.interactions.create~v1":                         188,
-	"google.conversation.interactions.delete":                            189,
-	"google.conversation.interactions.delete~v1":                         190,
-	"google.conversation.interactions.get":                               191,
-	"google.conversation.interactions.get~v1":                            192,
-	"google.embedding.batch_create":                                      193,
-	"google.embedding.batch_create~v1":                                   194,
-	"google.embedding.create":                                            195,
-	"google.embedding.create~v1":                                         196,
-	"google.embedding.create~vertex":                                     197,
-	"google.embedding.create~vertex_predict":                             198,
-	"google.evaluation.create":                                           199,
-	"google.file.content":                                                200,
-	"google.file.delete":                                                 201,
-	"google.file.delete~v1":                                              202,
-	"google.file.get":                                                    203,
-	"google.file.get~v1":                                                 204,
-	"google.file.list":                                                   205,
-	"google.file.list~v1":                                                206,
-	"google.file.upload":                                                 207,
-	"google.file.upload~resumable":                                       208,
-	"google.file.upload~v1":                                              209,
-	"google.file.upload~v1_resumable":                                    210,
-	"google.image.generate~vertex":                                       211,
-	"google.model.get":                                                   212,
-	"google.model.get~v1":                                                213,
-	"google.model.list":                                                  214,
-	"google.model.list~v1":                                               215,
-	"google.moderation.create~model_armor":                               216,
-	"google.realtime.client_secret.create":                               217,
-	"google.realtime.connect":                                            218,
-	"google.realtime.connect~constrained":                                219,
-	"google.realtime.connect~vertex":                                     220,
-	"google.rerank.create~discovery_engine":                              221,
-	"google.token_count.create":                                          222,
-	"google.token_count.create~v1":                                       223,
-	"google.token_count.create~vertex":                                   224,
-	"google.token_count.create~vertex_anthropic":                         225,
-	"google.video.cancel~interactions":                                   226,
-	"google.video.cancel~v1_interactions":                                227,
-	"google.video.generate":                                              228,
-	"google.video.generate~interactions":                                 229,
-	"google.video.generate~v1_interactions":                              230,
-	"google.video.generate~vertex":                                       231,
-	"google.video.get":                                                   232,
-	"google.video.get~interactions":                                      233,
-	"google.video.get~v1_interactions":                                   234,
-	"google.video.get~vertex":                                            235,
-	"groq.audio.speech":                                                  236,
-	"groq.audio.transcribe":                                              237,
-	"groq.conversation.chat_completions.create":                          238,
-	"groq.embedding.create":                                              239,
-	"huggingface.conversation.chat_completions.create":                   240,
-	"huggingface.conversation.responses.create":                          241,
-	"hunyuan.conversation.anthropic_messages.create":                     242,
-	"hunyuan.conversation.chat_completions.create":                       243,
-	"hunyuan.conversation.chat_completions.create~tc3":                   244,
-	"hunyuan.embedding.create":                                           245,
-	"hunyuan3d.model3d.generate":                                         246,
-	"hunyuan3d.model3d.generate~rapid":                                   247,
-	"hunyuan3d.model3d.get":                                              248,
-	"hunyuan3d.model3d.get~rapid":                                        249,
-	"infiniai.conversation.anthropic_messages.create":                    250,
-	"infiniai.conversation.chat_completions.create":                      251,
-	"infiniai.embedding.create":                                          252,
-	"infiniai.rerank.create":                                             253,
-	"jina.embedding.create":                                              254,
-	"jina.rerank.create":                                                 255,
-	"kling.image.generate":                                               256,
-	"kling.image.get":                                                    257,
-	"kling.video.generate":                                               258,
-	"kling.video.generate~image2video":                                   259,
-	"kling.video.get":                                                    260,
-	"kling.video.get~image2video":                                        261,
-	"luma.video.delete":                                                  262,
-	"luma.video.generate":                                                263,
-	"luma.video.get":                                                     264,
-	"meshy.model3d.delete":                                               265,
-	"meshy.model3d.delete~image":                                         266,
-	"meshy.model3d.generate":                                             267,
-	"meshy.model3d.generate~image":                                       268,
-	"meshy.model3d.get":                                                  269,
-	"meshy.model3d.get~image":                                            270,
-	"meshy.model3d.list":                                                 271,
-	"meshy.model3d.list~image":                                           272,
-	"minimax.audio.get":                                                  273,
-	"minimax.audio.music":                                                274,
-	"minimax.audio.speech":                                               275,
-	"minimax.audio.speech~async":                                         276,
-	"minimax.conversation.anthropic_messages.create":                     277,
-	"minimax.conversation.chat_completions.create":                       278,
-	"minimax.conversation.chat_completions.create~chatcompletion_v2":     279,
-	"minimax.embedding.create":                                           280,
-	"minimax.image.generate":                                             281,
-	"minimax.realtime.session.connect~ws":                                282,
-	"minimax.video.cancel~v2":                                            283,
-	"minimax.video.content":                                              284,
-	"minimax.video.generate":                                             285,
-	"minimax.video.generate~v2":                                          286,
-	"minimax.video.get":                                                  287,
-	"minimax.video.get~v2":                                               288,
-	"minimax.video.list~v2":                                              289,
-	"minimax.video.prompt":                                               290,
-	"minimax.video.remix":                                                291,
-	"mistral.audio.speech":                                               292,
-	"mistral.audio.transcribe":                                           293,
-	"mistral.audio.voice.list":                                           294,
-	"mistral.conversation.chat_completions.create":                       295,
-	"mistral.conversation.responses.create":                              296,
-	"mistral.embedding.create":                                           297,
-	"mistral.moderation.create":                                          298,
-	"mistral.moderation.create~chat":                                     299,
-	"mistral.realtime.session.connect":                                   300,
-	"modelscope.conversation.anthropic_messages.create":                  301,
-	"modelscope.conversation.chat_completions.create":                    302,
-	"modelscope.embedding.create":                                        303,
-	"moonshot.conversation.anthropic_messages.create":                    304,
-	"moonshot.conversation.chat_completions.create":                      305,
-	"nvidia_nim.conversation.chat_completions.create":                    306,
-	"nvidia_nim.embedding.create":                                        307,
-	"ollama.audio.speech":                                                308,
-	"ollama.audio.transcribe":                                            309,
-	"ollama.conversation.anthropic_messages.create":                      310,
-	"ollama.conversation.chat_completions.create":                        311,
-	"ollama.conversation.ollama_chat.create":                             312,
-	"ollama.conversation.responses.create":                               313,
-	"ollama.embedding.create":                                            314,
-	"ollama.embedding.create~compat":                                     315,
-	"openai.admin.audit.list":                                            316,
-	"openai.admin.key.create":                                            317,
-	"openai.admin.key.create~service_account":                            318,
-	"openai.admin.key.delete":                                            319,
-	"openai.admin.usage.list":                                            320,
-	"openai.assistant.create":                                            321,
-	"openai.assistant.run.create":                                        322,
-	"openai.assistant.thread.create":                                     323,
-	"openai.audio.speech":                                                324,
-	"openai.audio.transcribe":                                            325,
-	"openai.audio.translate":                                             326,
-	"openai.batch.cancel":                                                327,
-	"openai.batch.create":                                                328,
-	"openai.batch.get":                                                   329,
-	"openai.batch.list":                                                  330,
-	"openai.container.create":                                            331,
-	"openai.container.delete":                                            332,
-	"openai.container.file.content":                                      333,
-	"openai.container.file.create":                                       334,
-	"openai.container.file.delete":                                       335,
-	"openai.container.file.get":                                          336,
-	"openai.container.file.list":                                         337,
-	"openai.container.get":                                               338,
-	"openai.container.list":                                              339,
-	"openai.conversation.chat_completions.create":                        340,
-	"openai.conversation.responses.create":                               341,
-	"openai.conversation.responses.create~websocket":                     342,
-	"openai.embedding.create":                                            343,
-	"openai.evaluation.create":                                           344,
-	"openai.file.content":                                                345,
-	"openai.file.delete":                                                 346,
-	"openai.file.get":                                                    347,
-	"openai.file.list":                                                   348,
-	"openai.file.upload":                                                 349,
-	"openai.fine_tuning.job.create":                                      350,
-	"openai.fine_tuning.job.list":                                        351,
-	"openai.image.edit":                                                  352,
-	"openai.image.generate":                                              353,
-	"openai.image.variation":                                             354,
-	"openai.model.get":                                                   355,
-	"openai.model.list":                                                  356,
-	"openai.moderation.create":                                           357,
-	"openai.realtime.call.control~accept":                                358,
-	"openai.realtime.call.control~hangup":                                359,
-	"openai.realtime.call.control~refer":                                 360,
-	"openai.realtime.call.control~reject":                                361,
-	"openai.realtime.call.create":                                        362,
-	"openai.realtime.client_secret.create":                               363,
-	"openai.realtime.client_secret.create~translation":                   364,
-	"openai.realtime.live.attach":                                        365,
-	"openai.realtime.live.connect":                                       366,
-	"openai.realtime.live.control~accept":                                367,
-	"openai.realtime.live.control~content":                               368,
-	"openai.realtime.live.control~fork":                                  369,
-	"openai.realtime.live.control~hangup":                                370,
-	"openai.realtime.live.control~refer":                                 371,
-	"openai.realtime.live.control~reject":                                372,
-	"openai.realtime.live.create":                                        373,
-	"openai.realtime.session.connect":                                    374,
-	"openai.skill.create":                                                375,
-	"openai.skill.delete":                                                376,
-	"openai.skill.get":                                                   377,
-	"openai.skill.list":                                                  378,
-	"openai.vector_store.create":                                         379,
-	"openai.vector_store.delete":                                         380,
-	"openai.vector_store.file.content":                                   381,
-	"openai.vector_store.file.create":                                    382,
-	"openai.vector_store.file.delete":                                    383,
-	"openai.vector_store.file.get":                                       384,
-	"openai.vector_store.file.list":                                      385,
-	"openai.vector_store.file.update":                                    386,
-	"openai.vector_store.file_batch.cancel":                              387,
-	"openai.vector_store.file_batch.create":                              388,
-	"openai.vector_store.file_batch.file.list":                           389,
-	"openai.vector_store.file_batch.get":                                 390,
-	"openai.vector_store.get":                                            391,
-	"openai.vector_store.list":                                           392,
-	"openai.vector_store.search":                                         393,
-	"openai.vector_store.update":                                         394,
-	"openai.video.content":                                               395,
-	"openai.video.delete":                                                396,
-	"openai.video.edit":                                                  397,
-	"openai.video.extend":                                                398,
-	"openai.video.generate":                                              399,
-	"openai.video.get":                                                   400,
-	"openai.video.list":                                                  401,
-	"openai.video.remix":                                                 402,
-	"openai.web_search.alpha_search":                                     403,
-	"openrouter.conversation.anthropic_messages.create":                  404,
-	"openrouter.conversation.chat_completions.create":                    405,
-	"openrouter.conversation.responses.create":                           406,
-	"openrouter.embedding.create":                                        407,
-	"openrouter.rerank.create":                                           408,
-	"perplexity.conversation.chat_completions.create":                    409,
-	"perplexity.conversation.chat_completions.create~sonar":              410,
-	"ppio.conversation.anthropic_messages.create":                        411,
-	"ppio.conversation.chat_completions.create":                          412,
-	"ppio.conversation.responses.create":                                 413,
-	"qianfan.conversation.chat_completions.create":                       414,
-	"qianfan.embedding.create":                                           415,
-	"qianfan.rerank.create":                                              416,
-	"replicate.image.generate":                                           417,
-	"replicate.model3d.cancel":                                           418,
-	"replicate.model3d.generate":                                         419,
-	"replicate.model3d.get":                                              420,
-	"replicate.video.cancel":                                             421,
-	"replicate.video.generate":                                           422,
-	"replicate.video.get":                                                423,
-	"replicate.video.list":                                               424,
-	"rodin.model3d.content":                                              425,
-	"rodin.model3d.generate":                                             426,
-	"rodin.model3d.get":                                                  427,
-	"runway.image.generate":                                              428,
-	"runway.video.cancel":                                                429,
-	"runway.video.generate":                                              430,
-	"runway.video.get":                                                   431,
-	"siliconflow.audio.speech":                                           432,
-	"siliconflow.audio.transcribe":                                       433,
-	"siliconflow.conversation.anthropic_messages.create":                 434,
-	"siliconflow.conversation.chat_completions.create":                   435,
-	"siliconflow.embedding.create":                                       436,
-	"siliconflow.image.generate":                                         437,
-	"siliconflow.rerank.create":                                          438,
-	"stability.image.edit":                                               439,
-	"stability.image.generate":                                           440,
-	"stability.image.generate~sd3":                                       441,
-	"stability.image.generate~ultra":                                     442,
-	"stability.image.get":                                                443,
-	"stability.image.upscale":                                            444,
-	"stability.image.upscale~creative":                                   445,
-	"stability.model3d.generate":                                         446,
-	"tei.rerank.create":                                                  447,
-	"together.audio.speech":                                              448,
-	"together.audio.transcribe":                                          449,
-	"together.conversation.anthropic_messages.create":                    450,
-	"together.conversation.chat_completions.create":                      451,
-	"together.conversation.responses.create":                             452,
-	"together.embedding.create":                                          453,
-	"together.image.generate":                                            454,
-	"together.rerank.create":                                             455,
-	"tokenhub.conversation.anthropic_messages.create":                    456,
-	"tokenhub.conversation.chat_completions.create":                      457,
-	"tokenhub.conversation.responses.create":                             458,
-	"tokenhub.embedding.create":                                          459,
-	"tripo.model3d.generate":                                             460,
-	"tripo.model3d.get":                                                  461,
-	"typesafe.evaluation.create":                                         462,
-	"typesafe.model.list":                                                463,
-	"vllm.audio.speech":                                                  464,
-	"vllm.audio.transcribe":                                              465,
-	"vllm.conversation.anthropic_messages.create":                        466,
-	"vllm.conversation.chat_completions.create":                          467,
-	"vllm.conversation.responses.create":                                 468,
-	"vllm.embedding.create":                                              469,
-	"vllm.rerank.create":                                                 470,
-	"volcspeech.audio.get":                                               471,
-	"volcspeech.audio.speech":                                            472,
-	"volcspeech.audio.speech~chunked":                                    473,
-	"volcspeech.audio.transcribe":                                        474,
-	"volcspeech.audio.transcribe~flash":                                  475,
-	"volcspeech.realtime.session.connect~sauc":                           476,
-	"volcspeech.realtime.session.connect~sauc_async":                     477,
-	"volcspeech.realtime.session.connect~sauc_nostream":                  478,
-	"volcspeech.realtime.session.connect~tts":                            479,
-	"voyage.batch.cancel":                                                480,
-	"voyage.batch.create":                                                481,
-	"voyage.batch.get":                                                   482,
-	"voyage.batch.list":                                                  483,
-	"voyage.embedding.create":                                            484,
-	"voyage.embedding.create~contextualized":                             485,
-	"voyage.embedding.create~multimodal":                                 486,
-	"voyage.file.content":                                                487,
-	"voyage.file.get":                                                    488,
-	"voyage.file.list":                                                   489,
-	"voyage.file.upload":                                                 490,
-	"voyage.rerank.create":                                               491,
-	"xai.audio.speech":                                                   492,
-	"xai.audio.transcribe":                                               493,
-	"xai.batch.cancel":                                                   494,
-	"xai.batch.create":                                                   495,
-	"xai.batch.get":                                                      496,
-	"xai.batch.list":                                                     497,
-	"xai.batch.results":                                                  498,
-	"xai.conversation.anthropic_messages.create":                         499,
-	"xai.conversation.chat_completions.create":                           500,
-	"xai.conversation.deferred_completion.get":                           501,
-	"xai.conversation.responses.create":                                  502,
-	"xai.document.search":                                                503,
-	"xai.file.content":                                                   504,
-	"xai.file.delete":                                                    505,
-	"xai.file.get":                                                       506,
-	"xai.file.upload":                                                    507,
-	"xai.image.edit":                                                     508,
-	"xai.image.generate":                                                 509,
-	"xai.realtime.session.connect":                                       510,
-	"xai.skill.create":                                                   511,
-	"xai.skill.delete":                                                   512,
-	"xai.skill.get":                                                      513,
-	"xai.skill.list":                                                     514,
-	"xai.token_count.tokenize":                                           515,
-	"xai.video.generate":                                                 516,
-	"xai.video.get":                                                      517,
-	"zhipu.conversation.anthropic_messages.create":                       518,
-	"zhipu.conversation.chat_completions.create":                         519,
-	"zhipu.conversation.responses.create":                                520,
-	"zhipu.embedding.create":                                             521,
-	"zhipu.rerank.create":                                                522,
+	"amazon_bedrock.conversation.anthropic_messages.create~mantle":       7,
+	"amazon_bedrock.conversation.anthropic_messages.create~mantle_sigv4": 8,
+	"amazon_bedrock.conversation.anthropic_messages.create~sigv4":        9,
+	"amazon_bedrock.conversation.chat_completions.create":                10,
+	"amazon_bedrock.conversation.chat_completions.create~mantle":         11,
+	"amazon_bedrock.conversation.chat_completions.create~mantle_sigv4":   12,
+	"amazon_bedrock.conversation.chat_completions.create~sigv4":          13,
+	"amazon_bedrock.conversation.converse.create":                        14,
+	"amazon_bedrock.conversation.converse.create~sigv4":                  15,
+	"amazon_bedrock.conversation.responses.create":                       16,
+	"amazon_bedrock.conversation.responses.create~mantle":                17,
+	"amazon_bedrock.conversation.responses.create~mantle_sigv4":          18,
+	"amazon_bedrock.conversation.responses.create~sigv4":                 19,
+	"amazon_bedrock.embedding.create~mantle":                             20,
+	"amazon_bedrock.embedding.create~mantle_sigv4":                       21,
+	"amazon_bedrock.model.list":                                          22,
+	"amazon_bedrock.model.list~mantle":                                   23,
+	"amazon_bedrock.model.list~mantle_sigv4":                             24,
+	"amazon_bedrock.model.list~sigv4":                                    25,
+	"amazon_bedrock.token_count.create":                                  26,
+	"amazon_bedrock.token_count.create~anthropic":                        27,
+	"amazon_bedrock.token_count.create~anthropic_sigv4":                  28,
+	"amazon_bedrock.token_count.create~sigv4":                            29,
+	"amazon_polly.audio.speech":                                          30,
+	"anthropic.batch.cancel":                                             31,
+	"anthropic.batch.create":                                             32,
+	"anthropic.batch.delete":                                             33,
+	"anthropic.batch.get":                                                34,
+	"anthropic.batch.list":                                               35,
+	"anthropic.batch.results":                                            36,
+	"anthropic.conversation.anthropic_messages.create":                   37,
+	"anthropic.file.content":                                             38,
+	"anthropic.file.delete":                                              39,
+	"anthropic.file.get":                                                 40,
+	"anthropic.file.list":                                                41,
+	"anthropic.file.upload":                                              42,
+	"anthropic.managed_agent.archive":                                    43,
+	"anthropic.managed_agent.create":                                     44,
+	"anthropic.managed_agent.get":                                        45,
+	"anthropic.managed_agent.list":                                       46,
+	"anthropic.model.get":                                                47,
+	"anthropic.model.list":                                               48,
+	"anthropic.skill.create":                                             49,
+	"anthropic.skill.delete":                                             50,
+	"anthropic.skill.get":                                                51,
+	"anthropic.skill.list":                                               52,
+	"anthropic.token_count.create":                                       53,
+	"ark.conversation.anthropic_messages.create":                         54,
+	"ark.conversation.chat_completions.create":                           55,
+	"ark.conversation.responses.create":                                  56,
+	"ark.embedding.create":                                               57,
+	"ark.embedding.create~multimodal":                                    58,
+	"ark.image.generate":                                                 59,
+	"ark.token_count.create":                                             60,
+	"ark.video.cancel":                                                   61,
+	"ark.video.generate":                                                 62,
+	"ark.video.get":                                                      63,
+	"ark.video.list":                                                     64,
+	"assemblyai.audio.get":                                               65,
+	"assemblyai.audio.transcribe":                                        66,
+	"assemblyai.file.upload":                                             67,
+	"azure.audio.speech":                                                 68,
+	"azure.audio.speech~dated":                                           69,
+	"azure.audio.transcribe":                                             70,
+	"azure.audio.transcribe~dated":                                       71,
+	"azure.conversation.anthropic_messages.create":                       72,
+	"azure.conversation.chat_completions.create":                         73,
+	"azure.conversation.chat_completions.create~dated":                   74,
+	"azure.conversation.responses.create":                                75,
+	"azure.conversation.responses.create~dated":                          76,
+	"azure.embedding.create":                                             77,
+	"azure.embedding.create~dated":                                       78,
+	"azure.image.edit":                                                   79,
+	"azure.image.edit~dated":                                             80,
+	"azure.image.generate":                                               81,
+	"azure.image.generate~dated":                                         82,
+	"azure.model.list":                                                   83,
+	"azure.model.list~dated":                                             84,
+	"azure.realtime.session.connect":                                     85,
+	"azure.token_count.create":                                           86,
+	"azure.token_count.create~anthropic":                                 87,
+	"azure_content_safety.moderation.create":                             88,
+	"azure_inference.conversation.chat_completions.create":               89,
+	"azure_inference.embedding.create":                                   90,
+	"baiduvod.video.cancel~v2":                                           91,
+	"baiduvod.video.cancel~v2_aksk":                                      92,
+	"baiduvod.video.generate":                                            93,
+	"baiduvod.video.generate~aksk":                                       94,
+	"baiduvod.video.generate~v2":                                         95,
+	"baiduvod.video.generate~v2_aksk":                                    96,
+	"baiduvod.video.get":                                                 97,
+	"baiduvod.video.get~aksk":                                            98,
+	"baiduvod.video.get~task":                                            99,
+	"baiduvod.video.get~task_aksk":                                       100,
+	"baiduvod.video.get~v2":                                              101,
+	"baiduvod.video.get~v2_aksk":                                         102,
+	"baiduvod.video.list~v2":                                             103,
+	"baiduvod.video.list~v2_aksk":                                        104,
+	"baiduvod.video.prompt":                                              105,
+	"baiduvod.video.prompt~aksk":                                         106,
+	"baiduvod.video.remix":                                               107,
+	"baiduvod.video.remix~aksk":                                          108,
+	"cerebras.conversation.chat_completions.create":                      109,
+	"cloudflare.evaluation.create":                                       110,
+	"cohere.conversation.cohere_chat.create":                             111,
+	"cohere.embedding.create":                                            112,
+	"cohere.rerank.create":                                               113,
+	"cohere.rerank.create~unversioned":                                   114,
+	"cohere.rerank.create~v1":                                            115,
+	"dashscope.audio.speech":                                             116,
+	"dashscope.audio.transcribe":                                         117,
+	"dashscope.conversation.anthropic_messages.create":                   118,
+	"dashscope.conversation.chat_completions.create":                     119,
+	"dashscope.conversation.chat_completions.create~native":              120,
+	"dashscope.conversation.chat_completions.create~native_multimodal":   121,
+	"dashscope.conversation.responses.create":                            122,
+	"dashscope.embedding.create":                                         123,
+	"dashscope.embedding.create~compatible":                              124,
+	"dashscope.embedding.create~multimodal":                              125,
+	"dashscope.evaluation.create":                                        126,
+	"dashscope.image.generate":                                           127,
+	"dashscope.image.generate~async":                                     128,
+	"dashscope.realtime.session.connect":                                 129,
+	"dashscope.realtime.session.connect~inference":                       130,
+	"dashscope.rerank.create":                                            131,
+	"dashscope.rerank.create~compatible":                                 132,
+	"dashscope.video.cancel":                                             133,
+	"dashscope.video.generate":                                           134,
+	"dashscope.video.generate~kf2v":                                      135,
+	"dashscope.video.get":                                                136,
+	"dashscope.video.list":                                               137,
+	"deepgram.audio.speech":                                              138,
+	"deepgram.audio.transcribe":                                          139,
+	"deepinfra.audio.speech":                                             140,
+	"deepinfra.audio.transcribe":                                         141,
+	"deepinfra.conversation.anthropic_messages.create":                   142,
+	"deepinfra.conversation.chat_completions.create":                     143,
+	"deepinfra.conversation.responses.create":                            144,
+	"deepinfra.embedding.create":                                         145,
+	"deepinfra.image.edit":                                               146,
+	"deepinfra.image.generate":                                           147,
+	"deepseek.conversation.anthropic_messages.create":                    148,
+	"deepseek.conversation.chat_completions.create":                      149,
+	"deepseek.conversation.chat_completions.create~beta":                 150,
+	"elevenlabs.audio.music":                                             151,
+	"elevenlabs.audio.speech":                                            152,
+	"elevenlabs.audio.transcribe":                                        153,
+	"elevenlabs.audio.voice.list":                                        154,
+	"elevenlabs.realtime.session.connect~stream_input":                   155,
+	"fal.image.cancel":                                                   156,
+	"fal.image.generate":                                                 157,
+	"fal.image.generate~app":                                             158,
+	"fal.image.generate~app4":                                            159,
+	"fal.image.get":                                                      160,
+	"fal.image.get~status":                                               161,
+	"fal.model3d.cancel":                                                 162,
+	"fal.model3d.generate":                                               163,
+	"fal.model3d.generate~app":                                           164,
+	"fal.model3d.generate~app4":                                          165,
+	"fal.model3d.get":                                                    166,
+	"fal.model3d.get~status":                                             167,
+	"fal.video.cancel":                                                   168,
+	"fal.video.generate":                                                 169,
+	"fal.video.generate~app":                                             170,
+	"fal.video.generate~app4":                                            171,
+	"fal.video.generate~app5":                                            172,
+	"fal.video.get":                                                      173,
+	"fal.video.get~status":                                               174,
+	"fireworks.conversation.anthropic_messages.create":                   175,
+	"fireworks.conversation.chat_completions.create":                     176,
+	"fireworks.conversation.responses.create":                            177,
+	"fireworks.embedding.create":                                         178,
+	"google.audio.speech~cloud_tts":                                      179,
+	"google.audio.transcribe~cloud_stt":                                  180,
+	"google.batch.cancel":                                                181,
+	"google.batch.cancel~v1":                                             182,
+	"google.batch.cancel~vertex":                                         183,
+	"google.batch.create":                                                184,
+	"google.batch.create~v1":                                             185,
+	"google.batch.get":                                                   186,
+	"google.batch.get~v1":                                                187,
+	"google.batch.get~vertex":                                            188,
+	"google.batch.list":                                                  189,
+	"google.batch.list~v1":                                               190,
+	"google.cache.create":                                                191,
+	"google.cache.delete":                                                192,
+	"google.cache.get":                                                   193,
+	"google.conversation.anthropic_messages.create~vertex":               194,
+	"google.conversation.chat_completions.create~openai":                 195,
+	"google.conversation.chat_completions.create~vertex":                 196,
+	"google.conversation.gemini_generate_content.create":                 197,
+	"google.conversation.gemini_generate_content.create~v1":              198,
+	"google.conversation.gemini_generate_content.create~vertex":          199,
+	"google.conversation.gemini_generate_content.create~vertex_express":  200,
+	"google.conversation.interactions.cancel":                            201,
+	"google.conversation.interactions.cancel~v1":                         202,
+	"google.conversation.interactions.create":                            203,
+	"google.conversation.interactions.create~v1":                         204,
+	"google.conversation.interactions.delete":                            205,
+	"google.conversation.interactions.delete~v1":                         206,
+	"google.conversation.interactions.get":                               207,
+	"google.conversation.interactions.get~v1":                            208,
+	"google.embedding.batch_create":                                      209,
+	"google.embedding.batch_create~v1":                                   210,
+	"google.embedding.create":                                            211,
+	"google.embedding.create~openai":                                     212,
+	"google.embedding.create~v1":                                         213,
+	"google.embedding.create~vertex":                                     214,
+	"google.embedding.create~vertex_predict":                             215,
+	"google.evaluation.create":                                           216,
+	"google.file.content":                                                217,
+	"google.file.delete":                                                 218,
+	"google.file.delete~v1":                                              219,
+	"google.file.get":                                                    220,
+	"google.file.get~v1":                                                 221,
+	"google.file.list":                                                   222,
+	"google.file.list~v1":                                                223,
+	"google.file.upload":                                                 224,
+	"google.file.upload~resumable":                                       225,
+	"google.file.upload~v1":                                              226,
+	"google.file.upload~v1_resumable":                                    227,
+	"google.image.generate~vertex":                                       228,
+	"google.model.get":                                                   229,
+	"google.model.get~v1":                                                230,
+	"google.model.list":                                                  231,
+	"google.model.list~openai":                                           232,
+	"google.model.list~v1":                                               233,
+	"google.moderation.create~model_armor":                               234,
+	"google.realtime.client_secret.create":                               235,
+	"google.realtime.connect":                                            236,
+	"google.realtime.connect~constrained":                                237,
+	"google.realtime.connect~vertex":                                     238,
+	"google.rerank.create~discovery_engine":                              239,
+	"google.token_count.create":                                          240,
+	"google.token_count.create~v1":                                       241,
+	"google.token_count.create~vertex":                                   242,
+	"google.token_count.create~vertex_anthropic":                         243,
+	"google.token_count.create~vertex_express":                           244,
+	"google.video.cancel~interactions":                                   245,
+	"google.video.cancel~v1_interactions":                                246,
+	"google.video.generate":                                              247,
+	"google.video.generate~interactions":                                 248,
+	"google.video.generate~v1_interactions":                              249,
+	"google.video.generate~vertex":                                       250,
+	"google.video.get":                                                   251,
+	"google.video.get~interactions":                                      252,
+	"google.video.get~v1_interactions":                                   253,
+	"google.video.get~vertex":                                            254,
+	"groq.audio.speech":                                                  255,
+	"groq.audio.transcribe":                                              256,
+	"groq.conversation.chat_completions.create":                          257,
+	"groq.embedding.create":                                              258,
+	"huggingface.conversation.chat_completions.create":                   259,
+	"huggingface.conversation.responses.create":                          260,
+	"hunyuan.conversation.anthropic_messages.create":                     261,
+	"hunyuan.conversation.chat_completions.create":                       262,
+	"hunyuan.conversation.chat_completions.create~tc3":                   263,
+	"hunyuan.embedding.create":                                           264,
+	"hunyuan3d.model3d.generate":                                         265,
+	"hunyuan3d.model3d.generate~rapid":                                   266,
+	"hunyuan3d.model3d.get":                                              267,
+	"hunyuan3d.model3d.get~rapid":                                        268,
+	"infiniai.conversation.anthropic_messages.create":                    269,
+	"infiniai.conversation.chat_completions.create":                      270,
+	"infiniai.embedding.create":                                          271,
+	"infiniai.rerank.create":                                             272,
+	"jina.embedding.create":                                              273,
+	"jina.rerank.create":                                                 274,
+	"kling.image.generate":                                               275,
+	"kling.image.get":                                                    276,
+	"kling.video.generate":                                               277,
+	"kling.video.generate~image2video":                                   278,
+	"kling.video.get":                                                    279,
+	"kling.video.get~image2video":                                        280,
+	"luma.video.delete":                                                  281,
+	"luma.video.generate":                                                282,
+	"luma.video.get":                                                     283,
+	"meshy.model3d.delete":                                               284,
+	"meshy.model3d.delete~image":                                         285,
+	"meshy.model3d.generate":                                             286,
+	"meshy.model3d.generate~image":                                       287,
+	"meshy.model3d.get":                                                  288,
+	"meshy.model3d.get~image":                                            289,
+	"meshy.model3d.list":                                                 290,
+	"meshy.model3d.list~image":                                           291,
+	"minimax.audio.get":                                                  292,
+	"minimax.audio.music":                                                293,
+	"minimax.audio.speech":                                               294,
+	"minimax.audio.speech~async":                                         295,
+	"minimax.conversation.anthropic_messages.create":                     296,
+	"minimax.conversation.chat_completions.create":                       297,
+	"minimax.conversation.chat_completions.create~chatcompletion_v2":     298,
+	"minimax.embedding.create":                                           299,
+	"minimax.image.generate":                                             300,
+	"minimax.realtime.session.connect~ws":                                301,
+	"minimax.video.cancel~v2":                                            302,
+	"minimax.video.content":                                              303,
+	"minimax.video.generate":                                             304,
+	"minimax.video.generate~v2":                                          305,
+	"minimax.video.get":                                                  306,
+	"minimax.video.get~v2":                                               307,
+	"minimax.video.list~v2":                                              308,
+	"minimax.video.prompt":                                               309,
+	"minimax.video.remix":                                                310,
+	"mistral.audio.speech":                                               311,
+	"mistral.audio.transcribe":                                           312,
+	"mistral.audio.voice.list":                                           313,
+	"mistral.conversation.chat_completions.create":                       314,
+	"mistral.conversation.responses.create":                              315,
+	"mistral.embedding.create":                                           316,
+	"mistral.moderation.create":                                          317,
+	"mistral.moderation.create~chat":                                     318,
+	"mistral.realtime.session.connect":                                   319,
+	"modelscope.conversation.anthropic_messages.create":                  320,
+	"modelscope.conversation.chat_completions.create":                    321,
+	"modelscope.embedding.create":                                        322,
+	"moonshot.conversation.anthropic_messages.create":                    323,
+	"moonshot.conversation.chat_completions.create":                      324,
+	"nvidia_nim.conversation.chat_completions.create":                    325,
+	"nvidia_nim.embedding.create":                                        326,
+	"ollama.audio.speech":                                                327,
+	"ollama.audio.transcribe":                                            328,
+	"ollama.conversation.anthropic_messages.create":                      329,
+	"ollama.conversation.chat_completions.create":                        330,
+	"ollama.conversation.ollama_chat.create":                             331,
+	"ollama.conversation.responses.create":                               332,
+	"ollama.embedding.create":                                            333,
+	"ollama.embedding.create~compat":                                     334,
+	"openai.admin.audit.list":                                            335,
+	"openai.admin.key.create":                                            336,
+	"openai.admin.key.create~service_account":                            337,
+	"openai.admin.key.delete":                                            338,
+	"openai.admin.usage.list":                                            339,
+	"openai.assistant.create":                                            340,
+	"openai.assistant.run.create":                                        341,
+	"openai.assistant.thread.create":                                     342,
+	"openai.audio.speech":                                                343,
+	"openai.audio.transcribe":                                            344,
+	"openai.audio.translate":                                             345,
+	"openai.batch.cancel":                                                346,
+	"openai.batch.create":                                                347,
+	"openai.batch.get":                                                   348,
+	"openai.batch.list":                                                  349,
+	"openai.container.create":                                            350,
+	"openai.container.delete":                                            351,
+	"openai.container.file.content":                                      352,
+	"openai.container.file.create":                                       353,
+	"openai.container.file.delete":                                       354,
+	"openai.container.file.get":                                          355,
+	"openai.container.file.list":                                         356,
+	"openai.container.get":                                               357,
+	"openai.container.list":                                              358,
+	"openai.conversation.chat_completions.create":                        359,
+	"openai.conversation.responses.create":                               360,
+	"openai.conversation.responses.create~websocket":                     361,
+	"openai.embedding.create":                                            362,
+	"openai.evaluation.create":                                           363,
+	"openai.file.content":                                                364,
+	"openai.file.delete":                                                 365,
+	"openai.file.get":                                                    366,
+	"openai.file.list":                                                   367,
+	"openai.file.upload":                                                 368,
+	"openai.fine_tuning.job.create":                                      369,
+	"openai.fine_tuning.job.list":                                        370,
+	"openai.image.edit":                                                  371,
+	"openai.image.generate":                                              372,
+	"openai.image.variation":                                             373,
+	"openai.model.get":                                                   374,
+	"openai.model.list":                                                  375,
+	"openai.moderation.create":                                           376,
+	"openai.realtime.call.control~accept":                                377,
+	"openai.realtime.call.control~hangup":                                378,
+	"openai.realtime.call.control~refer":                                 379,
+	"openai.realtime.call.control~reject":                                380,
+	"openai.realtime.call.create":                                        381,
+	"openai.realtime.client_secret.create":                               382,
+	"openai.realtime.client_secret.create~translation":                   383,
+	"openai.realtime.live.attach":                                        384,
+	"openai.realtime.live.connect":                                       385,
+	"openai.realtime.live.control~accept":                                386,
+	"openai.realtime.live.control~content":                               387,
+	"openai.realtime.live.control~fork":                                  388,
+	"openai.realtime.live.control~hangup":                                389,
+	"openai.realtime.live.control~refer":                                 390,
+	"openai.realtime.live.control~reject":                                391,
+	"openai.realtime.live.create":                                        392,
+	"openai.realtime.session.connect":                                    393,
+	"openai.skill.create":                                                394,
+	"openai.skill.delete":                                                395,
+	"openai.skill.get":                                                   396,
+	"openai.skill.list":                                                  397,
+	"openai.token_count.create":                                          398,
+	"openai.vector_store.create":                                         399,
+	"openai.vector_store.delete":                                         400,
+	"openai.vector_store.file.content":                                   401,
+	"openai.vector_store.file.create":                                    402,
+	"openai.vector_store.file.delete":                                    403,
+	"openai.vector_store.file.get":                                       404,
+	"openai.vector_store.file.list":                                      405,
+	"openai.vector_store.file.update":                                    406,
+	"openai.vector_store.file_batch.cancel":                              407,
+	"openai.vector_store.file_batch.create":                              408,
+	"openai.vector_store.file_batch.file.list":                           409,
+	"openai.vector_store.file_batch.get":                                 410,
+	"openai.vector_store.get":                                            411,
+	"openai.vector_store.list":                                           412,
+	"openai.vector_store.search":                                         413,
+	"openai.vector_store.update":                                         414,
+	"openai.video.content":                                               415,
+	"openai.video.delete":                                                416,
+	"openai.video.edit":                                                  417,
+	"openai.video.extend":                                                418,
+	"openai.video.generate":                                              419,
+	"openai.video.get":                                                   420,
+	"openai.video.list":                                                  421,
+	"openai.video.remix":                                                 422,
+	"openai.web_search.alpha_search":                                     423,
+	"openrouter.conversation.anthropic_messages.create":                  424,
+	"openrouter.conversation.chat_completions.create":                    425,
+	"openrouter.conversation.responses.create":                           426,
+	"openrouter.embedding.create":                                        427,
+	"openrouter.rerank.create":                                           428,
+	"perplexity.conversation.chat_completions.create":                    429,
+	"perplexity.conversation.chat_completions.create~sonar":              430,
+	"ppio.conversation.anthropic_messages.create":                        431,
+	"ppio.conversation.chat_completions.create":                          432,
+	"ppio.conversation.responses.create":                                 433,
+	"qianfan.conversation.chat_completions.create":                       434,
+	"qianfan.embedding.create":                                           435,
+	"qianfan.rerank.create":                                              436,
+	"replicate.image.generate":                                           437,
+	"replicate.model3d.cancel":                                           438,
+	"replicate.model3d.generate":                                         439,
+	"replicate.model3d.get":                                              440,
+	"replicate.video.cancel":                                             441,
+	"replicate.video.generate":                                           442,
+	"replicate.video.get":                                                443,
+	"replicate.video.list":                                               444,
+	"rodin.model3d.content":                                              445,
+	"rodin.model3d.generate":                                             446,
+	"rodin.model3d.get":                                                  447,
+	"runway.image.generate":                                              448,
+	"runway.video.cancel":                                                449,
+	"runway.video.generate":                                              450,
+	"runway.video.get":                                                   451,
+	"siliconflow.audio.speech":                                           452,
+	"siliconflow.audio.transcribe":                                       453,
+	"siliconflow.conversation.anthropic_messages.create":                 454,
+	"siliconflow.conversation.chat_completions.create":                   455,
+	"siliconflow.embedding.create":                                       456,
+	"siliconflow.image.generate":                                         457,
+	"siliconflow.rerank.create":                                          458,
+	"stability.image.edit":                                               459,
+	"stability.image.generate":                                           460,
+	"stability.image.generate~sd3":                                       461,
+	"stability.image.generate~ultra":                                     462,
+	"stability.image.get":                                                463,
+	"stability.image.upscale":                                            464,
+	"stability.image.upscale~creative":                                   465,
+	"stability.model3d.generate":                                         466,
+	"tei.rerank.create":                                                  467,
+	"together.audio.speech":                                              468,
+	"together.audio.transcribe":                                          469,
+	"together.conversation.anthropic_messages.create":                    470,
+	"together.conversation.chat_completions.create":                      471,
+	"together.conversation.responses.create":                             472,
+	"together.embedding.create":                                          473,
+	"together.image.generate":                                            474,
+	"together.rerank.create":                                             475,
+	"tokenhub.conversation.anthropic_messages.create":                    476,
+	"tokenhub.conversation.chat_completions.create":                      477,
+	"tokenhub.conversation.responses.create":                             478,
+	"tokenhub.embedding.create":                                          479,
+	"tripo.model3d.generate":                                             480,
+	"tripo.model3d.get":                                                  481,
+	"typesafe.evaluation.create":                                         482,
+	"typesafe.model.list":                                                483,
+	"vllm.audio.speech":                                                  484,
+	"vllm.audio.transcribe":                                              485,
+	"vllm.conversation.anthropic_messages.create":                        486,
+	"vllm.conversation.chat_completions.create":                          487,
+	"vllm.conversation.responses.create":                                 488,
+	"vllm.embedding.create":                                              489,
+	"vllm.rerank.create":                                                 490,
+	"volcspeech.audio.get":                                               491,
+	"volcspeech.audio.speech":                                            492,
+	"volcspeech.audio.speech~chunked":                                    493,
+	"volcspeech.audio.transcribe":                                        494,
+	"volcspeech.audio.transcribe~flash":                                  495,
+	"volcspeech.realtime.session.connect~sauc":                           496,
+	"volcspeech.realtime.session.connect~sauc_async":                     497,
+	"volcspeech.realtime.session.connect~sauc_nostream":                  498,
+	"volcspeech.realtime.session.connect~tts":                            499,
+	"voyage.batch.cancel":                                                500,
+	"voyage.batch.create":                                                501,
+	"voyage.batch.get":                                                   502,
+	"voyage.batch.list":                                                  503,
+	"voyage.embedding.create":                                            504,
+	"voyage.embedding.create~contextualized":                             505,
+	"voyage.embedding.create~multimodal":                                 506,
+	"voyage.file.content":                                                507,
+	"voyage.file.get":                                                    508,
+	"voyage.file.list":                                                   509,
+	"voyage.file.upload":                                                 510,
+	"voyage.rerank.create":                                               511,
+	"xai.audio.speech":                                                   512,
+	"xai.audio.transcribe":                                               513,
+	"xai.batch.cancel":                                                   514,
+	"xai.batch.create":                                                   515,
+	"xai.batch.get":                                                      516,
+	"xai.batch.list":                                                     517,
+	"xai.batch.results":                                                  518,
+	"xai.conversation.anthropic_messages.create":                         519,
+	"xai.conversation.chat_completions.create":                           520,
+	"xai.conversation.deferred_completion.get":                           521,
+	"xai.conversation.responses.create":                                  522,
+	"xai.document.search":                                                523,
+	"xai.file.content":                                                   524,
+	"xai.file.delete":                                                    525,
+	"xai.file.get":                                                       526,
+	"xai.file.upload":                                                    527,
+	"xai.image.edit":                                                     528,
+	"xai.image.generate":                                                 529,
+	"xai.realtime.session.connect":                                       530,
+	"xai.skill.create":                                                   531,
+	"xai.skill.delete":                                                   532,
+	"xai.skill.get":                                                      533,
+	"xai.skill.list":                                                     534,
+	"xai.token_count.tokenize":                                           535,
+	"xai.video.generate":                                                 536,
+	"xai.video.get":                                                      537,
+	"zhipu.conversation.anthropic_messages.create":                       538,
+	"zhipu.conversation.chat_completions.create":                         539,
+	"zhipu.conversation.responses.create":                                540,
+	"zhipu.embedding.create":                                             541,
+	"zhipu.rerank.create":                                                542,
 }

@@ -44,6 +44,165 @@ func matchTemplatePath(t *catgen.PathTemplate, path string) (map[string]string, 
 	if t == nil || t.Pattern == nil {
 		return nil, false
 	}
+	if len(t.Segments) == 0 {
+		if t.Pattern.String() == "^/$" {
+			if path == "/" {
+				return map[string]string{}, true
+			}
+			return nil, false
+		}
+		return matchTemplatePathRegex(t, path)
+	}
+	if len(path) == 0 || path[0] != '/' {
+		return nil, false
+	}
+
+	type pathCapture struct {
+		name string
+		raw  string
+	}
+	var capArr [8]pathCapture
+	caps := capArr[:0]
+
+	pos := 1
+	n := len(t.Segments)
+	for i := 0; i < n; i++ {
+		seg := &t.Segments[i]
+		isLast := i == n-1
+		switch seg.Kind {
+		case catgen.PathSegmentKindLiteral:
+			slash := strings.IndexByte(path[pos:], '/')
+			var part string
+			hasMore := slash >= 0
+			if hasMore {
+				part = path[pos : pos+slash]
+				pos += slash + 1
+			} else {
+				part = path[pos:]
+				pos = len(path)
+			}
+			if part != seg.Literal {
+				return nil, false
+			}
+			if isLast {
+				if hasMore {
+					return nil, false
+				}
+			} else if !hasMore {
+				return nil, false
+			}
+		case catgen.PathSegmentKindSimple:
+			slash := strings.IndexByte(path[pos:], '/')
+			var part string
+			hasMore := slash >= 0
+			if hasMore {
+				if isLast {
+					if strings.HasPrefix(seg.Suffix, ":") {
+						return matchTrailingResourceName(t, path)
+					}
+					return nil, false
+				}
+				part = path[pos : pos+slash]
+				pos += slash + 1
+			} else {
+				if !isLast {
+					return nil, false
+				}
+				part = path[pos:]
+				pos = len(path)
+			}
+			if len(part) <= len(seg.Prefix)+len(seg.Suffix) ||
+				!strings.HasPrefix(part, seg.Prefix) ||
+				!strings.HasSuffix(part, seg.Suffix) {
+				return nil, false
+			}
+			caps = append(caps, pathCapture{
+				name: seg.Var,
+				raw:  part[len(seg.Prefix) : len(part)-len(seg.Suffix)],
+			})
+		case catgen.PathSegmentKindResource:
+			resLen := len(seg.Resource)
+			if resLen == 0 {
+				return nil, false
+			}
+			resStart := pos
+			resEnd := pos
+			hasMore := false
+			for j := 0; j < resLen; j++ {
+				slash := strings.IndexByte(path[pos:], '/')
+				var part string
+				var partEnd int
+				hasMore = slash >= 0
+				if hasMore {
+					part = path[pos : pos+slash]
+					partEnd = pos + slash
+				} else {
+					part = path[pos:]
+					partEnd = len(path)
+				}
+				isLastRes := j == resLen-1
+				if isLastRes {
+					if seg.Suffix != "" {
+						if !strings.HasSuffix(part, seg.Suffix) {
+							return nil, false
+						}
+						part = part[:len(part)-len(seg.Suffix)]
+						resEnd = partEnd - len(seg.Suffix)
+					} else {
+						resEnd = partEnd
+					}
+				} else if !hasMore {
+					return nil, false
+				}
+				ps := seg.Resource[j]
+				if ps == "*" {
+					if len(part) == 0 || strings.IndexByte(part, ':') >= 0 {
+						return nil, false
+					}
+				} else if part != ps {
+					return nil, false
+				}
+				if hasMore {
+					pos = partEnd + 1
+				} else {
+					pos = len(path)
+				}
+			}
+			if isLast {
+				if hasMore {
+					return nil, false
+				}
+			} else if !hasMore {
+				return nil, false
+			}
+			caps = append(caps, pathCapture{
+				name: seg.Var,
+				raw:  path[resStart:resEnd],
+			})
+		default:
+			return matchTemplatePathRegex(t, path)
+		}
+	}
+
+	vars := make(map[string]string, len(caps))
+	for _, c := range caps {
+		value := c.raw
+		if strings.IndexByte(c.raw, '%') >= 0 {
+			var err error
+			value, err = url.PathUnescape(c.raw)
+			if err != nil {
+				return nil, false
+			}
+		}
+		if hasDotSegment(value) {
+			return nil, false
+		}
+		vars[c.name] = value
+	}
+	return vars, true
+}
+
+func matchTemplatePathRegex(t *catgen.PathTemplate, path string) (map[string]string, bool) {
 	m := t.Pattern.FindStringSubmatch(path)
 	if m == nil {
 		return matchTrailingResourceName(t, path)
@@ -63,21 +222,31 @@ func matchTemplatePath(t *catgen.PathTemplate, path string) (map[string]string, 
 }
 
 func hasDotSegment(value string) bool {
-	for _, part := range strings.Split(value, "/") {
+	for {
+		part, rest, more := strings.Cut(value, "/")
 		if part == "." || part == ".." {
 			return true
 		}
+		if !more {
+			return false
+		}
+		value = rest
 	}
-	return false
 }
 
 func matchTrailingResourceName(t *catgen.PathTemplate, path string) (map[string]string, bool) {
+	if !strings.HasPrefix(path, "/") {
+		return nil, false
+	}
 	n := len(t.Segments)
 	if n == 0 {
 		return nil, false
 	}
 	last := t.Segments[n-1]
 	if last.Kind != catgen.PathSegmentKindSimple || !strings.HasPrefix(last.Suffix, ":") {
+		return nil, false
+	}
+	if !strings.HasSuffix(path, last.Suffix) {
 		return nil, false
 	}
 	parts := strings.Split(strings.TrimPrefix(path, "/"), "/")
@@ -231,7 +400,7 @@ func RenderURL(base string, ep *catgen.Endpoint, values map[string]string, strea
 	if err != nil {
 		return "", fmt.Errorf("catalog: endpoint %s: %w", ep.Key, err)
 	}
-	return joinBase(baseURL, foldVersion(baseURL, path), query), nil
+	return joinBase(baseURL, foldPathPrefix(baseURL, path), query), nil
 }
 
 func withDefaults(ep *catgen.Endpoint, values map[string]string) map[string]string {

@@ -118,6 +118,130 @@ func TestRenderEndpointURLOverrides(t *testing.T) {
 	require.Error(t, ValidatePathOverride(gem, PathOverride{Path: "/a/../b"}))
 	chat := MustEndpoint("openai.conversation.chat_completions.create")
 	require.ErrorContains(t, ValidatePathOverride(chat, PathOverride{StreamPath: "/x"}), "no stream path")
+
+	// Known streaming action suffixes derive their stream path when override.Path is set and StreamPath is empty.
+	vertexGem := MustEndpoint("google.conversation.gemini_generate_content.create~vertex")
+	derivedGem, err := RenderEndpointURL(
+		"https://aiplatform.googleapis.com",
+		vertexGem,
+		PathOverrides{vertexGem.Key: {Path: "/v1/projects/p/locations/global/publishers/google/models/{model}:generateContent"}},
+		map[string]string{"model": "gemini-2.5-pro"},
+		true,
+	)
+	require.NoError(t, err)
+	require.Equal(t, "https://aiplatform.googleapis.com/v1/projects/p/locations/global/publishers/google/models/gemini-2.5-pro:streamGenerateContent?alt=sse", derivedGem)
+
+	derivedGemWithQuery, err := RenderEndpointURL(
+		"https://aiplatform.googleapis.com",
+		vertexGem,
+		PathOverrides{vertexGem.Key: {Path: "/v1/projects/p/locations/global/publishers/google/models/{model}:generateContent?foo=bar"}},
+		map[string]string{"model": "gemini-2.5-pro"},
+		true,
+	)
+	require.NoError(t, err)
+	require.Equal(t, "https://aiplatform.googleapis.com/v1/projects/p/locations/global/publishers/google/models/gemini-2.5-pro:streamGenerateContent?foo=bar&alt=sse", derivedGemWithQuery)
+
+	vertexClaude := MustEndpoint("google.conversation.anthropic_messages.create~vertex")
+	derivedClaude, err := RenderEndpointURL(
+		"https://us-east5-aiplatform.googleapis.com",
+		vertexClaude,
+		PathOverrides{vertexClaude.Key: {Path: "/v1/projects/p/locations/us-east5/publishers/anthropic/models/{model}:rawPredict"}},
+		map[string]string{"model": "claude-sonnet-4-6"},
+		true,
+	)
+	require.NoError(t, err)
+	require.Equal(t, "https://us-east5-aiplatform.googleapis.com/v1/projects/p/locations/us-east5/publishers/anthropic/models/claude-sonnet-4-6:streamRawPredict", derivedClaude)
+
+	bedrockConverse := MustEndpoint("amazon_bedrock.conversation.converse.create")
+	derivedConverse, err := RenderEndpointURL(
+		"https://bedrock-runtime.us-east-1.amazonaws.com",
+		bedrockConverse,
+		PathOverrides{bedrockConverse.Key: {Path: "/custom/model/{model}/converse"}},
+		map[string]string{"model": "us.anthropic.claude-sonnet-4-6"},
+		true,
+	)
+	require.NoError(t, err)
+	require.Equal(t, "https://bedrock-runtime.us-east-1.amazonaws.com/custom/model/us.anthropic.claude-sonnet-4-6/converse-stream", derivedConverse)
+}
+
+func TestJoinBaseURLCloudPrefixFolding(t *testing.T) {
+	cases := []struct {
+		name, base, path, want string
+	}{
+		{
+			name: "azure v1 base folds /openai/v1 overlap",
+			base: "https://res.openai.azure.com/openai/v1",
+			path: "/openai/v1/chat/completions",
+			want: "https://res.openai.azure.com/openai/v1/chat/completions",
+		},
+		{
+			name: "azure host-only base renders dated deployment path",
+			base: "https://res.openai.azure.com",
+			path: "/openai/deployments/gpt-4o/chat/completions",
+			want: "https://res.openai.azure.com/openai/deployments/gpt-4o/chat/completions",
+		},
+		{
+			name: "azure legacy /openai base folds /openai overlap on dated deployment path",
+			base: "https://res.openai.azure.com/openai",
+			path: "/openai/deployments/gpt-4o/chat/completions",
+			want: "https://res.openai.azure.com/openai/deployments/gpt-4o/chat/completions",
+		},
+		{
+			name: "azure legacy /openai base folds /openai overlap on v1 path",
+			base: "https://res.openai.azure.com/openai",
+			path: "/openai/v1/responses",
+			want: "https://res.openai.azure.com/openai/v1/responses",
+		},
+		{
+			name: "azure foundry /anthropic base folds /anthropic overlap",
+			base: "https://res.services.ai.azure.com/anthropic",
+			path: "/anthropic/v1/messages",
+			want: "https://res.services.ai.azure.com/anthropic/v1/messages",
+		},
+		{
+			name: "azure foundry /anthropic/v1 base folds /anthropic/v1 overlap",
+			base: "https://res.services.ai.azure.com/anthropic/v1",
+			path: "/anthropic/v1/messages",
+			want: "https://res.services.ai.azure.com/anthropic/v1/messages",
+		},
+		{
+			name: "google ai studio /v1beta/openai base folds /v1beta/openai overlap",
+			base: "https://generativelanguage.googleapis.com/v1beta/openai",
+			path: "/v1beta/openai/chat/completions",
+			want: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+		},
+		{
+			name: "bedrock runtime /openai/v1 base folds /openai/v1 overlap",
+			base: "https://bedrock-runtime.us-east-1.amazonaws.com/openai/v1",
+			path: "/openai/v1/chat/completions",
+			want: "https://bedrock-runtime.us-east-1.amazonaws.com/openai/v1/chat/completions",
+		},
+		{
+			name: "bedrock mantle /v1 base folds /v1 overlap",
+			base: "https://bedrock-mantle.us-east-1.api.aws/v1",
+			path: "/v1/embeddings",
+			want: "https://bedrock-mantle.us-east-1.api.aws/v1/embeddings",
+		},
+		{
+			name: "azure inference /models base folds /models overlap",
+			base: "https://res.services.ai.azure.com/models",
+			path: "/models/chat/completions",
+			want: "https://res.services.ai.azure.com/models/chat/completions",
+		},
+		{
+			name: "vertex express host base renders /v1/publishers/google path",
+			base: "https://aiplatform.googleapis.com",
+			path: "/v1/publishers/google/models/gemini-2.5-flash:generateContent",
+			want: "https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-2.5-flash:generateContent",
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := JoinBaseURL(tc.base, tc.path)
+			require.NoError(t, err)
+			require.Equal(t, tc.want, got)
+		})
+	}
 }
 
 func TestMatchEndpointGeminiModelPaths(t *testing.T) {

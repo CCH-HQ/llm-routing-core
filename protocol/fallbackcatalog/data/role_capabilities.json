@@ -91,6 +91,7 @@
     "operation_id": "conversation.responses.create",
     "supported_roles": [
       "system_instruction",
+      "system",
       "developer",
       "user",
       "assistant",
@@ -98,7 +99,9 @@
       "function"
     ],
     "native_instruction_carriers": [
-      "instructions"
+      "instructions",
+      "input[].role=developer",
+      "input[].role=system"
     ],
     "tool_call_carriers": [
       "tool_calls",

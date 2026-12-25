@@ -504,7 +504,7 @@ func TestBodyFormatMarksAreExclusiveInTheFieldCatalog(t *testing.T) {
 				if probe.anthropicMark != "" {
 					t.Errorf("%s: request field %q is Anthropic Messages evidence", ep.Key, name)
 				}
-			case conversation && ep.Format == bodyFormatResponses:
+			case ep.Format == bodyFormatResponses:
 				checked[ep.Format]++
 				if probe.interactionsMark != "" {
 					t.Errorf("%s: request field %q is Gemini Interactions evidence", ep.Key, name)

@@ -161,7 +161,8 @@ func (stabilityCodec) encodeRequest(ep *catgen.Endpoint, req *Request, audit Aud
 	if image.ResponseFormat == stabilityResponseFormatBinary && req.ClientFormat == FormatStability {
 		accept = "image/*"
 	}
-	fields := map[string]bool{"negative_prompt": !fastUpscale, "seed": !fastUpscale, "style": styleSupported, "output_format": true, "reference_images": ep.Operation != "image.generate" || ep.Variant != "", "mask": ep.Operation == "image.edit"}
+	outFmtSupported := strings.TrimSpace(image.OutputFormat) == "" || stabilityOutputFormat(image.OutputFormat) != ""
+	fields := map[string]bool{"negative_prompt": !fastUpscale, "seed": !fastUpscale, "style": styleSupported, "output_format": outFmtSupported, "reference_images": ep.Operation != "image.generate" || ep.Variant != "", "mask": ep.Operation == "image.edit"}
 	recordLossy(audit, image, FormatStability, fields)
 	wire.Form = form
 	wire.Header.Set("Accept", accept)

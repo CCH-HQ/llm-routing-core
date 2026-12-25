@@ -73,8 +73,28 @@ func RequestToComposite(req *Request, endpoint string) (*composite.Request, erro
 		call.Mask = &m
 		opts.MaskFilename = strPtr(p.Mask.Filename)
 	}
-	if len(p.Extras) > 0 {
-		raw, err := json.Marshal(p.Extras)
+	if len(p.Extras) > 0 || hasExtendedImageParams(p) {
+		extras := make(map[string]json.RawMessage, len(p.Extras)+1)
+		for k, v := range p.Extras {
+			extras[k] = v
+		}
+		if hasExtendedImageParams(p) {
+			extRaw, err := json.Marshal(compositeImageParamsExt{
+				Task:                 p.Task,
+				Complexity:           p.Complexity,
+				FrameCount:           clonePtr(p.FrameCount),
+				FrameDurationMs:      clonePtr(p.FrameDurationMs),
+				SVGModel:             p.SVGModel,
+				LayerDecomposition:   clonePtr(p.LayerDecomposition),
+				LayerMaxImages:       clonePtr(p.LayerMaxImages),
+				LayerTextRecognition: clonePtr(p.LayerTextRecognition),
+			})
+			if err != nil {
+				return nil, err
+			}
+			extras[compositeImageParamsExtraKey] = extRaw
+		}
+		raw, err := json.Marshal(extras)
 		if err != nil {
 			return nil, err
 		}
@@ -230,6 +250,24 @@ func RequestFromComposite(req *composite.Request, namespace, clientFormat string
 		if err := json.Unmarshal(o.Extras, &image.Extras); err != nil {
 			return nil, fmt.Errorf("imaging: ext.ImageGenerationOptions.extras: %w", err)
 		}
+		if raw, ok := image.Extras[compositeImageParamsExtraKey]; ok {
+			var extParams compositeImageParamsExt
+			if err := json.Unmarshal(raw, &extParams); err != nil {
+				return nil, fmt.Errorf("imaging: ext.ImageGenerationOptions.extras.%s: %w", compositeImageParamsExtraKey, err)
+			}
+			image.Task = extParams.Task
+			image.Complexity = extParams.Complexity
+			image.FrameCount = extParams.FrameCount
+			image.FrameDurationMs = extParams.FrameDurationMs
+			image.SVGModel = extParams.SVGModel
+			image.LayerDecomposition = extParams.LayerDecomposition
+			image.LayerMaxImages = extParams.LayerMaxImages
+			image.LayerTextRecognition = extParams.LayerTextRecognition
+			delete(image.Extras, compositeImageParamsExtraKey)
+			if len(image.Extras) == 0 {
+				image.Extras = nil
+			}
+		}
 	}
 	return out, nil
 }
@@ -263,6 +301,18 @@ func providerImageOptions(image *Params, po map[string]json.RawMessage, namespac
 		image.User = text("user")
 		image.PartialImages = number("partialImages")
 		image.ResponseFormat = text("responseFormat")
+		image.Complexity = text("complexity")
+		image.FrameCount = number("frame_count")
+		if image.FrameCount == nil {
+			image.FrameCount = number("frameCount")
+		}
+		image.FrameDurationMs = number("frame_duration_ms")
+		if image.FrameDurationMs == nil {
+			image.FrameDurationMs = number("frameDurationMs")
+		}
+		if m := o.Get("svg.model").String(); m != "" {
+			image.SVGModel = m
+		}
 	case "xai":
 		if image.AspectRatio == "" {
 			image.AspectRatio = text("aspect_ratio")
@@ -283,6 +333,8 @@ func ResponseToComposite(resp *Response) (*composite.Response, error) {
 	var data []string
 	var assets []ext.MediaAsset
 	var texts []ext.ImageResponseText
+	var layers []compositeImageLayerMeta
+	hasLayerMeta := false
 	count := int64(0)
 	for _, c := range resp.Content {
 		if c.Image == nil {
@@ -311,6 +363,16 @@ func ResponseToComposite(resp *Response) (*composite.Response, error) {
 		if image.URL == "" {
 			data = append(data, image.Data)
 		}
+		lm := compositeImageLayerMeta{
+			ZIndex:          clonePtr(image.ZIndex),
+			LayerRole:       image.LayerRole,
+			BoundingBox:     image.BoundingBox,
+			TextRecognition: image.TextRecognition,
+		}
+		if lm.ZIndex != nil || lm.LayerRole != "" || len(lm.BoundingBox) > 0 || len(lm.TextRecognition) > 0 {
+			hasLayerMeta = true
+		}
+		layers = append(layers, lm)
 		assets = append(assets, asset)
 		count++
 	}
@@ -321,7 +383,15 @@ func ResponseToComposite(resp *Response) (*composite.Response, error) {
 	if err != nil {
 		return nil, err
 	}
-	result := v4.ImageModelResult{Images: images, Warnings: []v4.SharedWarning{}, Response: v4.ImageModelResultResponse{ModelID: resp.Model}, ProviderMetadata: resp.ProviderMetadata}
+	providerMeta := resp.ProviderMetadata
+	if hasLayerMeta {
+		merged, err := attachCompositeImageLayers(providerMeta, layers)
+		if err != nil {
+			return nil, err
+		}
+		providerMeta = merged
+	}
+	result := v4.ImageModelResult{Images: images, Warnings: []v4.SharedWarning{}, Response: v4.ImageModelResultResponse{ModelID: resp.Model}, ProviderMetadata: providerMeta}
 	if resp.Created > 0 {
 		result.Response.Timestamp = time.Unix(resp.Created, 0).UTC()
 	}
@@ -471,6 +541,17 @@ func ResponseFromComposite(resp *composite.Response, request []byte) (*Response,
 				images[i].ContentFilterResults = json.RawMessage(cfr.Raw)
 			}
 		}
+		if layersRaw := gjson.GetBytes(p.ProviderMetadata, compositeImageLayersMetaKey); layersRaw.IsArray() {
+			var layers []compositeImageLayerMeta
+			if err := json.Unmarshal([]byte(layersRaw.Raw), &layers); err == nil {
+				for i := 0; i < len(images) && i < len(layers); i++ {
+					images[i].ZIndex = clonePtr(layers[i].ZIndex)
+					images[i].LayerRole = layers[i].LayerRole
+					images[i].BoundingBox = layers[i].BoundingBox
+					images[i].TextRecognition = layers[i].TextRecognition
+				}
+			}
+		}
 	}
 	texts := append([]ext.ImageResponseText(nil), x.ImageResponseText...)
 	sort.SliceStable(texts, func(i, j int) bool { return texts[i].ImagesBefore < texts[j].ImagesBefore })
@@ -526,4 +607,54 @@ func intPtrOf(p *int64) *int {
 	}
 	v := int(*p)
 	return &v
+}
+
+const (
+	compositeImageParamsExtraKey = "__cchp_image_ext"
+	compositeImageLayersMetaKey  = "cchp_layers"
+)
+
+type compositeImageParamsExt struct {
+	Task                 string `json:"task,omitempty"`
+	Complexity           string `json:"complexity,omitempty"`
+	FrameCount           *int   `json:"frame_count,omitempty"`
+	FrameDurationMs      *int   `json:"frame_duration_ms,omitempty"`
+	SVGModel             string `json:"svg_model,omitempty"`
+	LayerDecomposition   *bool  `json:"layer_decomposition,omitempty"`
+	LayerMaxImages       *int   `json:"layer_max_images,omitempty"`
+	LayerTextRecognition *bool  `json:"layer_text_recognition,omitempty"`
+}
+
+type compositeImageLayerMeta struct {
+	ZIndex          *int            `json:"z_index,omitempty"`
+	LayerRole       string          `json:"layer_role,omitempty"`
+	BoundingBox     json.RawMessage `json:"bounding_box,omitempty"`
+	TextRecognition json.RawMessage `json:"text_recognition,omitempty"`
+}
+
+func hasExtendedImageParams(p *Params) bool {
+	if p == nil {
+		return false
+	}
+	return p.Task != "" ||
+		p.Complexity != "" ||
+		p.FrameCount != nil ||
+		p.FrameDurationMs != nil ||
+		p.SVGModel != "" ||
+		p.LayerDecomposition != nil ||
+		p.LayerMaxImages != nil ||
+		p.LayerTextRecognition != nil
+}
+
+func attachCompositeImageLayers(existing json.RawMessage, layers []compositeImageLayerMeta) (json.RawMessage, error) {
+	obj := map[string]json.RawMessage{}
+	if len(existing) > 0 {
+		_ = json.Unmarshal(existing, &obj)
+	}
+	rawLayers, err := json.Marshal(layers)
+	if err != nil {
+		return nil, err
+	}
+	obj[compositeImageLayersMetaKey] = rawLayers
+	return json.Marshal(obj)
 }

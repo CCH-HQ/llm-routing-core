@@ -49,6 +49,53 @@ func applyChatEndpointLimits(x *structure.Exchange) error {
 	return nil
 }
 
+func parseCNModelMajorMinor(model, prefix string) (int, int, bool) {
+	idx := strings.Index(model, prefix)
+	if idx < 0 {
+		return 0, 0, false
+	}
+	rest := model[idx+len(prefix):]
+	if len(rest) == 0 || rest[0] < '0' || rest[0] > '9' {
+		return 0, 0, false
+	}
+	maj, i := 0, 0
+	for i < len(rest) && rest[i] >= '0' && rest[i] <= '9' {
+		maj = maj*10 + int(rest[i]-'0')
+		i++
+	}
+	minVal := 0
+	if i < len(rest) && (rest[i] == '.' || rest[i] == '-') {
+		sep := rest[i]
+		j := i + 1
+		start := j
+		for j < len(rest) && rest[j] >= '0' && rest[j] <= '9' {
+			j++
+		}
+		// Treat 3+ digit hyphenated numbers (e.g. glm-5-0520, glm-5-20260520) as release-date suffixes, not minor versions.
+		if digits := j - start; digits > 0 && (sep == '.' || digits <= 2) {
+			for k := start; k < j; k++ {
+				minVal = minVal*10 + int(rest[k]-'0')
+			}
+		}
+	}
+	return maj, minVal, true
+}
+
+func isCNGLMAtLeast(model string, wantMaj, wantMin int) bool {
+	maj, minVal, ok := parseCNModelMajorMinor(model, "glm-")
+	return ok && (maj > wantMaj || (maj == wantMaj && minVal >= wantMin))
+}
+
+func isCNKimiKAtLeast(model string, wantMaj int) bool {
+	maj, _, ok := parseCNModelMajorMinor(model, "kimi-k")
+	return ok && maj >= wantMaj
+}
+
+func isCNMiniMaxMAtLeast(model string, wantMaj int) bool {
+	maj, _, ok := parseCNModelMajorMinor(model, "minimax-m")
+	return ok && maj >= wantMaj
+}
+
 func applyDashScopeChatLimits(x *structure.Exchange) error {
 	model := strings.ToLower(strings.TrimSpace(x.Call.Model))
 	cfg := x.Canonical.Get("ext.ReasoningConfig")
@@ -75,17 +122,18 @@ func applyDashScopeChatLimits(x *structure.Exchange) error {
 	}
 
 	mode := strings.ToLower(strings.TrimSpace(cfg.Get("mode").String()))
-	thinkingOff := (explicitEnable != nil && !*explicitEnable) || mode == "disabled" || effort == "none"
+	enabledFalse := cfg.Get("enabled").IsBool() && !cfg.Get("enabled").Bool()
+	thinkingOff := (explicitEnable != nil && !*explicitEnable) || mode == "disabled" || enabledFalse || effort == "none"
 	thinkingOn := false
 
 	switch {
 	case thinkingOff && budget == 0:
 		_ = x.Wire.Delete("reasoning_effort")
 		_ = x.Wire.Delete("thinking_budget")
-		if strings.HasPrefix(model, "glm-5.3") || strings.HasPrefix(model, "glm-5-3") {
-			// QC/api-reference__chat__openai-chat.md:277: glm-5.3 passing enable_thinking=false causes request failure
+		if isCNGLMAtLeast(model, 5, 3) {
+			// QC/api-reference__chat__openai-chat.md:277: glm-5.3+ passing enable_thinking=false causes request failure
 			_ = x.Wire.Delete("enable_thinking")
-			x.AuditLossy("$.enable_thinking", "glm-5.3 rejects enable_thinking: false (docs.qwencloud.com/api-reference/chat/openai-chat)")
+			x.AuditLossy("$.enable_thinking", "glm-5.3+ rejects enable_thinking: false (docs.qwencloud.com/api-reference/chat/openai-chat)")
 		} else {
 			if err := x.Wire.Set("enable_thinking", false); err != nil {
 				return err
@@ -101,9 +149,9 @@ func applyDashScopeChatLimits(x *structure.Exchange) error {
 			_ = x.Wire.Delete("reasoning_effort")
 			x.AuditLossy("$.reasoning_effort", "omitted reasoning_effort because thinking_budget is set (mutually exclusive on DashScope)")
 		}
-		if strings.HasPrefix(model, "kimi-k3") {
+		if isCNKimiKAtLeast(model, 3) {
 			_ = x.Wire.Delete("thinking_budget")
-			x.AuditLossy("$.thinking_budget", "kimi-k3 models do not support thinking_budget on DashScope")
+			x.AuditLossy("$.thinking_budget", "kimi-k3+ models do not support thinking_budget on DashScope")
 		} else if err := x.Wire.Set("thinking_budget", budget); err != nil {
 			return err
 		}
@@ -113,7 +161,7 @@ func applyDashScopeChatLimits(x *structure.Exchange) error {
 		if err := x.Wire.Set("enable_thinking", true); err != nil {
 			return err
 		}
-		if !strings.HasPrefix(model, "kimi-k3") {
+		if !isCNKimiKAtLeast(model, 3) {
 			if err := x.Wire.Set("thinking_budget", dashscopeBudgetForEffort(effort)); err != nil {
 				return err
 			}
@@ -301,6 +349,7 @@ func applyArkChatLimits(x *structure.Exchange) error {
 	}
 
 	mode := strings.ToLower(strings.TrimSpace(cfg.Get("mode").String()))
+	enabledFalse := cfg.Get("enabled").IsBool() && !cfg.Get("enabled").Bool()
 	budgetExists := cfg.Get("budgetTokens").Type == gjson.Number && cfg.Get("budgetTokens").Int() > 0
 	if thOpt := x.Canonical.Get("providerOptions.bytedance.thinking.type").String(); thOpt == "enabled" || thOpt == "disabled" {
 		mode = thOpt
@@ -310,7 +359,7 @@ func applyArkChatLimits(x *structure.Exchange) error {
 	isGLMNoDisable := strings.HasPrefix(model, "glm-5-3-flash") || strings.HasPrefix(model, "glm-5.3-flash")
 
 	switch {
-	case mode == "disabled" || effort == "none":
+	case mode == "disabled" || enabledFalse || effort == "none":
 		if isKimiAlwaysOn {
 			_ = x.Wire.Delete("thinking")
 			_ = x.Wire.Delete("reasoning_effort")
@@ -375,7 +424,7 @@ func applyArkChatLimits(x *structure.Exchange) error {
 
 	if stops := x.Wire.Get("stop"); stops.IsArray() {
 		maxStops := 4
-		if strings.Contains(model, "deepseek-v4") {
+		if isDeepSeekV4OrNewerModel(model) {
 			maxStops = 16
 		} else if strings.Contains(model, "kimi-") {
 			maxStops = 5
@@ -541,8 +590,9 @@ func applyTokenHubChatLimits(x *structure.Exchange) error {
 		}
 		thinkingOn = tStr != "disabled"
 		_ = x.Wire.Set("thinking", thMap)
-	} else if mode == "disabled" || re == "none" {
+	} else if mode == "disabled" || (cfg.Get("enabled").IsBool() && !cfg.Get("enabled").Bool()) || re == "none" {
 		_ = x.Wire.Delete("reasoning_effort")
+		re = ""
 		_ = x.Wire.Set("thinking", map[string]any{"type": "disabled"})
 	} else if budget > 0 {
 		thinkingOn = true
@@ -569,10 +619,10 @@ func applyTokenHubChatLimits(x *structure.Exchange) error {
 			_ = x.Wire.Set("n", 1)
 			x.AuditLossy("$.n", "TokenHub requires n=1 when thinking is enabled (doc-1823-135872)")
 		}
-		if strings.HasPrefix(model, "deepseek-v4") {
+		if isDeepSeekV4OrNewerModel(model) {
 			if tc := x.Wire.Get("tool_choice"); (tc.Type == gjson.String && tc.Str == "required") || tc.IsObject() {
 				_ = x.Wire.Set("tool_choice", "auto")
-				x.AuditLossy("$.tool_choice", "TokenHub deepseek-v4 rejects forced tool_choice while thinking is enabled")
+				x.AuditLossy("$.tool_choice", "TokenHub deepseek-v4+ rejects forced tool_choice while thinking is enabled")
 			}
 		}
 	}
@@ -613,8 +663,9 @@ func applySiliconFlowChatLimits(x *structure.Exchange) error {
 	mode := strings.ToLower(strings.TrimSpace(cfg.Get("mode").String()))
 	hasTools := x.Wire.Get("tools").IsArray() && len(x.Wire.Get("tools").Array()) > 0
 
-	supportsEffort := strings.Contains(model, "deepseek-v4") || strings.Contains(model, "glm-5.2") || strings.Contains(model, "glm-5-2")
-	if mode == "disabled" || effort == "none" || (strings.Contains(model, "deepseek-v3.1") && hasTools && budget == 0 && effort == "") {
+	supportsEffort := isDeepSeekV4OrNewerModel(model) || isCNGLMAtLeast(model, 5, 2)
+	enabledFalse := cfg.Get("enabled").IsBool() && !cfg.Get("enabled").Bool()
+	if mode == "disabled" || enabledFalse || effort == "none" || (strings.Contains(model, "deepseek-v3.1") && hasTools && budget == 0 && effort == "") {
 		_ = x.Wire.Delete("reasoning_effort")
 		_ = x.Wire.Delete("thinking_budget")
 		_ = x.Wire.Set("enable_thinking", false)
@@ -700,17 +751,19 @@ func isInfiniAIThinkingTypeOnlyModel(bare string) bool {
 		strings.HasPrefix(bare, "kimi-") ||
 		strings.HasPrefix(bare, "deepseek-") ||
 		strings.HasPrefix(bare, "mimo-") ||
-		strings.HasPrefix(bare, "minimax-m3")
+		isCNMiniMaxMAtLeast(bare, 3)
 }
 
 func isInfiniAIRejectsThinkingDisabledModel(bare string) bool {
-	return strings.HasPrefix(bare, "glm-5.3") ||
-		strings.HasPrefix(bare, "glm-5-3") ||
+	return isCNGLMAtLeast(bare, 5, 3) ||
 		strings.HasPrefix(bare, "kimi-k2.7-code")
 }
 
 func fitsInfiniAIChatEndpoint(body []byte) bool {
-	doc := gjson.ParseBytes(body)
+	return fitsInfiniAIChatEndpointGJSON(gjson.ParseBytes(body))
+}
+
+func fitsInfiniAIChatEndpointGJSON(doc gjson.Result) bool {
 	if doc.Get("max_tokens").Exists() && doc.Get("max_completion_tokens").Exists() {
 		return false
 	}
@@ -774,19 +827,22 @@ func applyInfiniAIChatLimits(x *structure.Exchange) error {
 	if isInfiniAIThinkingTypeOnlyModel(bare) {
 		eff := strings.ToLower(strings.TrimSpace(x.Wire.Get("reasoning_effort").String()))
 		mode := strings.ToLower(strings.TrimSpace(cfg.Get("mode").String()))
+		disabled := mode == "disabled" || (cfg.Get("enabled").IsBool() && !cfg.Get("enabled").Bool())
 		if eff != "" {
 			_ = x.Wire.Delete("reasoning_effort")
 			thType := "enabled"
-			if eff == "none" {
+			if eff == "none" || disabled {
 				thType = "disabled"
-			} else if strings.HasPrefix(bare, "minimax-m3") {
+			} else if isCNMiniMaxMAtLeast(bare, 3) {
 				thType = "adaptive"
 			}
 			_ = x.Wire.Set("thinking", map[string]any{"type": thType})
 			x.AuditTransformed("$.reasoning_effort", "mapped reasoning_effort to thinking.type="+thType+" on Infini-AI "+bare)
-		} else if !x.Wire.Get("thinking").IsObject() && (mode == "enabled" || mode == "adaptive" || mode == "disabled") {
+		} else if !x.Wire.Get("thinking").IsObject() && (mode == "enabled" || mode == "adaptive" || disabled) {
 			thType := mode
-			if thType == "adaptive" && !strings.HasPrefix(bare, "minimax-m3") {
+			if disabled {
+				thType = "disabled"
+			} else if thType == "adaptive" && !isCNMiniMaxMAtLeast(bare, 3) {
 				thType = "enabled"
 			}
 			_ = x.Wire.Set("thinking", map[string]any{"type": thType})
@@ -798,24 +854,24 @@ func applyInfiniAIChatLimits(x *structure.Exchange) error {
 		x.AuditLossy("$.thinking", "Infini-AI "+bare+" rejects thinking.type=disabled")
 	}
 
-	if strings.HasPrefix(bare, "kimi-k3") {
+	if isCNKimiKAtLeast(bare, 3) {
 		if x.Wire.Get("temperature").Exists() && x.Wire.Get("temperature").Float() != 1.0 {
 			_ = x.Wire.Set("temperature", 1.0)
-			x.AuditLossy("$.temperature", "Infini-AI kimi-k3 requires temperature=1.0")
+			x.AuditLossy("$.temperature", "Infini-AI kimi-k3+ requires temperature=1.0")
 		}
 		if x.Wire.Get("top_p").Exists() && x.Wire.Get("top_p").Float() != 0.95 {
 			_ = x.Wire.Set("top_p", 0.95)
-			x.AuditLossy("$.top_p", "Infini-AI kimi-k3 requires top_p=0.95")
+			x.AuditLossy("$.top_p", "Infini-AI kimi-k3+ requires top_p=0.95")
 		}
 		for _, pen := range []string{"presence_penalty", "frequency_penalty"} {
 			if x.Wire.Get(pen).Exists() {
 				_ = x.Wire.Delete(pen)
-				x.AuditLossy("$."+pen, "Infini-AI kimi-k3 rejects non-zero "+pen)
+				x.AuditLossy("$."+pen, "Infini-AI kimi-k3+ rejects non-zero "+pen)
 			}
 		}
 		if x.Wire.Get("tool_choice").IsObject() {
 			_ = x.Wire.Set("tool_choice", "auto")
-			x.AuditLossy("$.tool_choice", "Infini-AI kimi-k3 rejects object tool_choice when thinking is enabled")
+			x.AuditLossy("$.tool_choice", "Infini-AI kimi-k3+ rejects object tool_choice when thinking is enabled")
 		}
 	}
 	if strings.Contains(bare, "deepseek-v4-pro") && x.Wire.Get("tool_choice").IsObject() {
@@ -863,9 +919,9 @@ func applyPPIOChatLimits(x *structure.Exchange) error {
 	if strings.Contains(model, "deepseek-r1-turbo") && !x.Wire.Get("separate_reasoning").Exists() {
 		_ = x.Wire.Set("separate_reasoning", true)
 	}
-	if (strings.Contains(model, "glm-5.3") || strings.Contains(model, "glm-5-3")) && x.Wire.Get("thinking.type").String() == "disabled" {
+	if isCNGLMAtLeast(model, 5, 3) && x.Wire.Get("thinking.type").String() == "disabled" {
 		_ = x.Wire.Delete("thinking")
-		x.AuditLossy("$.thinking", "PPIO GLM-5.3 rejects thinking.type=disabled (ppio.com/docs/model/llm-thinking-mode)")
+		x.AuditLossy("$.thinking", "PPIO GLM-5.3+ rejects thinking.type=disabled (ppio.com/docs/model/llm-thinking-mode)")
 	}
 	return nil
 }
@@ -877,7 +933,10 @@ var qianfanDropTopLevel = []string{
 }
 
 func fitsQianfanChatEndpoint(body []byte) bool {
-	doc := gjson.ParseBytes(body)
+	return fitsQianfanChatEndpointGJSON(gjson.ParseBytes(body))
+}
+
+func fitsQianfanChatEndpointGJSON(doc gjson.Result) bool {
 	for _, k := range qianfanDropTopLevel {
 		if v := doc.Get(k); v.Exists() && v.Type != gjson.Null {
 			return false
@@ -1104,7 +1163,7 @@ func applyQianfanChatLimits(x *structure.Exchange) error {
 		if b := cfg.Get("budgetTokens"); b.Type == gjson.Number && b.Int() > 0 {
 			_ = x.Wire.Delete("reasoning_effort")
 			_ = x.Wire.Set("thinking_budget", max(b.Int(), int64(100)))
-		} else if strings.EqualFold(cfg.Get("mode").String(), "disabled") || x.Wire.Get("reasoning_effort").String() == "none" {
+		} else if strings.EqualFold(cfg.Get("mode").String(), "disabled") || (cfg.Get("enabled").IsBool() && !cfg.Get("enabled").Bool()) || x.Wire.Get("reasoning_effort").String() == "none" {
 			_ = x.Wire.Delete("reasoning_effort")
 			_ = x.Wire.Set("enable_thinking", false)
 		}

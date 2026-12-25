@@ -6,26 +6,38 @@ import (
 )
 
 const (
-	ContentTypeCompaction          ContentType = "compaction"
-	ContentTypeCompactionTrigger   ContentType = "compaction_trigger"
-	ContentTypeAgentMessage        ContentType = "agent_message"
-	ContentTypeToolAddition        ContentType = "tool_addition"
-	ContentTypeConfigurationUpdate ContentType = "configuration_update"
+	ContentTypeCompaction             ContentType = "compaction"
+	ContentTypeCompactionTrigger      ContentType = "compaction_trigger"
+	ContentTypeAgentMessage           ContentType = "agent_message"
+	ContentTypeToolAddition           ContentType = "tool_addition"
+	ContentTypeToolRemoval            ContentType = "tool_removal"
+	ContentTypeAnthropicSystemOptions ContentType = "anthropic_system_options"
+	ContentTypeConfigurationUpdate    ContentType = "configuration_update"
 )
 
-const ProtocolOpenAIResponses = "openairesponses"
+const (
+	ProtocolOpenAIResponses = "openairesponses"
+	ProtocolAnthropic       = "anthropic"
+)
 
 // NativeProtocol handles native protocol.
 func (t ContentType) NativeProtocol() (string, bool) {
 	switch t {
 	case ContentTypeCompaction, ContentTypeCompactionTrigger, ContentTypeAgentMessage, ContentTypeToolAddition, ContentTypeConfigurationUpdate:
 		return ProtocolOpenAIResponses, true
+	case ContentTypeToolRemoval, ContentTypeAnthropicSystemOptions:
+		return ProtocolAnthropic, true
 	default:
 		return "", false
 	}
 }
 
 func (b ContentBlock) CarriedBy(protocol string) bool {
+	if b.Type == ContentTypeToolAddition && b.ToolAddition == nil {
+		if raw, _ := b.ProviderScopedFields["provider.anthropic.block.tool_change"].(string); raw != "" {
+			return protocol == ProtocolAnthropic
+		}
+	}
 	native, ok := b.Type.NativeProtocol()
 	return !ok || native == protocol
 }
@@ -58,6 +70,7 @@ func IsGatewayCompactionBlob(encryptedContent string) bool {
 
 type CompactionContent struct {
 	EncryptedContent string
+	Summary          string `json:",omitempty"`
 }
 
 type AgentMessageContent struct {

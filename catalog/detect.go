@@ -130,6 +130,167 @@ func (e *DetectError) Unwrap() error { return e.Err }
 
 const RequestFormatHeader = "X-CCHP-Request-Format"
 
+type twoSegKey struct {
+	first  string
+	second string
+}
+
+type endpointPathIndex struct {
+	byFirstTwo  map[twoSegKey][]int
+	byFirstOnly map[string][]int
+	wildcard    []int
+}
+
+func templateLeadingSegments(t *catgen.PathTemplate) (first, second string, level int) {
+	if t == nil || t.Pattern == nil {
+		return "", "", 0
+	}
+	if len(t.Segments) == 0 {
+		if t.Pattern.String() == "^/$" {
+			return "", "", 1
+		}
+		return "", "", 0
+	}
+	s0 := &t.Segments[0]
+	switch s0.Kind {
+	case catgen.PathSegmentKindLiteral:
+		first = s0.Literal
+		if len(t.Segments) >= 2 {
+			s1 := &t.Segments[1]
+			switch s1.Kind {
+			case catgen.PathSegmentKindLiteral:
+				return first, s1.Literal, 2
+			case catgen.PathSegmentKindResource:
+				if len(s1.Resource) > 0 && s1.Resource[0] != "*" {
+					if len(s1.Resource) == 1 {
+						return first, s1.Resource[0] + s1.Suffix, 2
+					}
+					return first, s1.Resource[0], 2
+				}
+			}
+		}
+		return first, "", 1
+	case catgen.PathSegmentKindResource:
+		if len(s0.Resource) == 0 || s0.Resource[0] == "*" {
+			return "", "", 0
+		}
+		if len(s0.Resource) == 1 {
+			return s0.Resource[0] + s0.Suffix, "", 1
+		}
+		if s0.Resource[1] != "*" {
+			if len(s0.Resource) == 2 {
+				return s0.Resource[0], s0.Resource[1] + s0.Suffix, 2
+			}
+			return s0.Resource[0], s0.Resource[1], 2
+		}
+		return s0.Resource[0], "", 1
+	default:
+		return "", "", 0
+	}
+}
+
+var detectPathIndex = sync.OnceValue(func() *endpointPathIndex {
+	idx := &endpointPathIndex{
+		byFirstTwo:  make(map[twoSegKey][]int, 256),
+		byFirstOnly: make(map[string][]int, 32),
+	}
+	for i := range catgen.Endpoints {
+		ep := &catgen.Endpoints[i]
+		addedWildcard := false
+		var oneKeys [2]string
+		nOne := 0
+		var twoKeys [2]twoSegKey
+		nTwo := 0
+		for _, tmpl := range []*catgen.PathTemplate{&ep.Template, ep.Streaming.StreamTemplate} {
+			if tmpl == nil || tmpl.Pattern == nil {
+				continue
+			}
+			first, second, level := templateLeadingSegments(tmpl)
+			switch level {
+			case 2:
+				k := twoSegKey{first: first, second: second}
+				dup := false
+				for j := 0; j < nTwo; j++ {
+					if twoKeys[j] == k {
+						dup = true
+						break
+					}
+				}
+				if !dup {
+					twoKeys[nTwo] = k
+					nTwo++
+				}
+			case 1:
+				dup := false
+				for j := 0; j < nOne; j++ {
+					if oneKeys[j] == first {
+						dup = true
+						break
+					}
+				}
+				if !dup {
+					oneKeys[nOne] = first
+					nOne++
+				}
+			default:
+				if !addedWildcard {
+					idx.wildcard = append(idx.wildcard, i)
+					addedWildcard = true
+				}
+			}
+		}
+		if addedWildcard {
+			continue
+		}
+		for j := 0; j < nOne; j++ {
+			k := oneKeys[j]
+			idx.byFirstOnly[k] = append(idx.byFirstOnly[k], i)
+		}
+		for j := 0; j < nTwo; j++ {
+			k := twoKeys[j]
+			idx.byFirstTwo[k] = append(idx.byFirstTwo[k], i)
+		}
+	}
+	return idx
+})
+
+func forEachCandidateEndpoint(path string, fn func(ep *catgen.Endpoint)) {
+	idx := detectPathIndex()
+	var b2, b1 []int
+	if strings.HasPrefix(path, "/") {
+		firstSeg, rest, hasSlash := strings.Cut(path[1:], "/")
+		b1 = idx.byFirstOnly[firstSeg]
+		if hasSlash {
+			secondSeg, _, _ := strings.Cut(rest, "/")
+			b2 = idx.byFirstTwo[twoSegKey{first: firstSeg, second: secondSeg}]
+		}
+	}
+	bw := idx.wildcard
+	i2, i1, iw := 0, 0, 0
+	for i2 < len(b2) || i1 < len(b1) || iw < len(bw) {
+		best := -1
+		if i2 < len(b2) {
+			best = b2[i2]
+		}
+		if i1 < len(b1) && (best < 0 || b1[i1] < best) {
+			best = b1[i1]
+		}
+		if iw < len(bw) && (best < 0 || bw[iw] < best) {
+			best = bw[iw]
+		}
+		if i2 < len(b2) && b2[i2] == best {
+			i2++
+		}
+		if i1 < len(b1) && b1[i1] == best {
+			i1++
+		}
+		if iw < len(bw) && bw[iw] == best {
+			iw++
+		}
+		fn(&catgen.Endpoints[best])
+	}
+}
+
 // Detect handles detect.
 func Detect(in DetectInput) (Detection, error) {
 	method := strings.ToUpper(strings.TrimSpace(in.Method))
@@ -148,34 +309,33 @@ func Detect(in DetectInput) (Detection, error) {
 		closedOnly    = true
 		formatSkipped bool
 	)
-	for i := range catgen.Endpoints {
-		ep := &catgen.Endpoints[i]
+	forEachCandidateEndpoint(in.Path, func(ep *catgen.Endpoint) {
 		vars, stream, ok := MatchEndpoint(ep, in.Path, in.Query)
 		if !ok {
-			continue
+			return
 		}
 		pathHits = append(pathHits, ep.Key)
 		methods[string(ep.Method)] = true
 		if string(ep.Method) != method {
-			continue
+			return
 		}
 		methodOK = true
 		if !EndpointAcceptsBody(ep, in.Body) {
-			continue
+			return
 		}
 		if !ep.Eligibility.ClientInbound {
-			continue
+			return
 		}
 		closedOnly = false
 		if declaredFormat != "" && ep.Format != declaredFormat {
 			formatSkipped = true
-			continue
+			return
 		}
 		best = append(best, rankedDetection{
 			Detection: Detection{Endpoint: ep, PathVars: vars, StreamPath: stream},
 			rank:      rankEndpoint(ep, in.Header),
 		})
-	}
+	})
 	if len(best) == 0 {
 		switch {
 		case len(pathHits) == 0:
@@ -217,18 +377,17 @@ func RecordedInboundCandidates(method, path, adapter string) []*catgen.Endpoint 
 		return nil
 	}
 	var ranked []rankedDetection
-	for i := range catgen.Endpoints {
-		ep := &catgen.Endpoints[i]
+	forEachCandidateEndpoint(path, func(ep *catgen.Endpoint) {
 		if !ep.Eligibility.ClientInbound || string(ep.Method) != method || AdapterFor(ep) != adapter {
-			continue
+			return
 		}
 		if _, ok := matchTemplatePath(&ep.Template, path); !ok {
 			if _, ok := matchTemplatePath(ep.Streaming.StreamTemplate, path); !ok {
-				continue
+				return
 			}
 		}
 		ranked = append(ranked, rankedDetection{Detection: Detection{Endpoint: ep}, rank: rankEndpoint(ep, nil)})
-	}
+	})
 	sort.SliceStable(ranked, func(i, j int) bool { return ranked[i].rank.less(ranked[j].rank) })
 	out := make([]*catgen.Endpoint, len(ranked))
 	for i, r := range ranked {

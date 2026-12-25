@@ -246,6 +246,15 @@ func recordLossy(audit Auditor, image *Params, format string, fields map[string]
 	check("n", image.N != nil && *image.N > 1)
 	check("reference_images", len(image.Sources) > 0)
 	check("output_format", image.OutputFormat != "")
+	check("output_compression", image.OutputCompression != nil)
+	check("task", image.Task != "")
+	check("complexity", image.Complexity != "")
+	check("frame_count", image.FrameCount != nil)
+	check("frame_duration_ms", image.FrameDurationMs != nil)
+	check("svg_model", image.SVGModel != "")
+	check("layer_decomposition", image.LayerDecomposition != nil)
+	check("layer_max_images", image.LayerMaxImages != nil)
+	check("layer_text_recognition", image.LayerTextRecognition != nil)
 	check("user", len(image.Extras["safety_identifier"]) > 0 && len(image.Extras["user"]) > 0)
 }
 

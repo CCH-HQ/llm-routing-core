@@ -489,6 +489,13 @@ func (d Dialect) EncodeProviderMetadata(x *structure.Exchange) error {
 			return err
 		}
 	}
+	if rc := x.Canonical.Get("providerMetadata." + d.Namespace + ".reasoningContext"); rc.Exists() && rc.Type != gjson.Null {
+		if r := x.Wire.Get("reasoning"); !r.Exists() || r.IsObject() {
+			if err := x.Wire.SetRaw("reasoning.context", []byte(rc.Raw)); err != nil {
+				return err
+			}
+		}
+	}
 	if strings.HasPrefix(x.Call.Endpoint, "azure.") {
 		if cf := x.Canonical.Get("providerMetadata.azure.contentFilters"); cf.IsArray() {
 			if err := x.Wire.SetRaw("content_filters", []byte(cf.Raw)); err != nil {

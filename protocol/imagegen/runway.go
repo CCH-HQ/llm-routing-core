@@ -25,7 +25,10 @@ var runwayRatios = []string{
 
 const runwayResultTTL = 24 * time.Hour
 
-var runwayKnownKeys = map[string]bool{"model": true, "promptText": true, "ratio": true, "referenceImages": true, "seed": true}
+var runwayKnownKeys = map[string]bool{
+	"model": true, "promptText": true, "ratio": true, "referenceImages": true, "seed": true,
+	"background": true, "outputFormat": true, "output_format": true, "frameCount": true, "frameDurationMs": true,
+}
 
 type runwayCodec struct{}
 
@@ -55,6 +58,24 @@ func (runwayCodec) decodeRequest(ep *catgen.Endpoint, body []byte, _ http.Header
 		rawRatioExtra, _ = sonic.Marshal(strings.TrimSpace(ratio))
 	}
 	if image.Seed, err = int64Ptr(doc, "seed"); err != nil {
+		return err
+	}
+	if image.Background, err = stringField(doc, "background"); err != nil {
+		return err
+	}
+	if outFmt, err := stringField(doc, "outputFormat"); err != nil {
+		return err
+	} else if outFmt != "" {
+		image.OutputFormat = normalizeRunwayOutputFormat(outFmt)
+	} else if outFmt, err := stringField(doc, "output_format"); err != nil {
+		return err
+	} else if outFmt != "" {
+		image.OutputFormat = normalizeRunwayOutputFormat(outFmt)
+	}
+	if image.FrameCount, err = intPtr(doc, "frameCount"); err != nil {
+		return err
+	}
+	if image.FrameDurationMs, err = intPtr(doc, "frameDurationMs"); err != nil {
 		return err
 	}
 	var refTags []string
@@ -102,8 +123,16 @@ func (runwayCodec) encodeRequest(_ *catgen.Endpoint, req *canonical.Request) ([]
 		return nil, nil, routingerr.New(routingerr.KindUnprocessable, "runway gen4_image_turbo requires at least one reference image")
 	}
 	strictNonGen4 := runwayStrictNonGen4Model(req.Model)
+	outFmt := normalizeRunwayOutputFormat(image.OutputFormat)
+	isGIF := outFmt == "gif"
+	isSVG := outFmt == "svg"
 	body := map[string]any{"model": req.Model, "promptText": image.Prompt}
-	if w, h := imageDims(image); w > 0 && h > 0 {
+	if isGIF || isSVG {
+		body["ratio"] = "auto"
+		if image.Size != "" || (image.AspectRatio != "" && !strings.EqualFold(strings.TrimSpace(image.AspectRatio), "auto")) {
+			addImageLossy(req, FormatRunway, "ratio", "runway "+outFmt+" output requires ratio=auto; forced ratio to auto")
+		}
+	} else if w, h := imageDims(image); w > 0 && h > 0 {
 		if !strictNonGen4 {
 			body["ratio"] = nearestRunwayRatio(w, h)
 		} else if image.AspectRatio != "" && !strings.EqualFold(strings.TrimSpace(req.Model), "seedream5_pro_layers") {
@@ -111,6 +140,44 @@ func (runwayCodec) encodeRequest(_ *catgen.Endpoint, req *canonical.Request) ([]
 		}
 	} else if !strictNonGen4 {
 		body["ratio"] = "1024:1024"
+	}
+	outputFmtSupported := outFmt == ""
+	switch outFmt {
+	case "png", "jpeg", "webp", "gif", "svg":
+		body["outputFormat"] = outFmt
+		outputFmtSupported = true
+	}
+	bgSupported := false
+	if bg := strings.ToLower(strings.TrimSpace(image.Background)); bg != "" {
+		if bg == "transparent" && (outFmt == "jpeg" || isGIF) {
+			addImageLossy(req, FormatRunway, "background", "runway does not support transparent background with "+outFmt+" output; omitted")
+			bgSupported = true
+		} else if bg == "auto" || bg == "opaque" || bg == "transparent" {
+			body["background"] = bg
+			bgSupported = true
+		}
+	}
+	if isGIF {
+		if image.FrameCount != nil {
+			fc := *image.FrameCount
+			if fc < 2 {
+				addImageLossy(req, FormatRunway, "frame_count", fmt.Sprintf("runway gif frameCount minimum is 2; clamped %d to 2", fc))
+				fc = 2
+			} else if fc > 16 {
+				addImageLossy(req, FormatRunway, "frame_count", fmt.Sprintf("runway gif frameCount maximum is 16; clamped %d to 16", fc))
+				fc = 16
+			}
+			body["frameCount"] = fc
+		}
+		if image.FrameDurationMs != nil {
+			fd := *image.FrameDurationMs
+			clamped := min(2000, max(20, fd))
+			rounded := ((clamped + 5) / 10) * 10
+			if rounded != fd {
+				addImageLossy(req, FormatRunway, "frame_duration_ms", fmt.Sprintf("runway gif frameDurationMs must be in [20, 2000] rounded to 10ms; adjusted %d to %d", fd, rounded))
+			}
+			body["frameDurationMs"] = rounded
+		}
 	}
 	seedSupported := !strictNonGen4
 	if image.Seed != nil && seedSupported {
@@ -128,39 +195,55 @@ func (runwayCodec) encodeRequest(_ *catgen.Endpoint, req *canonical.Request) ([]
 		_ = sonic.Unmarshal(image.Extras["_runwayRefTags"], &savedTags)
 	}
 	if len(image.SourceImages) > 0 {
-		maxRefs := 3
-		if strictNonGen4 {
-			maxRefs = 5
+		if isGIF || isSVG {
+			addImageLossy(req, FormatRunway, "image", "runway "+outFmt+" output forbids referenceImages; omitted")
+		} else {
+			maxRefs := 3
+			if strings.HasPrefix(strings.ToLower(strings.TrimSpace(req.Model)), "gpt_image_") {
+				maxRefs = 16
+			} else if strictNonGen4 {
+				maxRefs = 5
+			}
+			refs := make([]map[string]any, 0, min(len(image.SourceImages), maxRefs))
+			for i, ref := range image.SourceImages {
+				if i == maxRefs {
+					addImageLossy(req, FormatRunway, "image", fmt.Sprintf("runway text_to_image accepts at most %d reference images; dropped %d more", maxRefs, len(image.SourceImages)-maxRefs))
+					break
+				}
+				v, err := wireImageValue(ref)
+				if err != nil {
+					return nil, nil, err
+				}
+				item := map[string]any{"uri": v}
+				if i < len(savedTags) && savedTags[i] != "" {
+					item["tag"] = savedTags[i]
+				} else if !strictNonGen4 {
+					item["tag"] = fmt.Sprintf("ref%d", i+1)
+				}
+				refs = append(refs, item)
+			}
+			body["referenceImages"] = refs
 		}
-		refs := make([]map[string]any, 0, min(len(image.SourceImages), maxRefs))
-		for i, ref := range image.SourceImages {
-			if i == maxRefs {
-				addImageLossy(req, FormatRunway, "image", fmt.Sprintf("runway text_to_image accepts at most %d reference images; dropped %d more", maxRefs, len(image.SourceImages)-maxRefs))
-				break
-			}
-			v, err := wireImageValue(ref)
-			if err != nil {
-				return nil, nil, err
-			}
-			item := map[string]any{"uri": v}
-			if i < len(savedTags) && savedTags[i] != "" {
-				item["tag"] = savedTags[i]
-			} else if !strictNonGen4 {
-				item["tag"] = fmt.Sprintf("ref%d", i+1)
-			}
-			refs = append(refs, item)
-		}
-		body["referenceImages"] = refs
 	}
 	if req.ClientFormat == canonical.ClientFormat(FormatRunway) {
 		for k, v := range image.Extras {
 			if k == "_runwayRefTags" {
 				continue
 			}
+			if (isGIF || isSVG) && (k == "ratio" || k == "referenceImages") {
+				continue
+			}
 			body[k] = json.RawMessage(v)
 		}
 	}
-	recordLossy(req, FormatRunway, map[string]bool{"seed": seedSupported, "reference_images": true})
+	recordLossy(req, FormatRunway, map[string]bool{
+		"seed":              seedSupported,
+		"reference_images":  true,
+		"background":        bgSupported,
+		"output_format":     outputFmtSupported,
+		"frame_count":       isGIF,
+		"frame_duration_ms": isGIF,
+	})
 	data, err := requestJSON.Marshal(body)
 	return data, http.Header{"Content-Type": {"application/json"}, "X-Runway-Version": {"2024-11-06"}}, err
 }
@@ -204,7 +287,7 @@ func (runwayCodec) decodeResponse(ep *catgen.Endpoint, body []byte, _ http.Heade
 	}
 	var images []canonical.ImageContent
 	for _, url := range raw.Output {
-		images = append(images, urlImage(url, "png", created, runwayResultTTL))
+		images = append(images, urlImage(url, runwayURLFormat(url), created, runwayResultTTL))
 	}
 	resp := imageResponse(ep.Operation, "", created, images)
 	resp.ID = raw.ID
@@ -232,4 +315,32 @@ func (runwayCodec) encodeResponse(_ *catgen.Endpoint, resp *canonical.Response) 
 
 func (runwayCodec) encodeError(_ int, ce protocol.ClientError) ([]byte, error) {
 	return sonic.Marshal(map[string]string{"error": ce.Message})
+}
+
+func normalizeRunwayOutputFormat(format string) string {
+	f := strings.ToLower(strings.TrimSpace(format))
+	if f == "jpg" {
+		return "jpeg"
+	}
+	return f
+}
+
+func runwayURLFormat(rawURL string) string {
+	path := rawURL
+	if i := strings.IndexAny(path, "?#"); i >= 0 {
+		path = path[:i]
+	}
+	lower := strings.ToLower(path)
+	switch {
+	case strings.HasSuffix(lower, ".svg"):
+		return "svg"
+	case strings.HasSuffix(lower, ".gif"):
+		return "gif"
+	case strings.HasSuffix(lower, ".webp"):
+		return "webp"
+	case strings.HasSuffix(lower, ".jpg"), strings.HasSuffix(lower, ".jpeg"):
+		return "jpeg"
+	default:
+		return "png"
+	}
 }

@@ -318,6 +318,8 @@ func googleGenerateContentRules() []Rule {
 			[]string{
 				`{"contents":[{"role":"model","parts":[{"functionCall":{"id":"call_lamp_1","name":"lookup_weather","args":{}}}]},{"role":"user","parts":[{"functionResponse":{"name":"lookup_weather","response":{"sky":"clear"}}}]}]}`,
 				`{"contents":[{"role":"model","parts":[{"functionCall":{"id":"call_lamp_1","name":"lookup_weather","args":{}}}]},{"role":"user","parts":[{"functionResponse":{"id":"call_book_9","name":"lookup_weather","response":{"sky":"clear"}}}]}]}`,
+				`{"contents":[{"role":"model","parts":[{"functionCall":{"id":"call_lamp_1","name":"lookup_weather","args":{}}}]},{"role":"user","parts":[{"functionResponse":{"id":"call_lamp_1","name":"lookup_weather","response":{"sky":"clear"}}},{"functionResponse":{"id":"call_lamp_1","name":"lookup_weather","response":{"sky":"sunny"}}}]}]}`,
+				`{"contents":[{"role":"model","parts":[{"functionCall":{"id":"call_lamp_1","name":"lookup_weather","args":{}}}]},{"role":"user","parts":[{"functionResponse":{"id":"call_lamp_1","name":"lookup_weather","response":{"sky":"clear"}}}]},{"role":"model","parts":[{"functionCall":{"id":"call_lamp_1","name":"lookup_weather","args":{}}}]},{"role":"user","parts":[{"functionResponse":{"id":"call_lamp_1","name":"lookup_weather","response":{"sky":"cloudy"}}}]}]}`,
 			}),
 
 		googleGCRule("google.generate_content.function_parts_not_interleaved",
@@ -356,6 +358,8 @@ func googleGenerateContentRules() []Rule {
 			},
 			[]string{
 				`{"model":"models/gemini-3-flash-preview","contents":[{"role":"user","parts":[{"text":"weather for the meadow"}]},{"role":"model","parts":[{"functionCall":{"name":"lookup_weather","args":{}}}]},{"role":"user","parts":[{"functionResponse":{"name":"lookup_weather","response":{"sky":"clear"}}}]}]}`,
+				`{"model":"models/gemini-5-pro","contents":[{"role":"user","parts":[{"text":"weather for the meadow"}]},{"role":"model","parts":[{"functionCall":{"name":"lookup_weather","args":{}}}]},{"role":"user","parts":[{"functionResponse":{"name":"lookup_weather","response":{"sky":"clear"}}}]}]}`,
+				`{"model":"publishers/google/models/gemini-3.5-pro","contents":[{"role":"user","parts":[{"text":"weather for the meadow"}]},{"role":"model","parts":[{"functionCall":{"name":"lookup_weather","args":{}}}]},{"role":"user","parts":[{"functionResponse":{"name":"lookup_weather","response":{"sky":"clear"}}}]}]}`,
 			}),
 
 		googleGCRule("google.generate_content.function_declaration_name",
@@ -1192,16 +1196,26 @@ func googleGenerateContentRules() []Rule {
 func googleFunctionResponseIDs(root gjson.Result, _ Request) error {
 	contents := googleContents(root)
 	var seen []string
+	var answered []string
 	for i, c := range contents {
 		parts := googleArray(googleField(c, "parts"))
 		for j, p := range parts {
-			if id := googlePath(p, "functionResponse", "id"); id.Type == gjson.String && id.Str != "" && !slices.Contains(seen, id.Str) {
-				return fmt.Errorf("contents[%d].parts[%d].functionResponse.id = %q matches no earlier functionCall.id", i, j, id.Str)
+			if id := googlePath(p, "functionResponse", "id"); id.Type == gjson.String && id.Str != "" {
+				if !slices.Contains(seen, id.Str) {
+					return fmt.Errorf("contents[%d].parts[%d].functionResponse.id = %q matches no earlier functionCall.id", i, j, id.Str)
+				}
+				if slices.Contains(answered, id.Str) {
+					return fmt.Errorf("contents[%d].parts[%d].functionResponse.id = %q duplicates an earlier functionResponse.id", i, j, id.Str)
+				}
+				answered = append(answered, id.Str)
 			}
 		}
 		var want []string
-		for _, p := range parts {
+		for j, p := range parts {
 			if id := googlePath(p, "functionCall", "id").String(); id != "" {
+				if slices.Contains(seen, id) || slices.Contains(want, id) {
+					return fmt.Errorf("contents[%d].parts[%d].functionCall.id = %q duplicates an earlier functionCall.id", i, j, id)
+				}
 				want = append(want, id)
 			}
 		}
@@ -1229,9 +1243,30 @@ func googleFunctionResponseIDs(root gjson.Result, _ Request) error {
 	return nil
 }
 
+var (
+	googleDocGemini1Pattern  = regexp.MustCompile(`(?i)^gemini-1(?:[.-]|$)`)
+	googleDocGemini2Pattern  = regexp.MustCompile(`(?i)^gemini-2(?:[.-]|$)`)
+	googleDocGeminiProLegacy = regexp.MustCompile(`(?i)^gemini-pro(?:-vision)?$`)
+	googleDocRoboticsLegacy  = regexp.MustCompile(`(?i)^gemini-robotics-er-1\.5(?:[.-]|$)`)
+)
+
+func googleModelUsesGemini3Signatures(model string) bool {
+	lower := strings.ToLower(model)
+	if idx := strings.LastIndex(lower, "/"); idx >= 0 {
+		lower = lower[idx+1:]
+	}
+	if !strings.HasPrefix(lower, "gemini-") {
+		return false
+	}
+	return !googleDocGemini1Pattern.MatchString(lower) &&
+		!googleDocGemini2Pattern.MatchString(lower) &&
+		!googleDocGeminiProLegacy.MatchString(lower) &&
+		!googleDocRoboticsLegacy.MatchString(lower)
+}
+
 func googleCurrentTurnSignatures(root gjson.Result, req Request) error {
 	model := googleModel(req, root)
-	if !strings.HasPrefix(model, "gemini-3") && !strings.HasPrefix(model, "gemini-4") {
+	if !googleModelUsesGemini3Signatures(model) {
 		return nil
 	}
 	contents := googleContents(root)

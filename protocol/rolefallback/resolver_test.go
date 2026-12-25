@@ -170,6 +170,58 @@ func TestResolveRuntimeTargetRuntimeOperationIDsMapToCreateOperation(t *testing.
 	}
 }
 
+func TestResolverOpenAIResponsesNativeSystemAndDeveloperRoles(t *testing.T) {
+	resolver := mustTestResolver(t)
+
+	for _, tc := range []struct {
+		sourceRole   string
+		wantFallback string
+		wantAction   string
+		wantCarrier  string
+	}{
+		{
+			sourceRole:   RoleSystemInstruction,
+			wantFallback: "role_fallback.system_instruction.conversation.responses.create",
+			wantAction:   "native_instruction_carrier",
+			wantCarrier:  "instructions",
+		},
+		{
+			sourceRole:   "developer",
+			wantFallback: "role_fallback.developer.conversation.responses.create",
+			wantAction:   "developer_role",
+			wantCarrier:  "input[].role=developer",
+		},
+		{
+			sourceRole:   "system",
+			wantFallback: "role_fallback.system.conversation.responses.create",
+			wantAction:   "native_role",
+			wantCarrier:  "input[].role=system",
+		},
+	} {
+		t.Run(tc.sourceRole, func(t *testing.T) {
+			decision, ok := resolver.Resolve(Key{
+				TargetSDK:           "openai",
+				TargetRequestFormat: "OpenAI Responses",
+				TargetEndpointType:  "conversation",
+				TargetOperationID:   "conversation.responses.create",
+				SourceRole:          tc.sourceRole,
+			})
+			if !ok {
+				t.Fatalf("Resolve(%q) ok = false, want true", tc.sourceRole)
+			}
+			if decision.FallbackID != tc.wantFallback {
+				t.Fatalf("FallbackID = %q, want %q", decision.FallbackID, tc.wantFallback)
+			}
+			if decision.SelectedAction != tc.wantAction {
+				t.Fatalf("SelectedAction = %q, want %q", decision.SelectedAction, tc.wantAction)
+			}
+			if decision.SelectedCarrier != tc.wantCarrier {
+				t.Fatalf("SelectedCarrier = %q, want %q", decision.SelectedCarrier, tc.wantCarrier)
+			}
+		})
+	}
+}
+
 func mustTestResolver(t *testing.T) *Resolver {
 	t.Helper()
 	cat, err := fallbackcatalog.Roles()

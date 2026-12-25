@@ -100,8 +100,10 @@ type anthropicCacheControl struct {
 }
 
 type anthropicMessage struct {
-	Role    string          `json:"role"`
-	Content json.RawMessage `json:"content"`
+	Role         string                 `json:"role"`
+	Content      json.RawMessage        `json:"content"`
+	ClearAt      string                 `json:"clear_at,omitempty"`
+	OutputConfig *anthropicOutputConfig `json:"output_config,omitempty"`
 }
 
 type anthropicContentBlock struct {
@@ -118,6 +120,7 @@ type anthropicContentBlock struct {
 	ToolUseID string           `json:"tool_use_id,omitempty"`
 	Content   json.RawMessage  `json:"content,omitempty"`
 	IsError   bool             `json:"is_error,omitempty"`
+	Tool      json.RawMessage  `json:"tool,omitempty"`
 
 	Citations json.RawMessage `json:"citations,omitempty"`
 
@@ -144,6 +147,14 @@ func (c compactJSON) MarshalJSON() ([]byte, error) {
 const BlockCacheControlField = "provider.anthropic.block.cache_control"
 
 const BlockContainerUploadField = "provider.anthropic.block.container_upload"
+
+const BlockToolChangeField = "provider.anthropic.block.tool_change"
+
+const MessageClearAtField = "provider.anthropic.message.clear_at"
+
+const MessageOutputEffortField = "provider.anthropic.message.output_effort"
+
+const ContentTypeSystemOptions = canonical.ContentTypeAnthropicSystemOptions
 
 func withBlockCacheControl(cb canonical.ContentBlock, cacheControl compactJSON) canonical.ContentBlock {
 	if len(cacheControl) == 0 {
@@ -455,6 +466,25 @@ func (a *Adapter) DecodeRequest(body []byte, headers http.Header) (*canonical.Re
 				cm.Content = append(cm.Content, cb)
 			}
 		}
+		if msg.Role == "system" {
+			clearAt := strings.TrimSpace(msg.ClearAt)
+			effort := ""
+			if msg.OutputConfig != nil {
+				effort = strings.TrimSpace(msg.OutputConfig.Effort)
+			}
+			if (clearAt != "" || effort != "") && len(cm.Content) == 0 {
+				cm.Content = []canonical.ContentBlock{{Type: ContentTypeSystemOptions}}
+			}
+			if clearAt != "" {
+				for i := range cm.Content {
+					cm.Content[i] = withBlockScopedField(cm.Content[i], MessageClearAtField, clearAt)
+				}
+			}
+			if effort != "" {
+				last := len(cm.Content) - 1
+				cm.Content[last] = withBlockScopedField(cm.Content[last], MessageOutputEffortField, effort)
+			}
+		}
 
 		req.Messages = append(req.Messages, cm)
 	}
@@ -665,16 +695,27 @@ func buildAnthropicSystemAndMessages(req *canonical.Request) (json.RawMessage, [
 	}
 
 	var messages []anthropicMessage
+	sawTurn := false
 	for _, msg := range req.Messages {
 		if msg.Role == canonical.RoleSystemInstruction && msg.Synthetic {
 			continue
 		}
 		if isAnthropicInstructionRole(msg.Role) {
+			effortOnly := isAnthropicEffortOnlySystem(msg)
+			if msg.Role == canonical.RoleSystem && (sawTurn || effortOnly) {
+				am, err := encodeAnthropicSystemMessage(msg)
+				if err != nil {
+					return nil, nil, err
+				}
+				messages = append(messages, am)
+				continue
+			}
 			if text := strings.TrimSpace(collectContentText(msg.Content)); text != "" {
 				systemTextParts = append(systemTextParts, text)
 			}
 			continue
 		}
+		sawTurn = true
 		am := anthropicMessage{Role: anthropicWireMessageRole(msg.Role)}
 		var blocks []anthropicContentBlock
 		for _, cb := range msg.Content {
@@ -1676,9 +1717,78 @@ func (a *Adapter) decodeContentBlockBody(b anthropicContentBlock) canonical.Cont
 			Type:       canonical.ContentTypeToolResult,
 			ToolResult: canonical.NewToolResult(b.ToolUseID, parts, "\n", b.IsError),
 		}
+	case "tool_addition", "tool_removal":
+		cb := canonical.ContentBlock{Type: canonical.ContentType(b.Type)}
+		if len(b.Tool) > 0 {
+			var compact bytes.Buffer
+			if json.Compact(&compact, b.Tool) == nil {
+				cb = withBlockScopedField(cb, BlockToolChangeField, compact.String())
+			} else {
+				cb = withBlockScopedField(cb, BlockToolChangeField, string(b.Tool))
+			}
+		}
+		return cb
 	default:
 		return canonical.ContentBlock{Type: canonical.ContentType(b.Type), Text: b.Text}
 	}
+}
+
+func withBlockScopedField(cb canonical.ContentBlock, key string, value any) canonical.ContentBlock {
+	fields := make(map[string]any, len(cb.ProviderScopedFields)+1)
+	maps.Copy(fields, cb.ProviderScopedFields)
+	fields[key] = value
+	cb.ProviderScopedFields = fields
+	return cb
+}
+
+func isAnthropicEffortOnlySystem(msg canonical.Message) bool {
+	if msg.Role != canonical.RoleSystem {
+		return false
+	}
+	hasEffort := false
+	for _, cb := range msg.Content {
+		switch cb.Type {
+		case canonical.ContentTypeText, canonical.ContentTypeToolAddition, canonical.ContentTypeToolRemoval:
+			return false
+		case ContentTypeSystemOptions:
+			if clearAt, _ := cb.ProviderScopedFields[MessageClearAtField].(string); clearAt != "" {
+				return false
+			}
+			if effort, _ := cb.ProviderScopedFields[MessageOutputEffortField].(string); effort != "" {
+				hasEffort = true
+			}
+		default:
+			return false
+		}
+	}
+	return hasEffort
+}
+
+func encodeAnthropicSystemMessage(msg canonical.Message) (anthropicMessage, error) {
+	am := anthropicMessage{Role: "system"}
+	blocks := make([]anthropicContentBlock, 0, len(msg.Content))
+	for _, cb := range msg.Content {
+		if clearAt, _ := cb.ProviderScopedFields[MessageClearAtField].(string); clearAt != "" && am.ClearAt == "" {
+			am.ClearAt = clearAt
+		}
+		if effort, _ := cb.ProviderScopedFields[MessageOutputEffortField].(string); effort != "" {
+			am.OutputConfig = &anthropicOutputConfig{Effort: effort}
+		}
+		if cb.Type == ContentTypeSystemOptions {
+			continue
+		}
+		encoded, err := encodeContentBlock(cb)
+		if err != nil {
+			return anthropicMessage{}, err
+		}
+		blocks = append(blocks, encoded)
+	}
+	content, err := jsonfacts.Encode.Marshal(blocks)
+	if err != nil {
+		return anthropicMessage{}, fmt.Errorf("encode anthropic system message content: %w", err)
+	}
+	am.Content = content
+	return am, nil
 }
 
 func blockThinking(b anthropicContentBlock) string {
@@ -1743,6 +1853,12 @@ func encodeContentBlockBody(cb canonical.ContentBlock) (anthropicContentBlock, e
 			return anthropicContentBlock{Type: "text"}, nil
 		}
 		return anthropicContentBlock{Type: "document", Source: anthropicSourceFromMedia(cb.Document.URL, cb.Document.Data, defaultString(cb.Document.MediaType, "application/pdf"), cb.Document.FileID)}, nil
+	case canonical.ContentTypeToolAddition, canonical.ContentTypeToolRemoval:
+		ab := anthropicContentBlock{Type: string(cb.Type)}
+		if raw, _ := cb.ProviderScopedFields[BlockToolChangeField].(string); raw != "" {
+			ab.Tool = json.RawMessage(raw)
+		}
+		return ab, nil
 	case canonical.ContentTypeToolCall:
 		if cb.ToolCall == nil {
 			return anthropicContentBlock{Type: "text"}, nil
@@ -2031,6 +2147,9 @@ func isAnthropicAdaptiveModel(model string) bool {
 	if idx := strings.LastIndex(normalized, "anthropic."); idx >= 0 {
 		normalized = normalized[idx+len("anthropic."):]
 	}
+	if idx := strings.LastIndexByte(normalized, '/'); idx >= 0 {
+		normalized = normalized[idx+1:]
+	}
 	if !strings.HasPrefix(normalized, "claude-") {
 		return false
 	}
@@ -2038,27 +2157,20 @@ func isAnthropicAdaptiveModel(model string) bool {
 	if strings.HasPrefix(normalized, "claude-fable-") || strings.HasPrefix(normalized, "claude-mythos-") {
 		return true
 	}
-	const adaptiveMinorFloor = 6
-	for _, prefix := range []string{
-		"claude-opus-",
-		"claude-sonnet-",
-		"claude-haiku-",
-	} {
-		if !strings.HasPrefix(normalized, prefix) {
-			continue
-		}
-		rest := normalized[len(prefix):]
-		major, minor, ok := parseClaudeMajorMinor(rest)
-		if !ok {
-			return false
-		}
-		if major >= 5 {
-			return true
-		}
-		if major == 4 && minor >= adaptiveMinorFloor {
-			return true
-		}
+	if strings.HasPrefix(normalized, "claude-instant") {
 		return false
+	}
+	const adaptiveMinorFloor = 6
+	rest := normalized[len("claude-"):]
+	// Support both standard claude-<family>-<major>[-.<minor>] (including future family names)
+	// and legacy claude-<major>[-.<minor>]-<family>.
+	if major, minor, ok := parseClaudeMajorMinor(rest); ok {
+		return major >= 5 || (major == 4 && minor >= adaptiveMinorFloor)
+	}
+	if dash := strings.IndexByte(rest, '-'); dash >= 0 && dash+1 < len(rest) {
+		if major, minor, ok := parseClaudeMajorMinor(rest[dash+1:]); ok {
+			return major >= 5 || (major == 4 && minor >= adaptiveMinorFloor)
+		}
 	}
 	return false
 }

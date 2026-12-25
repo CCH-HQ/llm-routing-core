@@ -101,9 +101,93 @@ func TestInteractionsProjectedImageSupports8KBackgroundAndTask(t *testing.T) {
 	}
 	body, err := bridge.EncodeRequest(req)
 	require.NoError(t, err)
-	require.JSONEq(t, `[{"type":"text"},{"type":"image","aspect_ratio":"3:4","image_size":"8K","background":"transparent"}]`, gjson.GetBytes(body, "response_format").Raw)
+	require.JSONEq(t, `[{"type":"text"},{"type":"image","aspect_ratio":"3:4","image_size":"8K","background":"transparent","mime_type":"image/png"}]`, gjson.GetBytes(body, "response_format").Raw)
 	require.Equal(t, "svg_layering", gjson.GetBytes(body, "generation_config.image_config.task").String())
 	require.Empty(t, req.FieldAudit)
+}
+
+func TestInteractionsProjectedImageOfficialTransparentTaskAndUnsupportedFormats(t *testing.T) {
+	t.Run("typed Task encodes svg_layering and upscale", func(t *testing.T) {
+		bridge := interactionsBridge(t)
+		for _, tc := range []struct {
+			in   string
+			want string
+		}{
+			{"SVG_LAYERING", "svg_layering"},
+			{"upscale", "upscale"},
+		} {
+			req := &canonical.Request{
+				Model:               "gemini-nano-banana-3",
+				Operation:           canonical.OperationGenerate,
+				InboundEndpointType: "conversation",
+				ClientFormat:        canonical.FormatGemini,
+				Messages:            projectedMessages("upscale poster"),
+				Image: &canonical.ImageRequest{
+					Verb:   canonical.ImageVerbGenerate,
+					Prompt: "upscale poster",
+					Task:   tc.in,
+				},
+			}
+			body, err := bridge.EncodeRequest(req)
+			require.NoError(t, err)
+			require.Equal(t, tc.want, gjson.GetBytes(body, "generation_config.image_config.task").String())
+		}
+	})
+
+	t.Run("transparent with jpeg coerces to image/png with lossy audit", func(t *testing.T) {
+		bridge := interactionsBridge(t)
+		req := &canonical.Request{
+			Model:               "gemini-nano-banana-3",
+			Operation:           canonical.OperationGenerate,
+			InboundEndpointType: "conversation",
+			ClientFormat:        canonical.FormatGemini,
+			Messages:            projectedMessages("icon"),
+			Image: &canonical.ImageRequest{
+				Verb:         canonical.ImageVerbGenerate,
+				Prompt:       "icon",
+				Background:   "transparent",
+				OutputFormat: "jpeg",
+			},
+		}
+		body, err := bridge.EncodeRequest(req)
+		require.NoError(t, err)
+		require.JSONEq(t, `[{"type":"text"},{"type":"image","background":"transparent","mime_type":"image/png"}]`, gjson.GetBytes(body, "response_format").Raw)
+		var lossy []string
+		for _, a := range req.FieldAudit {
+			if a.Kind == canonical.FieldAuditKindLossy {
+				lossy = append(lossy, a.WirePath)
+			}
+		}
+		require.Contains(t, lossy, "$.image.output_format")
+	})
+
+	t.Run("gif and webp record clear lossy handling", func(t *testing.T) {
+		bridge := interactionsBridge(t)
+		for _, fmtName := range []string{"gif", "webp"} {
+			req := &canonical.Request{
+				Model:               "gemini-nano-banana-3",
+				Operation:           canonical.OperationGenerate,
+				InboundEndpointType: "conversation",
+				ClientFormat:        canonical.FormatGemini,
+				Messages:            projectedMessages("sticker"),
+				Image: &canonical.ImageRequest{
+					Verb:         canonical.ImageVerbGenerate,
+					Prompt:       "sticker",
+					OutputFormat: fmtName,
+				},
+			}
+			body, err := bridge.EncodeRequest(req)
+			require.NoError(t, err)
+			require.False(t, gjson.GetBytes(body, "response_format.1.mime_type").Exists())
+			var found bool
+			for _, a := range req.FieldAudit {
+				if a.Kind == canonical.FieldAuditKindLossy && a.WirePath == "$.image.output_format" {
+					found = true
+				}
+			}
+			require.True(t, found, "expected lossy audit for output_format=%s", fmtName)
+		}
+	})
 }
 
 func TestInteractionsProjectedImageSupportsTransparentPNGSeedAndMaskAnnotations(t *testing.T) {

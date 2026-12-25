@@ -14,6 +14,8 @@ import (
 	"github.com/CCH-HQ/llm-routing-core/protocol"
 	"github.com/CCH-HQ/llm-routing-core/protocol/anthropic"
 	"github.com/CCH-HQ/llm-routing-core/protocol/bedrockconverse"
+	"github.com/CCH-HQ/llm-routing-core/protocol/gemini"
+	"github.com/CCH-HQ/llm-routing-core/protocol/geminiinteractions"
 	"github.com/CCH-HQ/llm-routing-core/protocol/openaicompat"
 	"github.com/CCH-HQ/llm-routing-core/protocol/openairesponses"
 )
@@ -194,5 +196,179 @@ func TestLegacyCanonicalAnthropicThinkingCanReplayToConverseClaude(t *testing.T)
 				t.Fatalf("tool history lost: %s", wire)
 			}
 		})
+	}
+}
+
+func TestStrippedPlaintextReasoningEncodesSafelyAcrossAllOutboundProtocols(t *testing.T) {
+	// Case 1: assistant turn with ONLY stripped unsigned reasoning (no text, no tool call),
+	// followed by a normal user/assistant turn. Ensures Anthropic & Bedrock Claude do NOT emit
+	// empty assistant messages or unsigned thinking blocks, while other codecs preserve plaintext.
+	strippedReq := func(model string) *canonical.Request {
+		store := false
+		return &canonical.Request{
+			Model:                  model,
+			ClientFormat:           canonical.FormatOpenAIResponses,
+			MaxTokens:              1024,
+			InlineResponsesHistory: true,
+			Session:                canonical.CanonicalSession{Store: &store},
+			Messages: []canonical.Message{
+				{Role: canonical.RoleUser, Content: []canonical.ContentBlock{{Type: canonical.ContentTypeText, Text: "turn1"}}},
+				{Role: canonical.RoleAssistant, Content: []canonical.ContentBlock{{
+					Type:      canonical.ContentTypeReasoning,
+					ItemID:    "rs_stripped_only",
+					Text:      "reasoning only step",
+					Reasoning: &canonical.ReasoningContent{Summary: []string{"reasoning only step"}},
+				}}},
+				{Role: canonical.RoleUser, Content: []canonical.ContentBlock{{Type: canonical.ContentTypeText, Text: "turn2"}}},
+				{Role: canonical.RoleAssistant, Content: []canonical.ContentBlock{
+					{
+						Type:      canonical.ContentTypeReasoning,
+						ItemID:    "rs_stripped_2",
+						Text:      "check auth.go",
+						Reasoning: &canonical.ReasoningContent{Summary: []string{"check auth.go"}},
+					},
+					{Type: canonical.ContentTypeText, Text: "checked auth.go"},
+				}},
+				{Role: canonical.RoleUser, Content: []canonical.ContentBlock{{Type: canonical.ContentTypeText, Text: "turn3"}}},
+			},
+		}
+	}
+
+	t.Run("anthropic_messages omits unsigned thinking and empty reasoning-only assistant turn", func(t *testing.T) {
+		wire := encodeAt(t, anthropic.NewAdapter(), "anthropic.conversation.anthropic_messages.create", strippedReq("claude-sonnet-4-5"))
+		if strings.Contains(string(wire), `"thinking"`) {
+			t.Fatalf("anthropic must not emit unsigned thinking block: %s", wire)
+		}
+		msgs := gjson.GetBytes(wire, "messages").Array()
+		for i, m := range msgs {
+			if m.Get("content").IsArray() && len(m.Get("content").Array()) == 0 {
+				t.Fatalf("anthropic message[%d] has empty content array: %s", i, wire)
+			}
+		}
+		if !strings.Contains(string(wire), "checked auth.go") {
+			t.Fatalf("anthropic dropped assistant text: %s", wire)
+		}
+	})
+
+	t.Run("bedrock_converse Claude variants and inference profiles omit unsigned reasoning while Nova preserves same-codec plaintext", func(t *testing.T) {
+		rejectModels := []string{
+			"us.anthropic.claude-sonnet-4-5-20250929-v1:0",
+			"us-gov.anthropic.claude-sonnet-4-5-20250929-v1:0",
+			"arn:aws-us-gov:bedrock:us-gov-west-1:123456789012:inference-profile/us-gov.anthropic.claude-sonnet-4-5-v1:0",
+			"arn:aws:bedrock:us-east-1:123456789012:application-inference-profile/abc123opaque",
+			"claude-sonnet-4-5",
+		}
+		for _, model := range rejectModels {
+			claudeReq := strippedReq(model)
+			claudeReq.ClientFormat = canonical.FormatBedrockConverse
+			claudeWire := encodeAt(t, bedrockconverse.NewAdapter(), "amazon_bedrock.conversation.converse.create", claudeReq)
+			if strings.Contains(string(claudeWire), `"reasoningContent"`) {
+				t.Fatalf("bedrock model %q must not emit unsigned reasoningContent: %s", model, claudeWire)
+			}
+			for i, m := range gjson.GetBytes(claudeWire, "messages").Array() {
+				if len(m.Get("content").Array()) == 0 {
+					t.Fatalf("bedrock model %q message[%d] has empty content: %s", model, i, claudeWire)
+				}
+			}
+		}
+		novaReq := strippedReq("amazon.nova-pro-v1:0")
+		novaReq.ClientFormat = canonical.FormatBedrockConverse
+		novaWire := encodeAt(t, bedrockconverse.NewAdapter(), "amazon_bedrock.conversation.converse.create", novaReq)
+		if !strings.Contains(string(novaWire), "check auth.go") {
+			t.Fatalf("bedrock Nova should preserve same-codec plaintext reasoning: %s", novaWire)
+		}
+	})
+
+	t.Run("openai_responses emits inline plaintext reasoning without encrypted_content", func(t *testing.T) {
+		wire := encodeAt(t, openairesponses.NewAdapter(), "openai.conversation.responses.create", strippedReq("gpt-5.4"))
+		inputRaw := gjson.GetBytes(wire, "input").Raw
+		if strings.Contains(inputRaw, "encrypted_content") || strings.Contains(inputRaw, "item_reference") {
+			t.Fatalf("openai responses input must not emit encrypted_content or item_reference: %s", inputRaw)
+		}
+		input := gjson.GetBytes(wire, "input").Array()
+		found := 0
+		for _, item := range input {
+			if item.Get("type").String() == "reasoning" {
+				found++
+				if item.Get("id").String() == "" || !item.Get("summary").IsArray() || len(item.Get("summary").Array()) == 0 {
+					t.Fatalf("invalid stripped reasoning item: %s", item.Raw)
+				}
+			}
+		}
+		if found != 2 {
+			t.Fatalf("found %d reasoning items, want 2 in %s", found, wire)
+		}
+	})
+
+	t.Run("openai_chat preserves plaintext reasoning", func(t *testing.T) {
+		wire := encodeAt(t, openaicompat.NewAdapter(), "openai.conversation.chat_completions.create", strippedReq("gpt-4o"))
+		if !strings.Contains(string(wire), "check auth.go") || !strings.Contains(string(wire), "checked auth.go") {
+			t.Fatalf("openai chat lost reasoning or text: %s", wire)
+		}
+		// DeepSeek reasoner omits pre-last-user reasoning per DeepSeek spec without failing.
+		dsWire := encodeAt(t, openaicompat.NewAdapter(), "openai.conversation.chat_completions.create", strippedReq("deepseek-reasoner"))
+		if !strings.Contains(string(dsWire), "checked auth.go") {
+			t.Fatalf("deepseek chat lost assistant text: %s", dsWire)
+		}
+	})
+
+	t.Run("google_generate_content preserves plaintext thought without thoughtSignature", func(t *testing.T) {
+		wire := encodeAt(t, gemini.NewAdapter(), "google.conversation.gemini_generate_content.create", strippedReq("gemini-2.5-pro"))
+		if strings.Contains(string(wire), "thoughtSignature") {
+			t.Fatalf("gemini must not emit thoughtSignature: %s", wire)
+		}
+		if !strings.Contains(string(wire), "check auth.go") || !strings.Contains(string(wire), `"thought":true`) {
+			t.Fatalf("gemini lost plaintext thought: %s", wire)
+		}
+	})
+
+	t.Run("google_interactions preserves plaintext thought without signature", func(t *testing.T) {
+		wire := encodeAt(t, geminiinteractions.NewAdapter(), "google.conversation.interactions.create", strippedReq("gemini-2.5-pro"))
+		if !strings.Contains(string(wire), "check auth.go") || !strings.Contains(string(wire), "checked auth.go") {
+			t.Fatalf("google interactions lost plaintext thought or text: %s", wire)
+		}
+	})
+}
+
+func TestCompactionPlaintextSummaryExtractedOnDecode(t *testing.T) {
+	// Verify request decoding (oldProviderItem) populates CompactionContent.Summary.
+	bridgeAdapter, err := NewAdapter(openairesponses.NewAdapter()).(*Adapter).ForEndpoint("openai.conversation.responses.create")
+	if err != nil {
+		t.Fatalf("ForEndpoint: %v", err)
+	}
+	reqBody := []byte(`{"model":"gpt-5.4","input":[{"type":"compaction_summary","id":"cmp_1","encrypted_content":"enc-1","summary":[{"type":"summary_text","text":"summary from request"},{"type":"summary_text","text":"summary from request"}],"content":[{"type":"encrypted_content","text":"should skip"},{"type":"output_text","text":"second paragraph"}]}]}`)
+	decoded, err := bridgeAdapter.DecodeRequest(reqBody, nil)
+	if err != nil {
+		t.Fatalf("DecodeRequest: %v", err)
+	}
+	if len(decoded.Messages) == 0 || len(decoded.Messages[0].Content) == 0 {
+		t.Fatalf("decoded messages = %+v", decoded.Messages)
+	}
+	blk := decoded.Messages[0].Content[0]
+	wantSummary := "summary from request\n\nsecond paragraph"
+	if blk.Type != canonical.ContentTypeCompaction || blk.Compaction == nil || blk.Compaction.Summary != wantSummary {
+		t.Fatalf("decoded compaction block = %+v, want Summary %q", blk, wantSummary)
+	}
+
+	// Verify stateful stream decoding (oldCompactionBlock) also populates CompactionContent.Summary.
+	dec := bridgeAdapter.(protocol.StreamDecoderFactory).NewStreamDecoder()
+	if _, err := dec.DecodeStreamEvent("response.created", []byte(`{"type":"response.created","response":{"id":"resp_cmp","object":"response","status":"in_progress","model":"gpt-5.4","output":[]}}`)); err != nil {
+		t.Fatalf("DecodeStreamEvent(created): %v", err)
+	}
+	streamEvt := []byte(`{"type":"response.output_item.done","output_index":0,"item":{"id":"cmp_2","type":"compaction","encrypted_content":"enc-2","summary":[{"type":"summary_text","text":"summary from stream"}]}}`)
+	events, err := dec.DecodeStreamEvent("response.output_item.done", streamEvt)
+	if err != nil {
+		t.Fatalf("DecodeStreamEvent: %v", err)
+	}
+	foundSummary := ""
+	for _, ev := range events {
+		for _, item := range ev.ProviderItems {
+			if item.Compaction != nil && item.Compaction.Summary != "" {
+				foundSummary = item.Compaction.Summary
+			}
+		}
+	}
+	if foundSummary != "summary from stream" {
+		t.Fatalf("stream compaction Summary = %q, want %q (events=%+v)", foundSummary, "summary from stream", events)
 	}
 }

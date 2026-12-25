@@ -9,6 +9,8 @@ import (
 	"encoding/json"
 	"fmt"
 	"regexp"
+	"slices"
+	"sort"
 	"strconv"
 	"strings"
 
@@ -283,6 +285,8 @@ func ConvertContents(x *structure.Exchange) error {
 	}
 	if contents == nil {
 		contents = []content{}
+	} else {
+		contents = reconcileFunctionCallResponseIDs(contents, foreign, x.Call.ClientCodec)
 	}
 
 	raw, err := structure.MarshalPrompt(contents, x.Canonical.PromptBytes())
@@ -506,8 +510,8 @@ func encodeAssistantParts(x *structure.Exchange, parts []composite.AssistantPart
 				x.Warn(structure.Warning{Type: "compatibility", Feature: structure.FeatureToolArgumentsWrapped, Details: structure.Deref(p.ToolCallID)})
 			}
 			fc := map[string]any{"name": toolName, "args": args}
-			if p.ToolCallID != nil {
-				fc["id"] = *p.ToolCallID
+			if id := structure.Deref(p.ToolCallID); id != "" {
+				fc["id"] = id
 			}
 			out = append(out, part{FunctionCall: fc, ThoughtSignature: effective})
 		case v4.LanguageModelMessageAssistantContentTypeToolResult:
@@ -623,16 +627,16 @@ func encodeToolParts(x *structure.Exchange, parts []composite.ToolPart, contents
 		}
 		name := structure.Deref(p.ToolName)
 		fr := map[string]any{"name": name}
-		if p.ToolCallID != nil {
-			fr["id"] = *p.ToolCallID
+		if id := structure.Deref(p.ToolCallID); id != "" {
+			fr["id"] = id
 		}
+		var extraParts []part
 		switch p.Output.Type {
 		case v4.LanguageModelToolResultOutputTypeContent:
-			if err := appendContentResult(fr, p.Output, name, gemini3, x.Call.Endpoint, &out); err != nil {
+			var err error
+			extraParts, err = populateContentResult(fr, p.Output, name, gemini3, x.Call.Endpoint)
+			if err != nil {
 				return nil, err
-			}
-			if !gemini3 {
-				continue
 			}
 		case v4.LanguageModelToolResultOutputTypeExecutionDenied:
 
@@ -654,35 +658,30 @@ func encodeToolParts(x *structure.Exchange, parts []composite.ToolPart, contents
 			fr["response"] = map[string]any{"name": name, key: c}
 		}
 		out = append(out, part{FunctionResponse: fr})
+		if len(extraParts) > 0 {
+			out = append(out, extraParts...)
+		}
 	}
 	return out, nil
 }
 
-func appendContentResult(fr map[string]any, o *v4.LanguageModelToolResultOutput, name string, gemini3 bool, endpoint string, out *[]part) error {
+func populateContentResult(fr map[string]any, o *v4.LanguageModelToolResultOutput, name string, gemini3 bool, endpoint string) ([]part, error) {
 	items, err := composite.ToolResultContent(o)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	var texts []string
 	var responseObject json.RawMessage
 	var fileParts []part
+	var extraParts []part
 	for _, it := range items {
-
 		raw, err := structure.MarshalRaw(it)
 		if err != nil {
-			return err
+			return nil, err
 		}
 		isFile := it.Type == v4.LanguageModelToolResultOutputContentValueTypeFile
 		switch {
 		case it.Type == v4.LanguageModelToolResultOutputContentValueTypeText:
-			if !gemini3 {
-				resp := map[string]any{"name": name, "response": map[string]any{"name": name, "content": structure.Deref(it.Text)}}
-				if id, ok := fr["id"]; ok {
-					resp["id"] = id
-				}
-				*out = append(*out, part{FunctionResponse: resp})
-				continue
-			}
 			text := structure.Deref(it.Text)
 			texts = append(texts, text)
 			if partOption(it.ProviderOptions, "functionResponseObject").Bool() && gjson.Valid(text) && gjson.Parse(text).IsObject() {
@@ -691,7 +690,7 @@ func appendContentResult(fr map[string]any, o *v4.LanguageModelToolResultOutput,
 		case isFile && it.Data != nil && gemini3 && (it.Data.Type == v4.SharedFileDataTypeData || it.Data.Type == v4.SharedFileDataTypeURL):
 			fp, err := encodeFile(it.Data, structure.Deref(it.MediaType), IsVertexEndpoint(endpoint))
 			if err != nil {
-				return err
+				return nil, err
 			}
 			if fp.FileData != nil {
 				if mime, data, ok := structure.ParseDataURL(fp.FileData.FileURI); ok {
@@ -700,21 +699,27 @@ func appendContentResult(fr map[string]any, o *v4.LanguageModelToolResultOutput,
 			}
 			fp.setMediaOptions(it.ProviderOptions, it.Filename, endpoint, true)
 			fileParts = append(fileParts, fp)
-		case isFile && it.Data != nil && it.Data.Type == v4.SharedFileDataTypeData:
+		case isFile && it.Data != nil && !gemini3 && it.Data.Type == v4.SharedFileDataTypeData:
 			mt := fullMediaType(structure.Deref(it.MediaType))
 			kind := "file"
 			if structure.TopLevelMediaType(structure.Deref(it.MediaType)) == "image" {
 				kind = "image"
 			}
-			*out = append(*out, part{InlineData: &blob{MimeType: mt, Data: it.Data.Data}}, textPart("Tool executed successfully and returned this "+kind+" as a response"))
-		case !gemini3:
-			*out = append(*out, textPart(string(raw)))
+			extraParts = append(extraParts, part{InlineData: &blob{MimeType: mt, Data: it.Data.Data}}, textPart("Tool executed successfully and returned this "+kind+" as a response"))
+		case isFile && it.Data != nil && !gemini3 && it.Data.Type == v4.SharedFileDataTypeURL:
+			if mime, data, ok := structure.ParseDataURL(structure.Deref(it.Data.URL)); ok {
+				mt := fullMediaType(mime)
+				kind := "file"
+				if structure.TopLevelMediaType(mt) == "image" {
+					kind = "image"
+				}
+				extraParts = append(extraParts, part{InlineData: &blob{MimeType: mt, Data: data}}, textPart("Tool executed successfully and returned this "+kind+" as a response"))
+			} else {
+				texts = append(texts, string(raw))
+			}
 		default:
 			texts = append(texts, string(raw))
 		}
-	}
-	if !gemini3 {
-		return nil
 	}
 	c := "Tool executed successfully."
 	if len(texts) > 0 {
@@ -727,7 +732,312 @@ func appendContentResult(fr map[string]any, o *v4.LanguageModelToolResultOutput,
 	if len(fileParts) > 0 {
 		fr["parts"] = fileParts
 	}
+	return extraParts, nil
+}
+
+type pendingFunctionCall struct {
+	id     string
+	origID string
+	name   string
+}
+
+func reconcileFunctionCallResponseIDs(contents []content, foreign bool, clientCodec string) []content {
+	allIDs := map[string]bool{}
+	hasFunc := false
+	hasCall := false
+	for _, c := range contents {
+		for _, p := range c.Parts {
+			if fc, ok := p.FunctionCall.(map[string]any); ok {
+				hasFunc = true
+				hasCall = true
+				if id, _ := fc["id"].(string); id != "" {
+					allIDs[id] = true
+				}
+			} else if _, ok := p.FunctionResponse.(map[string]any); ok {
+				hasFunc = true
+			}
+		}
+	}
+	if !hasFunc {
+		return contents
+	}
+	convertOrphanToText := foreign && (hasCall || clientCodec != "google_interactions")
+
+	usedCallIDs := map[string]bool{}
+	var pending []pendingFunctionCall
+
+	for i := range contents {
+		if contents[i].Role == "model" {
+			for j := range contents[i].Parts {
+				fc, ok := contents[i].Parts[j].FunctionCall.(map[string]any)
+				if !ok {
+					continue
+				}
+				origID, _ := fc["id"].(string)
+				name, _ := fc["name"].(string)
+				if origID == "" {
+					delete(fc, "id")
+					pending = append(pending, pendingFunctionCall{name: name})
+					continue
+				}
+				assigned := origID
+				if usedCallIDs[assigned] {
+					assigned = nextUniqueCallID(origID, allIDs, usedCallIDs)
+					fc["id"] = assigned
+				}
+				usedCallIDs[assigned] = true
+				allIDs[assigned] = true
+				pending = append(pending, pendingFunctionCall{id: assigned, origID: origID, name: name})
+			}
+			continue
+		}
+
+		turnFRByOrigID := map[string]int{}
+		newParts := make([]part, 0, len(contents[i].Parts))
+		for _, p := range contents[i].Parts {
+			fr, ok := p.FunctionResponse.(map[string]any)
+			if !ok {
+				newParts = append(newParts, p)
+				continue
+			}
+			origID, _ := fr["id"].(string)
+			name, _ := fr["name"].(string)
+
+			if origID != "" {
+				if idx := findPendingByOrigID(pending, origID, name); idx >= 0 {
+					pc := pending[idx]
+					pending = slices.Delete(pending, idx, idx+1)
+					fr["id"] = pc.id
+					turnFRByOrigID[origID] = len(newParts)
+					newParts = append(newParts, p)
+					continue
+				}
+				if existingIdx, dup := turnFRByOrigID[origID]; dup {
+					if dst, ok := newParts[existingIdx].FunctionResponse.(map[string]any); ok {
+						mergeFunctionResponse(dst, fr)
+						continue
+					}
+				}
+				if idx := findPendingWithoutID(pending, name); idx >= 0 {
+					pending = slices.Delete(pending, idx, idx+1)
+					delete(fr, "id")
+					newParts = append(newParts, p)
+					continue
+				}
+				if convertOrphanToText {
+					newParts = append(newParts, orphanFunctionResponseParts(fr)...)
+					continue
+				}
+				delete(fr, "id")
+				newParts = append(newParts, p)
+				continue
+			}
+
+			delete(fr, "id")
+			if idx := findPendingByName(pending, name); idx >= 0 {
+				pc := pending[idx]
+				pending = slices.Delete(pending, idx, idx+1)
+				if pc.id != "" {
+					fr["id"] = pc.id
+					turnFRByOrigID[pc.origID] = len(newParts)
+				}
+			}
+			newParts = append(newParts, p)
+		}
+		contents[i].Parts = newParts
+	}
+	return contents
+}
+
+func nextUniqueCallID(base string, allIDs, used map[string]bool) string {
+	for n := 2; ; n++ {
+		candidate := base + "__" + strconv.Itoa(n)
+		if !allIDs[candidate] && !used[candidate] {
+			return candidate
+		}
+	}
+}
+
+func findPendingByOrigID(pending []pendingFunctionCall, origID, name string) int {
+	fallback := -1
+	for i, pc := range pending {
+		if pc.origID != origID {
+			continue
+		}
+		if name == "" || pc.name == name {
+			return i
+		}
+		if fallback < 0 {
+			fallback = i
+		}
+	}
+	return fallback
+}
+
+func findPendingWithoutID(pending []pendingFunctionCall, name string) int {
+	for i, pc := range pending {
+		if pc.id == "" && (name == "" || pc.name == name) {
+			return i
+		}
+	}
+	return -1
+}
+
+func findPendingByName(pending []pendingFunctionCall, name string) int {
+	for i, pc := range pending {
+		if name == "" || pc.name == name {
+			return i
+		}
+	}
+	return -1
+}
+
+func responseFieldText(v any) (string, bool) {
+	switch tv := v.(type) {
+	case string:
+		return tv, true
+	case json.RawMessage:
+		parsed := gjson.ParseBytes(tv)
+		if parsed.Type == gjson.String {
+			return parsed.Str, true
+		}
+		return string(tv), false
+	default:
+		b, err := structure.MarshalRaw(v)
+		if err != nil {
+			return "", false
+		}
+		parsed := gjson.ParseBytes(b)
+		if parsed.Type == gjson.String {
+			return parsed.Str, true
+		}
+		return string(b), false
+	}
+}
+
+func responseObjectMap(v any) map[string]any {
+	if m, ok := v.(map[string]any); ok {
+		return m
+	}
+	if raw, ok := v.(json.RawMessage); ok {
+		var m map[string]any
+		if json.Unmarshal(raw, &m) == nil && m != nil {
+			return m
+		}
+	}
 	return nil
+}
+
+func mergeFunctionResponse(dst, src map[string]any) {
+	dstResp := responseObjectMap(dst["response"])
+	srcResp := responseObjectMap(src["response"])
+	switch {
+	case dstResp != nil && srcResp != nil:
+		keys := make([]string, 0, len(srcResp))
+		for k := range srcResp {
+			keys = append(keys, k)
+		}
+		sort.Strings(keys)
+		for _, key := range keys {
+			srcVal := srcResp[key]
+			dstVal, hasDst := dstResp[key]
+			if !hasDst {
+				dstResp[key] = srcVal
+				continue
+			}
+			switch key {
+			case "name":
+				if s, _ := responseFieldText(dstVal); s == "" {
+					dstResp[key] = srcVal
+				}
+			case "content", "error":
+				a, _ := responseFieldText(dstVal)
+				b, _ := responseFieldText(srcVal)
+				switch {
+				case a == "":
+					dstResp[key] = b
+				case b == "":
+					dstResp[key] = a
+				default:
+					dstResp[key] = a + "\n" + b
+				}
+			default:
+				if list, ok := dstVal.([]any); ok {
+					dstResp[key] = append(list, srcVal)
+				} else {
+					dstResp[key] = []any{dstVal, srcVal}
+				}
+			}
+		}
+		dst["response"] = dstResp
+	case dstResp == nil && srcResp != nil:
+		if dst["response"] != nil {
+			a, _ := responseFieldText(dst["response"])
+			if a != "" {
+				if cur, ok := srcResp["content"]; ok {
+					b, _ := responseFieldText(cur)
+					srcResp["content"] = a + "\n" + b
+				} else {
+					srcResp["content"] = a
+				}
+			}
+		}
+		dst["response"] = srcResp
+	case dstResp != nil && srcResp == nil && src["response"] != nil:
+		b, _ := responseFieldText(src["response"])
+		if b != "" {
+			if cur, ok := dstResp["content"]; ok {
+				a, _ := responseFieldText(cur)
+				dstResp["content"] = a + "\n" + b
+			} else {
+				dstResp["content"] = b
+			}
+		}
+		dst["response"] = dstResp
+	case dst["response"] == nil && src["response"] != nil:
+		dst["response"] = src["response"]
+	case dst["response"] != nil && src["response"] != nil:
+		a, _ := responseFieldText(dst["response"])
+		b, _ := responseFieldText(src["response"])
+		merged := map[string]any{"content": a + "\n" + b}
+		if name, _ := dst["name"].(string); name != "" {
+			merged["name"] = name
+		}
+		dst["response"] = merged
+	}
+	if srcParts, ok := src["parts"].([]part); ok && len(srcParts) > 0 {
+		dstParts, _ := dst["parts"].([]part)
+		dst["parts"] = append(dstParts, srcParts...)
+	}
+}
+
+func orphanFunctionResponseParts(fr map[string]any) []part {
+	var out []part
+	name, _ := fr["name"].(string)
+	var text string
+	if resp := responseObjectMap(fr["response"]); resp != nil {
+		if val, ok := resp["content"]; ok {
+			text, _ = responseFieldText(val)
+		} else if val, ok := resp["error"]; ok {
+			text, _ = responseFieldText(val)
+		} else if b, err := structure.MarshalRaw(resp); err == nil {
+			text = string(b)
+		}
+	} else if b, err := structure.MarshalRaw(fr["response"]); err == nil {
+		text = string(b)
+	}
+	if text == "" {
+		text = "Tool executed successfully."
+	}
+	if name != "" {
+		out = append(out, textPart(fmt.Sprintf("[tool %s result]\n%s", name, text)))
+	} else {
+		out = append(out, textPart(text))
+	}
+	if attached, ok := fr["parts"].([]part); ok && len(attached) > 0 {
+		out = append(out, attached...)
+	}
+	return out
 }
 
 // DecodeContents decodes contents from wire format.

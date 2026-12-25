@@ -676,6 +676,10 @@ func TestPropertyTokenCountMatrix(t *testing.T) {
 		{codec: "anthropic_count_tokens", endpoint: "anthropic.token_count.create", model: "claude-sonnet-4-5"},
 		{codec: "google_count_tokens", endpoint: "google.token_count.create", model: "gemini-2.5-pro"},
 		{codec: "google_count_tokens", endpoint: "google.token_count.create~v1", model: "gemini-2.5-pro"},
+		{codec: "openai_responses_count_tokens", endpoint: "openai.token_count.create", model: "gpt-4.1"},
+		{codec: "openai_responses_count_tokens", endpoint: "azure.token_count.create", model: "gpt-4.1"},
+		{codec: "bedrock_count_tokens", endpoint: "amazon_bedrock.token_count.create", model: "anthropic.claude-3-5-sonnet-20241022-v2:0"},
+		{codec: "bedrock_count_tokens", endpoint: "amazon_bedrock.token_count.create~sigv4", model: "anthropic.claude-3-5-sonnet-20241022-v2:0"},
 	}
 	rapid.Check(t, func(rt *rapid.T) {
 		src := rapid.SampledFrom(specs).Draw(rt, "src")
@@ -713,9 +717,14 @@ func TestPropertyTokenCountMatrix(t *testing.T) {
 		}
 		total := rapid.Int64Range(1, 50000).Draw(rt, "total")
 		var respRaw []byte
-		if src.codec == "anthropic_count_tokens" {
+		switch src.codec {
+		case "anthropic_count_tokens":
 			respRaw, _ = json.Marshal(map[string]any{"input_tokens": total})
-		} else {
+		case "openai_responses_count_tokens":
+			respRaw, _ = json.Marshal(map[string]any{"object": "response.input_tokens", "input_tokens": total})
+		case "bedrock_count_tokens":
+			respRaw, _ = json.Marshal(map[string]any{"inputTokens": total})
+		default:
 			respRaw, _ = json.Marshal(map[string]any{"totalTokens": total})
 		}
 		resp, _, err := pbtCodec(rt, src.codec).DecodeResponse(structure.Call{Model: src.model, Endpoint: src.endpoint, ClientCodec: src.codec}, pbtWire(respRaw))

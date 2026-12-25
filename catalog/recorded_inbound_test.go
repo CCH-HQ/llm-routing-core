@@ -41,6 +41,7 @@ var queryDependentInbound = map[string]bool{
 	"google.conversation.gemini_generate_content.create POST /v1beta/models/v-model:streamGenerateContent?alt=sse": true,
 	"google.conversation.gemini_generate_content.create~v1 POST /v1/models/v-model:streamGenerateContent?alt=sse":  true,
 	"google.conversation.gemini_generate_content.create~vertex POST /v1beta1/projects/v-project/locations/v-location/publishers/google/models/v-model:streamGenerateContent?alt=sse": true,
+	"google.conversation.gemini_generate_content.create~vertex_express POST /v1/publishers/google/models/v-model:streamGenerateContent?alt=sse":                                      true,
 	"google.conversation.interactions.get GET /v1beta/interactions/v-id?stream=true":                                                                                                 true,
 	"google.conversation.interactions.get~v1 GET /v1/interactions/v-id?stream=true":                                                                                                  true,
 	"google.file.content GET /download/v1beta/files/idb:download?alt=media":                                                                                                          true,

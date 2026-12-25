@@ -369,7 +369,27 @@ func encodeAssistantMessage(parts []composite.AssistantPart, blankReasoning, omi
 }
 
 func requiresAssistantReasoningContent(x *structure.Exchange) bool {
-	return strings.Contains(strings.ToLower(x.Call.Model), "deepseek-v4") && reasoningRequested(x)
+	return isDeepSeekV4OrNewerModel(x.Call.Model) && reasoningRequested(x)
+}
+
+func isDeepSeekV4OrNewerModel(model string) bool {
+	m := strings.ToLower(strings.TrimSpace(model))
+	if idx := strings.LastIndexByte(m, '/'); idx >= 0 {
+		m = m[idx+1:]
+	}
+	idx := strings.Index(m, "deepseek-v")
+	if idx < 0 {
+		return false
+	}
+	rest := m[idx+len("deepseek-v"):]
+	if len(rest) == 0 || rest[0] < '0' || rest[0] > '9' {
+		return false
+	}
+	v := 0
+	for i := 0; i < len(rest) && rest[i] >= '0' && rest[i] <= '9'; i++ {
+		v = v*10 + int(rest[i]-'0')
+	}
+	return v >= 4
 }
 
 func isDeepSeekReasonerModel(model string) bool {

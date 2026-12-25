@@ -22,9 +22,16 @@ const (
 	SurfaceJSONL    Surface = "jsonl"
 )
 
+type compiledSchema struct {
+	once   sync.Once
+	schema *jsonschema.Schema
+	err    error
+}
+
 var (
-	mu       sync.Mutex
-	compiled = map[string]*jsonschema.Schema{}
+	compiledSchemas sync.Map
+	compileMu       sync.Mutex
+	sharedCompiler  = jsonschema.NewCompiler()
 )
 
 func key(endpoint string, surface Surface) string {
@@ -57,34 +64,45 @@ func Keys() ([]string, error) {
 // Schema handles schema.
 func Schema(endpoint string, surface Surface) (*jsonschema.Schema, error) {
 	k := key(endpoint, surface)
-	mu.Lock()
-	defer mu.Unlock()
-	if s, ok := compiled[k]; ok {
-		return s, nil
-	}
-	docs, err := contracts.Load()
-	if err != nil {
-		return nil, err
-	}
-	raw, ok := docs[k]
+	v, ok := compiledSchemas.Load(k)
 	if !ok {
-		return nil, fmt.Errorf("contract: no client contract for %s", k)
+		v, _ = compiledSchemas.LoadOrStore(k, &compiledSchema{})
 	}
-	doc, err := jsonschema.UnmarshalJSON(bytes.NewReader(raw))
-	if err != nil {
-		return nil, fmt.Errorf("contract: decode %s: %w", k, err)
+	entry := v.(*compiledSchema)
+	entry.once.Do(func() {
+		docs, err := contracts.Load()
+		if err != nil {
+			entry.err = err
+			return
+		}
+		raw, ok := docs[k]
+		if !ok {
+			entry.err = fmt.Errorf("contract: no client contract for %s", k)
+			return
+		}
+		doc, err := jsonschema.UnmarshalJSON(bytes.NewReader(raw))
+		if err != nil {
+			entry.err = fmt.Errorf("contract: decode %s: %w", k, err)
+			return
+		}
+		url := "https://spec.cchp.dev/contracts/" + k + ".json"
+		compileMu.Lock()
+		defer compileMu.Unlock()
+		if err := sharedCompiler.AddResource(url, doc); err != nil {
+			entry.err = fmt.Errorf("contract: add %s: %w", k, err)
+			return
+		}
+		s, err := sharedCompiler.Compile(url)
+		if err != nil {
+			entry.err = fmt.Errorf("contract: compile %s: %w", k, err)
+			return
+		}
+		entry.schema = s
+	})
+	if entry.err != nil {
+		compiledSchemas.CompareAndDelete(k, entry)
 	}
-	url := "https://spec.cchp.dev/contracts/" + k + ".json"
-	c := jsonschema.NewCompiler()
-	if err := c.AddResource(url, doc); err != nil {
-		return nil, fmt.Errorf("contract: add %s: %w", k, err)
-	}
-	s, err := c.Compile(url)
-	if err != nil {
-		return nil, fmt.Errorf("contract: compile %s: %w", k, err)
-	}
-	compiled[k] = s
-	return s, nil
+	return entry.schema, entry.err
 }
 
 // Validate validates validate invariants.

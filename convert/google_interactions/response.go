@@ -362,7 +362,8 @@ func decodeSteps(steps gjson.Result, interactionID string) ([]composite.Content,
 }
 
 func isBillableRasterImageMIME(mt string) bool {
-	trimmed := strings.ToLower(strings.TrimSpace(mt))
+	baseMT, _, _ := strings.Cut(mt, ";")
+	trimmed := strings.ToLower(strings.TrimSpace(baseMT))
 	return structure.TopLevelMediaType(trimmed) == "image" && trimmed != "image/svg+xml"
 }
 

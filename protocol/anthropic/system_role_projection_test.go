@@ -151,3 +151,25 @@ func TestEncodeRequest_UnknownRoleDowngradesToUser(t *testing.T) {
 		t.Fatalf("unknown role should downgrade to user, got %q\nbody=%s", role, body)
 	}
 }
+
+func TestIsAnthropicAdaptiveModelPrefixesAndFutureFamilies(t *testing.T) {
+	cases := map[string]bool{
+		"claude-opus-5-6":                 true,
+		"anthropic/claude-opus-5-6":       true,
+		"anthropic/claude-sonnet-5-6":     true,
+		"anthropic/claude-opus-6-0":       true,
+		"us.anthropic.claude-opus-5-6-v1": true,
+		"claude-aurora-6-0":               true,
+		"claude-fable-6-0":                true,
+		"claude-sonnet-4-6":               true,
+		"claude-sonnet-4-5":               false,
+		"claude-instant":                  false,
+		"claude-instant-1.2":              false,
+		"gpt-5":                           false,
+	}
+	for model, want := range cases {
+		if got := isAnthropicAdaptiveModel(model); got != want {
+			t.Errorf("isAnthropicAdaptiveModel(%q) = %v, want %v", model, got, want)
+		}
+	}
+}

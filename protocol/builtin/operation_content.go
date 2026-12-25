@@ -17,9 +17,13 @@ const (
 	anthropicTokenCountEndpointID             = "anthropic.token_count.create"
 	googleTokenCountEndpointID                = "google.token_count.create"
 	googleVertexTokenCountEndpointID          = "google.token_count.create~vertex"
+	googleVertexExpressTokenCountEndpointID   = "google.token_count.create~vertex_express"
 	googleVertexAnthropicTokenCountEndpointID = "google.token_count.create~vertex_anthropic"
 	gnfziqdAnthropicTokenCountID              = "amazon_bedrock.token_count.create~anthropic"
 	gnfziqdAnthropicTokenCountSigV4           = "amazon_bedrock.token_count.create~anthropic_sigv4"
+	bedrockTokenCountEndpointID               = "amazon_bedrock.token_count.create"
+	bedrockTokenCountSigV4EndpointID          = "amazon_bedrock.token_count.create~sigv4"
+	azureAnthropicTokenCountEndpointID        = "azure.token_count.create~anthropic"
 	arkTokenCountEndpointID                   = "ark.token_count.create"
 )
 
@@ -64,10 +68,14 @@ var operationContentConversions = []CrossFormatConversion{
 	{InboundCatalogEndpointID: anthropicTokenCountEndpointID, OutboundCatalogEndpointID: googleTokenCountEndpointID},
 	{InboundCatalogEndpointID: googleTokenCountEndpointID, OutboundCatalogEndpointID: anthropicTokenCountEndpointID},
 	{InboundCatalogEndpointID: anthropicTokenCountEndpointID, OutboundCatalogEndpointID: googleVertexTokenCountEndpointID},
+	{InboundCatalogEndpointID: anthropicTokenCountEndpointID, OutboundCatalogEndpointID: googleVertexExpressTokenCountEndpointID},
 	{InboundCatalogEndpointID: googleTokenCountEndpointID, OutboundCatalogEndpointID: googleVertexAnthropicTokenCountEndpointID},
 	{InboundCatalogEndpointID: googleTokenCountEndpointID, OutboundCatalogEndpointID: gnfziqdAnthropicTokenCountID},
 	{InboundCatalogEndpointID: googleTokenCountEndpointID, OutboundCatalogEndpointID: gnfziqdAnthropicTokenCountSigV4},
+	{InboundCatalogEndpointID: googleTokenCountEndpointID, OutboundCatalogEndpointID: azureAnthropicTokenCountEndpointID},
 	{InboundCatalogEndpointID: googleTokenCountEndpointID, OutboundCatalogEndpointID: arkTokenCountEndpointID},
+	{InboundCatalogEndpointID: anthropicTokenCountEndpointID, OutboundCatalogEndpointID: bedrockTokenCountEndpointID},
+	{InboundCatalogEndpointID: anthropicTokenCountEndpointID, OutboundCatalogEndpointID: bedrockTokenCountSigV4EndpointID},
 }
 
 // OperationContentConversions handles operation content conversions.

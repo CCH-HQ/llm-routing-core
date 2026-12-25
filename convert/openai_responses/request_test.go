@@ -342,3 +342,89 @@ func TestStatelessResponsesEndpointsEncodeInlineHistory(t *testing.T) {
 		}
 	}
 }
+
+func TestResponsesReasoningContextAndGenerateSummaryRoundTrip(t *testing.T) {
+	codec, err := convert.NewDefault().Codec("openai_responses")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	t.Run("full reasoning with context and generate_summary", func(t *testing.T) {
+		body := `{"model":"gpt-5","store":false,"reasoning":{"effort":"high","summary":"auto","context":"all_turns","generate_summary":"concise"},"input":[{"role":"user","content":"hi"}]}`
+		call := structure.Call{Model: "gpt-5", ClientCodec: "openai_responses"}
+		req, _, err := codec.DecodeRequest(call, &structure.Wire{Body: []byte(body)})
+		if err != nil {
+			t.Fatalf("decode: %v", err)
+		}
+		w, warnings, err := codec.EncodeRequest(call, req)
+		if err != nil {
+			t.Fatalf("encode: %v", err)
+		}
+		if len(warnings) != 0 {
+			t.Fatalf("warnings: %+v", warnings)
+		}
+		if got := gjson.GetBytes(w.Body, "reasoning.effort").String(); got != "high" {
+			t.Fatalf("reasoning.effort = %q, want high; body=%s", got, w.Body)
+		}
+		if got := gjson.GetBytes(w.Body, "reasoning.summary").String(); got != "auto" {
+			t.Fatalf("reasoning.summary = %q, want auto; body=%s", got, w.Body)
+		}
+		if got := gjson.GetBytes(w.Body, "reasoning.context").String(); got != "all_turns" {
+			t.Fatalf("reasoning.context = %q, want all_turns; body=%s", got, w.Body)
+		}
+		if got := gjson.GetBytes(w.Body, "reasoning.generate_summary").String(); got != "concise" {
+			t.Fatalf("reasoning.generate_summary = %q, want concise; body=%s", got, w.Body)
+		}
+	})
+
+	t.Run("null effort with context all_turns", func(t *testing.T) {
+		body := `{"model":"gpt-5","reasoning":{"effort":null,"context":"all_turns"},"input":[{"role":"user","content":"hi"}]}`
+		call := structure.Call{Model: "gpt-5", ClientCodec: "openai_responses"}
+		req, _, err := codec.DecodeRequest(call, &structure.Wire{Body: []byte(body)})
+		if err != nil {
+			t.Fatalf("decode: %v", err)
+		}
+		w, _, err := codec.EncodeRequest(call, req)
+		if err != nil {
+			t.Fatalf("encode: %v", err)
+		}
+		if got := gjson.GetBytes(w.Body, "reasoning.context").String(); got != "all_turns" {
+			t.Fatalf("reasoning.context = %q, want all_turns; body=%s", got, w.Body)
+		}
+		if gjson.GetBytes(w.Body, "reasoning.effort").Exists() {
+			t.Fatalf("reasoning.effort must not be fabricated when input effort was null; body=%s", w.Body)
+		}
+	})
+
+	t.Run("non-reasoning model keeps explicit responses reasoning context", func(t *testing.T) {
+		body := `{"model":"gpt-4.1","reasoning":{"effort":null,"context":"all_turns"},"input":[{"role":"user","content":"hi"}]}`
+		call := structure.Call{Model: "gpt-4.1", ClientCodec: "openai_responses"}
+		req, _, err := codec.DecodeRequest(call, &structure.Wire{Body: []byte(body)})
+		if err != nil {
+			t.Fatalf("decode: %v", err)
+		}
+		w, _, err := codec.EncodeRequest(call, req)
+		if err != nil {
+			t.Fatalf("encode: %v", err)
+		}
+		if got := gjson.GetBytes(w.Body, "reasoning.context").String(); got != "all_turns" {
+			t.Fatalf("reasoning.context = %q, want all_turns on non-reasoning model; body=%s", got, w.Body)
+		}
+	})
+
+	t.Run("response providerMetadata reasoningContext round-trip", func(t *testing.T) {
+		respBody := `{"id":"resp_1","object":"response","status":"completed","model":"gpt-5","reasoning":{"context":"all_turns"},"output":[{"id":"msg_1","type":"message","status":"completed","role":"assistant","content":[{"type":"output_text","text":"ok"}]}],"usage":{"input_tokens":1,"output_tokens":1}}`
+		call := structure.Call{Model: "gpt-5", ClientCodec: "openai_responses"}
+		resp, _, err := codec.DecodeResponse(call, &structure.Wire{Body: []byte(respBody)})
+		if err != nil {
+			t.Fatalf("decode response: %v", err)
+		}
+		w, _, err := codec.EncodeResponse(call, resp)
+		if err != nil {
+			t.Fatalf("encode response: %v", err)
+		}
+		if got := gjson.GetBytes(w.Body, "reasoning.context").String(); got != "all_turns" {
+			t.Fatalf("encoded response reasoning.context = %q, want all_turns; body=%s", got, w.Body)
+		}
+	})
+}

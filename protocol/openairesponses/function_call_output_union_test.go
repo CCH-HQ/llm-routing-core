@@ -304,3 +304,68 @@ func TestFunctionCallOutputArrayNonTextPartsArePreserved(t *testing.T) {
 	}
 	t.Fatalf("未找到 function_call_output: %s", encoded)
 }
+
+func TestFunctionCallOutput_InputAudioRoundtrip(t *testing.T) {
+	a := NewAdapter()
+	body := []byte(`{"model":"gpt-5","input":[
+		{"type":"function_call","call_id":"c_audio","name":"record_clip","arguments":"{}"},
+		{"type":"function_call_output","call_id":"c_audio","output":[
+			{"type":"input_text","text":"recorded audio clip"},
+			{"type":"input_audio","input_audio":{"data":"UklGRiQAAABXQVZF","format":"wav"}}
+		]}
+	]}`)
+	req, err := a.DecodeRequest(body, nil)
+	if err != nil {
+		t.Fatalf("DecodeRequest input_audio in function_call_output: %v", err)
+	}
+	results := collectToolResults(t, req)
+	if len(results) != 1 {
+		t.Fatalf("toolResults count = %d, want 1", len(results))
+	}
+	parts := results[0].Parts
+	if len(parts) != 2 || parts[0].Type != canonical.ContentTypeText || parts[1].Type != canonical.ContentTypeDocument {
+		t.Fatalf("Parts = %+v, want [text document(audio)]", parts)
+	}
+	doc := parts[1].Document
+	if doc == nil || doc.Data != "UklGRiQAAABXQVZF" || doc.MediaType != "audio/wav" {
+		t.Fatalf("audio document = %+v, want data=UklGRiQAAABXQVZF media_type=audio/wav", doc)
+	}
+
+	encoded, err := a.EncodeRequest(req)
+	if err != nil {
+		t.Fatalf("EncodeRequest: %v", err)
+	}
+	var out struct {
+		Input []struct {
+			Type   string          `json:"type"`
+			Output json.RawMessage `json:"output"`
+		} `json:"input"`
+	}
+	if err := json.Unmarshal(encoded, &out); err != nil {
+		t.Fatalf("unmarshal encoded: %v", err)
+	}
+	for _, item := range out.Input {
+		if item.Type != "function_call_output" {
+			continue
+		}
+		var outParts []struct {
+			Type       string `json:"type"`
+			Text       string `json:"text,omitempty"`
+			InputAudio *struct {
+				Data   string `json:"data"`
+				Format string `json:"format"`
+			} `json:"input_audio,omitempty"`
+		}
+		if err := json.Unmarshal(item.Output, &outParts); err != nil {
+			t.Fatalf("output is not array: %s", item.Output)
+		}
+		if len(outParts) != 2 ||
+			outParts[0].Type != "input_text" || outParts[0].Text != "recorded audio clip" ||
+			outParts[1].Type != "input_audio" || outParts[1].InputAudio == nil ||
+			outParts[1].InputAudio.Data != "UklGRiQAAABXQVZF" || outParts[1].InputAudio.Format != "wav" {
+			t.Fatalf("re-encoded output = %s", item.Output)
+		}
+		return
+	}
+	t.Fatalf("missing function_call_output in %s", encoded)
+}

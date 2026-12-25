@@ -580,7 +580,7 @@ func encodeAssistantParts(x *structure.Exchange, parts []composite.AssistantPart
 			case sig.Exists() && sig.String() != "":
 				rt := map[string]any{"text": txt, "signature": sig.String()}
 				out = append(out, map[string]any{"reasoningContent": map[string]any{"reasoningText": rt}})
-			case x.Call.ClientCodec == codecID && txt != "":
+			case x.Call.ClientCodec == codecID && txt != "" && !structure.BedrockRejectsUnsignedReasoning(x.Call.Model):
 				out = append(out, map[string]any{"reasoningContent": map[string]any{"reasoningText": map[string]any{"text": txt}}})
 			default:
 

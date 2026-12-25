@@ -511,7 +511,7 @@ func dropExtraPrefix(v pathVariant, conversations [][]string, add func(pathVaria
 		}
 		w := v.with(v.segs[i:], PathFixExtraPrefix, i)
 
-		w.literalOnly = i != 1 || v.segs[0] != "openai" || v.segs[1] != "deployments"
+		w.literalOnly = !(len(v.segs) >= i+2 && v.segs[i] == "openai" && v.segs[i+1] == "deployments")
 		add(w)
 	}
 }

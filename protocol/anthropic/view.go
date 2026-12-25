@@ -107,6 +107,17 @@ func anthropicMessageView(message jsondoc.Value) rawview.Message {
 		msg.Blocks = append(msg.Blocks, anthropicBlockView(block))
 		return true
 	})
+	if msg.Role == canonical.RoleSystem && len(msg.Blocks) == 0 {
+		clearAt := strings.TrimSpace(rawview.StringOf(mf.Get("clear_at")))
+		effort := ""
+		if oc := mf.Get("output_config"); oc.Kind() == jsondoc.Object {
+			ocf := jsonfacts.CollectDoc(oc, anthropicOutputConfigSpec)
+			effort = strings.TrimSpace(rawview.StringOf(ocf.Get("effort")))
+		}
+		if clearAt != "" || effort != "" {
+			msg.Blocks = []rawview.Block{{Type: ContentTypeSystemOptions}}
+		}
+	}
 	return msg
 }
 

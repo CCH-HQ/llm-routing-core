@@ -22,6 +22,7 @@ import (
 	_ "golang.org/x/image/webp"
 
 	"github.com/CCH-HQ/llm-routing-core/internal/base64util"
+	"github.com/CCH-HQ/llm-routing-core/internal/svgutil"
 )
 
 const (
@@ -32,7 +33,7 @@ const (
 	Resolution8K  = "8K"
 )
 
-var GeminiAspectRatios = []string{"1:1", "2:3", "3:2", "3:4", "4:3", "4:5", "5:4", "9:16", "16:9", "21:9"}
+var GeminiAspectRatios = []string{"1:1", "1:4", "4:1", "1:8", "8:1", "2:3", "3:2", "3:4", "4:3", "4:5", "5:4", "9:16", "16:9", "21:9"}
 
 var ImagenAspectRatios = []string{"1:1", "3:4", "4:3", "9:16", "16:9"}
 
@@ -215,6 +216,7 @@ var formatMediaTypes = map[string]string{
 	"jpg":  "image/jpeg",
 	"webp": "image/webp",
 	"gif":  "image/gif",
+	"svg":  "image/svg+xml",
 }
 
 // FormatMediaType handles format media type.
@@ -237,6 +239,8 @@ func FormatOf(mediaType string) string {
 		return "webp"
 	case "image/gif":
 		return "gif"
+	case "image/svg+xml":
+		return "svg"
 	}
 	return ""
 }
@@ -244,6 +248,9 @@ func FormatOf(mediaType string) string {
 // MediaType handles media type.
 func MediaType(outputFormat, data string) string {
 	if mt := FormatMediaType(outputFormat); mt != "" {
+		return mt
+	}
+	if mt := DataURLMediaType(data); mt != "" {
 		return mt
 	}
 	if mt := sniffMediaType(data); mt != "" {
@@ -261,6 +268,9 @@ func sniffMediaType(data string) string {
 	raw, err := base64util.DecodeHead(payload)
 	if err != nil {
 		return ""
+	}
+	if svgutil.IsSVG(raw) {
+		return "image/svg+xml"
 	}
 	mt := http.DetectContentType(raw)
 	if strings.HasPrefix(mt, "image/") {
@@ -291,29 +301,60 @@ func DataURLMediaType(value string) string {
 	return strings.TrimSpace(mt)
 }
 
-// DecodeDimensions decodes dimensions from wire format.
+type limitedHeadWriter struct {
+	buf       []byte
+	limit     int
+	truncated bool
+}
+
+func (w *limitedHeadWriter) Write(p []byte) (int, error) {
+	if rem := w.limit - len(w.buf); rem > 0 {
+		if len(p) <= rem {
+			w.buf = append(w.buf, p...)
+		} else {
+			w.buf = append(w.buf, p[:rem]...)
+			w.truncated = true
+		}
+	} else if len(p) > 0 {
+		w.truncated = true
+	}
+	return len(p), nil
+}
+
+// DecodeDimensions decodes dimensions from wire format in a single bounded pass
+// for standard headers and SVG documents.
 func DecodeDimensions(data string) (width, height int64, ok bool) {
 	payload := StripDataURL(data)
 	if payload == "" {
 		return 0, 0, false
 	}
-	if _, err := io.Copy(io.Discard, base64util.NewDecoder(payload)); err != nil {
+	head := &limitedHeadWriter{limit: svgutil.MaxScanBytes}
+	if _, err := io.Copy(head, base64util.NewDecoder(payload)); err != nil {
 		return 0, 0, false
 	}
-	cfg, _, err := image.DecodeConfig(base64util.NewDecoder(payload))
-	if err != nil || cfg.Width <= 0 || cfg.Height <= 0 {
-		return 0, 0, false
+	cfg, _, err := image.DecodeConfig(bytes.NewReader(head.buf))
+	if err == nil && cfg.Width > 0 && cfg.Height > 0 {
+		return int64(cfg.Width), int64(cfg.Height), true
 	}
-	return int64(cfg.Width), int64(cfg.Height), true
+	if svgutil.IsSVG(head.buf) {
+		return svgutil.ParseDimensions(head.buf)
+	}
+	if head.truncated {
+		cfg, _, err = image.DecodeConfig(base64util.NewDecoder(payload))
+		if err == nil && cfg.Width > 0 && cfg.Height > 0 {
+			return int64(cfg.Width), int64(cfg.Height), true
+		}
+	}
+	return 0, 0, false
 }
 
 // DecodeBytesDimensions decodes bytes dimensions from wire format.
 func DecodeBytesDimensions(raw []byte) (width, height int64, ok bool) {
 	cfg, _, err := image.DecodeConfig(bytes.NewReader(raw))
-	if err != nil || cfg.Width <= 0 || cfg.Height <= 0 {
-		return 0, 0, false
+	if err == nil && cfg.Width > 0 && cfg.Height > 0 {
+		return int64(cfg.Width), int64(cfg.Height), true
 	}
-	return int64(cfg.Width), int64(cfg.Height), true
+	return svgutil.ParseDimensions(raw)
 }
 
 // ErrRefUnreadable indicates ref unreadable.
@@ -345,9 +386,13 @@ func RefFromImage(url, data, mediaType string) (Ref, error) {
 	}
 	ref.Data = raw
 	if ref.MIMEType == "" {
-		ref.MIMEType = http.DetectContentType(raw)
-		if !strings.HasPrefix(ref.MIMEType, "image/") {
-			ref.MIMEType = "image/png"
+		if svgutil.IsSVG(raw) {
+			ref.MIMEType = "image/svg+xml"
+		} else {
+			ref.MIMEType = http.DetectContentType(raw)
+			if !strings.HasPrefix(ref.MIMEType, "image/") {
+				ref.MIMEType = "image/png"
+			}
 		}
 	}
 	return ref, nil

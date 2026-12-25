@@ -160,7 +160,10 @@ func (a *Adapter) DecodeRequest(body []byte, headers http.Header) (*canonical.Re
 }
 
 // EncodeRequest encodes request into wire format.
-func (a *Adapter) EncodeRequest(_ *canonical.Request) ([]byte, error) {
+func (a *Adapter) EncodeRequest(req *canonical.Request) ([]byte, error) {
+	if req != nil && (req.TokenCount != nil || req.Operation == canonical.OperationCountTokens || req.OperationID == operationTokenCountCreate) {
+		return encodeBedrockCountTokensRequest(req)
+	}
 	return nil, fmt.Errorf("%s encode request: requests are encoded by the conversion engine or passed through", AdapterName)
 }
 

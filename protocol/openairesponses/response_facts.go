@@ -218,7 +218,7 @@ func responsesOutputItemFacts(itemType string, itf *jsonfacts.Fields) (block boo
 		partType, text := jsonfacts.String(pf.Get("type")), jsonfacts.String(pf.Get("text"))
 		outputText = outputText || partType == "output_text"
 		reasoningText = reasoningText || (text != "" && (partType == "reasoning_text" || partType == "text"))
-		if itemType == "message" && partType == "output_text" {
+		if (itemType == "message" || itemType == "") && partType == "output_text" {
 
 			_, err = jsonfacts.EachElement(pf.Get("annotations"), func(annotation gjson.Result) error {
 				if err := jsonfacts.ObjectElement(annotation); err != nil {
@@ -247,7 +247,7 @@ func responsesOutputItemFacts(itemType string, itf *jsonfacts.Fields) (block boo
 		return false, 0, err
 	}
 	switch itemType {
-	case "message":
+	case "message", "":
 		return outputText, 0, nil
 	case "reasoning":
 		summaryParts, err := responsesSummaryPartCount(itf.Get("summary"))
